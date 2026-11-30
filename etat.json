@@ -1,5 +1,5 @@
 {
-  "maj": "2026-11-30-1",
+  "maj": "2026-11-30-2",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -21,7 +21,7 @@
       "id": "B",
       "nom": "Secteur B · Création",
       "requis": 25,
-      "ouvre": "l'atelier de codage et la salle de projection, ensemble",
+      "ouvre": "l'atelier de codage",
       "ouvert": true,
       "ouvert_le": "Secteur B · ouvert le 30/11 à 00:00 · 25 % dépensés",
       "a_decouvrir": [
@@ -101,7 +101,11 @@
       "nom": "Salle de projection",
       "sous": "Démonstrations",
       "secteur": "B",
-      "porte": "porte-secteur-b"
+      "porte": "porte-secteur-b",
+      "verrou": [
+        "La porte de la salle de projection reste verrouillée.",
+        "Pour l'instant, seul l'atelier de codage est ouvert."
+      ]
     },
     {
       "id": "PONT",

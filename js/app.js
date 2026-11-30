@@ -129,7 +129,8 @@ function salle(id) { return ETAT.salles.find((s) => s.id === id); }
 function requis(s) { return (ETAT.secteurs.find((x) => x.id === s.secteur) || {}).requis || 0; }
 function secteur(s) { return ETAT.secteurs.find((x) => x.id === s.secteur) || {}; }
 // Un secteur ouvert le reste (l'ouverture a coûté son énergie) ; « a_decouvrir » : ouvert, mais encore dans le noir
-function ouverte(s) { return !!secteur(s).ouvert || requis(s) <= ETAT.energie; }
+// une salle peut rester verrouillée dans un secteur ouvert (« verrou » dans etat.json : la salle de projection, épisode 4)
+function ouverte(s) { if (s.verrou) return false; return !!secteur(s).ouvert || requis(s) <= ETAT.energie; }
 function aDecouvrir(s) { return !!secteur(s).a_decouvrir; }
 
 function aller(cible, remplacer = false) {
@@ -211,11 +212,11 @@ function construirePlan() {
     const x = PL.x0 + i * (PL.w + PL.gap);
     const c = couleurSecteur(s), ok = ouverte(s);
     const hublot = ["CA-1", "CA-2", "CA-4", "CA-3"].includes(s.id);
-    svg += `<g class="compartiment${ok ? "" : " ferme"}" data-salle="${s.id}" tabindex="0" role="button" aria-label="${esc(s.code + " " + s.nom + (ok ? "" : ", fermée : " + requis(s) + " % d'énergie requis"))}">
+    svg += `<g class="compartiment${ok ? "" : " ferme"}" data-salle="${s.id}" tabindex="0" role="button" aria-label="${esc(s.code + " " + s.nom + (ok ? "" : s.verrou ? ", verrouillée" : ", fermée : " + requis(s) + " % d'énergie requis"))}">
       <rect class="fond" x="${x}" y="${y0}" width="${PL.w}" height="${PL.h}" rx="14" fill="${c.fond}"/>
       <rect class="cadre" x="${x}" y="${y0}" width="${PL.w}" height="${PL.h}" rx="14" fill="none" stroke="${c.trait}" stroke-width="4" ${ok ? "" : 'stroke-dasharray="14 8"'}/>
       <rect x="${x + 8}" y="${y0 + 8}" width="${PL.w - 16}" height="30" rx="8" fill="${ok ? "#0b3346" : "#2a1014"}"/>
-      <text x="${x + PL.w / 2}" y="${y0 + 29}" text-anchor="middle" font-size="15" font-weight="900" fill="${c.texte}">${ok ? "✓ OUVERTE" : "🔒 " + requis(s) + " %"}</text>
+      <text x="${x + PL.w / 2}" y="${y0 + 29}" text-anchor="middle" font-size="15" font-weight="900" fill="${c.texte}">${ok ? "✓ OUVERTE" : s.verrou ? "🔒 VERROUILLÉE" : "🔒 " + requis(s) + " %"}</text>
       <text x="${x + PL.w / 2}" y="${y0 + 78}" text-anchor="middle" font-size="30" font-weight="900" fill="#f8fafc">${esc(s.code)}</text>
       <text x="${x + PL.w / 2}" y="${y0 + 104}" text-anchor="middle" font-size="16" font-weight="700" fill="#cbd5e1">${esc(s.nom)}</text>
       ${hublot ? `<rect x="${x + 24}" y="${y0 + 124}" width="${PL.w - 48}" height="40" rx="8" fill="#1e6fd8" stroke="#38bdf8" stroke-width="3"/>` : `<rect x="${x + 24}" y="${y0 + 124}" width="${PL.w - 48}" height="40" rx="8" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="8 6"/>`}
@@ -460,6 +461,7 @@ function ouvrirPanneauPorte(s, depuisSalle = false) {
   const manque = sec.requis - ETAT.energie;
   const actions = [];
   if (depuisSalle) actions.push({ txt: "S'approcher de la porte", aller: `porte/${s.id}` });
+  if (s.verrou) return ouvrirPanneau({ ferme: true, sur: "Accès verrouillé", titre: `${s.code} · ${s.nom}`, texte: s.verrou, actions });
   actions.push({ txt: "Comment recharger le vaisseau ?", aller: "terminal/vaisseau" });
   ouvrirPanneau({
     ferme: true,
