@@ -1,25 +1,26 @@
 "use strict";
 /* =====================================================================
-   QUESTION DU JOUR (espace perso, terminal → Mon accès → tuile « avant le prochain ⚡ »)
-   Décision d'Aurélien (26/11/2026) : la question n'apparaît qu'en touchant la tuile du décompte.
-   Chaque jour, une question tirée parmi celles que le terrien n'a pas encore trouvées, deux essais.
-   Juste : merci pour son implication (il participe à la production du vaisseau), 1 ⚡ offerte, une fois par jour.
-   Les réponses ne sont jamais dans la page : c'est le relais qui tire et vérifie (question_du_jour(), repondre_du_jour()).
+   QUESTIONS DU JOUR (espace perso, terminal → Mon accès → tuile « avant le prochain ⚡ »)
+   Les questions n'apparaissent qu'en touchant la tuile du décompte.
+   Deux questions par jour, tirées parmi celles que le terrien n'a pas encore trouvées, deux essais chacune.
+   Chaque bonne réponse : merci pour son implication (il participe à la production du vaisseau) et 1 ⚡ offerte.
+   La source dit dans quel journal se trouve la réponse (« Short » pour un Short).
+   Les réponses ne sont jamais dans la page : c'est le relais qui tire et vérifie (question_du_jour(), repondre_du_jour(p_question, p_reponse)).
    ===================================================================== */
 window.Questionnaire = {
-  ouvert: false, q: null, saisie: "", faux: false, occupe: false,
+  ouvert: false, qs: null, saisie: {}, faux: {}, occupe: false,
 
   async charger() {
-    if (!window.Compte || !Compte.user || !Compte.sb) { this.q = null; return null; }
+    if (!window.Compte || !Compte.user || !Compte.sb) { this.qs = null; return null; }
     try {
       const { data, error } = await Compte.sb.rpc("question_du_jour");
       if (error) throw error;
-      this.q = (data && data[0]) || null;
-    } catch (e) { this.q = null; }
-    return this.q;
+      this.qs = Array.isArray(data) && data.length ? data : null;
+    } catch (e) { this.qs = null; }
+    return this.qs;
   },
 
-  /* Appelé à chaque affichage de « Mon accès » : la tuile ouvre et referme la question */
+  /* Appelé à chaque affichage de « Mon accès » : la tuile ouvre et referme les questions */
   async brancher(el) {
     const tuile = el.querySelector("#b-question-jour"), zone = el.querySelector("#questions-acces");
     if (!tuile || !zone) return;
@@ -37,56 +38,69 @@ window.Questionnaire = {
   indice(el) {
     const i = el.querySelector("#qj-indice");
     if (!i) return;
-    const e = this.q ? this.q.etat : null;
-    i.textContent = e === "ouverte" ? "❓ Question du jour" : e === "juste" ? "✓ Question du jour trouvée" : e === "ratee" ? "Question du jour : demain" : "";
+    const qs = this.qs || [], n = qs.filter((q) => q.etat === "ouverte").length;
+    i.textContent = !qs.length || qs[0].etat === "aucune" ? ""
+      : n ? `❓ ${n === 1 ? "1 question du jour" : `${n} questions du jour`}`
+      : qs.some((q) => q.etat === "juste") ? "✓ Questions du jour : à demain" : "Questions du jour : demain";
     i.hidden = !i.textContent;
+  },
+
+  bloc(q) {
+    const id = q.id, s = this.saisie[id] || "", faux = this.faux[id];
+    if (q.etat === "juste") return `<div class="question merci" data-q="${esc(id)}"><p class="q-texte">${esc(q.question)}</p>
+      <p class="q-merci"><b>✓ Bonne réponse !</b><br>Merci pour votre implication : en répondant, vous participez à la production du vaisseau.
+      Pour cela, nous vous offrons <b>1 ⚡</b>.</p></div>`;
+    if (q.etat === "ratee") return `<div class="question" data-q="${esc(id)}"><p class="q-texte">${esc(q.question)}</p>
+      <p class="q-faux">Ce n'était pas ça. Cette question reviendra un autre jour.</p></div>`;
+    const touches = ["7", "8", "9", "4", "5", "6", "1", "2", "3", ",", "0", "⌫"];
+    return `<div class="question" data-q="${esc(id)}"><p class="q-texte">${esc(q.question)}</p>
+      <p class="q-source">Réponse dans : ${esc(q.source)} · ${q.essais} essai${q.essais > 1 ? "s" : ""} · 1 ⚡ offerte si c'est juste</p>
+      <div class="calculette">
+        <div class="ecran-calc${faux ? " faux" : ""}" aria-live="polite"><span>${esc(s) || "&nbsp;"}</span><small>${esc(q.unite || "")}</small></div>
+        <div class="touches">${touches.map((t) => `<button type="button" data-t="${t}" aria-label="${t === "⌫" ? "Effacer" : t}">${t}</button>`).join("")}</div>
+        <button type="button" class="btn petit principal valider" data-valider ${!s || this.occupe ? "disabled" : ""}>Valider</button>
+      </div>
+      ${faux ? `<p class="q-faux">Ce n'est pas ça. Il vous reste un essai.</p>` : ""}</div>`;
   },
 
   rendre(zone) {
     if (!zone) return;
-    const q = this.q;
+    const qs = this.qs;
     let h;
-    if (!q) h = `<p class="aide" style="margin:0">La question du jour ne répond pas. Rechargez la page.</p>`;
-    else if (q.etat === "aucune") h = `<p class="q-merci">Vous avez trouvé toutes les questions du bord. Bravo ! D'autres arriveront avec les prochains journaux de bord.</p>`;
-    else if (q.etat === "juste") h = `<p class="q-merci"><b>✓ Bonne réponse !</b><br>Merci pour votre implication : en répondant, vous participez à la production du vaisseau.
-      Pour cela, nous vous offrons <b>1 ⚡</b>.</p><p class="aide" style="margin:.4rem 0 0">Une nouvelle question vous attend demain.</p>`;
-    else if (q.etat === "ratee") h = `<p class="q-texte">${esc(q.question)}</p><p class="q-faux">Ce n'était pas ça. Cette question reviendra un autre jour.</p>
-      <p class="aide" style="margin:.4rem 0 0">Une nouvelle question vous attend demain.</p>`;
+    if (!qs) h = `<div class="question"><p class="aide" style="margin:0">Les questions du jour ne répondent pas. Rechargez la page.</p></div>`;
+    else if (qs[0].etat === "aucune") h = `<div class="question merci"><p class="q-merci">Vous avez trouvé toutes les questions du bord. Bravo ! D'autres arriveront avec les prochains journaux de bord.</p></div>`;
     else {
-      const touches = ["7", "8", "9", "4", "5", "6", "1", "2", "3", ",", "0", "⌫"];
-      h = `<p class="q-titre">Question du jour</p><p class="q-texte">${esc(q.question)}</p>
-        <p class="q-source">${esc(q.source)} · ${q.essais} essai${q.essais > 1 ? "s" : ""} · 1 ⚡ offerte si c'est juste</p>
-        <div class="calculette">
-          <div class="ecran-calc${this.faux ? " faux" : ""}" aria-live="polite"><span>${esc(this.saisie) || "&nbsp;"}</span><small>${esc(q.unite || "")}</small></div>
-          <div class="touches">${touches.map((t) => `<button type="button" data-t="${t}" aria-label="${t === "⌫" ? "Effacer" : t}">${t}</button>`).join("")}</div>
-          <button type="button" class="btn petit principal valider" data-valider ${!this.saisie || this.occupe ? "disabled" : ""}>Valider</button>
-        </div>
-        ${this.faux ? `<p class="q-faux">Ce n'est pas ça. Il vous reste un essai.</p>` : ""}`;
+      const finies = qs.every((q) => q.etat !== "ouverte");
+      h = `<p class="q-titre">Questions du jour</p>${qs.map((q) => this.bloc(q)).join("")}
+        ${finies ? `<p class="aide" style="margin:.4rem 0 0">De nouvelles questions vous attendent demain.</p>` : ""}`;
     }
-    zone.innerHTML = `<div class="question${q && q.etat === "juste" ? " merci" : ""}">${h}</div>`;
+    zone.innerHTML = `<div class="questions-jour">${h}</div>`;
     zone.onclick = (ev) => this.clic(ev, zone);
   },
 
   async clic(ev, zone) {
-    const b = ev.target.closest("button");
-    if (!b || !this.q || this.q.etat !== "ouverte") return;
-    let s = this.saisie;
+    const b = ev.target.closest("button"), bloc = ev.target.closest("[data-q]");
+    if (!b || !bloc || !this.qs) return;
+    const id = bloc.dataset.q, q = this.qs.find((x) => x.id === id);
+    if (!q || q.etat !== "ouverte") return;
+    let s = this.saisie[id] || "";
     if (b.dataset.t) {
       const t = b.dataset.t;
       if (t === "⌫") s = s.slice(0, -1);
       else if (t === ",") { if (s && !s.includes(",")) s += ","; }
       else if (s.length < 7) s = s === "0" ? t : s + t;
-      this.saisie = s; this.faux = false;
+      this.saisie[id] = s; this.faux[id] = false;
       return this.rendre(zone);
     }
     if (!b.hasAttribute("data-valider") || !s || this.occupe) return;
     this.occupe = true; this.rendre(zone);
-    const { data, error } = await Compte.sb.rpc("repondre_du_jour", { p_reponse: s.replace(",", ".") });
+    const { data, error } = await Compte.sb.rpc("repondre_du_jour", { p_question: id, p_reponse: s.replace(",", ".") });
     this.occupe = false;
     const r = !error && data && data[0];
-    if (!r) { await this.charger(); this.saisie = ""; this.faux = false; return this.rendre(zone); }
-    this.q.etat = r.etat; this.q.essais = r.essais; this.saisie = "";
-    this.faux = !r.juste && r.etat === "ouverte";
+    this.saisie[id] = "";
+    if (!r) { await this.charger(); this.faux[id] = false; return this.rendre(zone); }
+    q.etat = r.etat; q.essais = r.essais;
+    this.faux[id] = !r.juste && r.etat === "ouverte";
     if (r.juste) {
       if (Compte.vaisseau) { Compte.vaisseau.energie = r.energie; Compte.majBarre(); }
       if (window.Inventaire) Inventaire.annoncer("⚡ +1 énergie perso · merci pour votre aide !");
@@ -94,7 +108,6 @@ window.Questionnaire = {
       if (corps && document.getElementById("b-question-jour")) return Compte.rafraichir();
     }
     this.rendre(zone);
-    const acces = zone.closest("#terminal-corps") || document;
-    this.indice(acces);
+    this.indice(zone.closest("#terminal-corps") || document);
   },
 };

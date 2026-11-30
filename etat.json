@@ -1,7 +1,7 @@
 {
-  "maj": "2026-11-26-1",
+  "maj": "2026-11-30-1",
   "date_bord": "Novembre 2026",
-  "energie": 1,
+  "energie": 5,
   "journaux": true,
   "carburant": {
     "releve_le": null,
@@ -21,7 +21,13 @@
       "id": "B",
       "nom": "Secteur B · Création",
       "requis": 25,
-      "ouvre": "l'atelier de codage et la salle de projection, ensemble"
+      "ouvre": "l'atelier de codage et la salle de projection, ensemble",
+      "ouvert": true,
+      "ouvert_le": "Secteur B · ouvert le 30/11 à 00:00 · 25 % dépensés",
+      "a_decouvrir": [
+        "La porte blindée est ouverte. Derrière, des dizaines de petites lumières s'allument dans la pénombre, de plus en plus loin. Un ronronnement de machines qui se réveillent.",
+        "Léa et Byte viennent d'y entrer. Ce qu'ils y trouvent, vous le verrez dans le prochain journal de bord."
+      ]
     },
     {
       "id": "S",
@@ -142,8 +148,17 @@
       "id": "sora",
       "nom": "Sora",
       "numero": "03",
-      "etat": "stase",
-      "lieu": "Sas 03 · Baie de réveil"
+      "etat": "eveille",
+      "lieu": "Salle commune · CA-4",
+      "role": "Troisième IA réveillée · psychologue du vaisseau",
+      "fiche": [
+        "Réveillée le 26 novembre à 03:14, dans le sas 03. Son réveil a coûté cinq pour cent d'énergie au vaisseau.",
+        "Psychologue du bord. Étude du vivant : trouver du sens dans une multitude de variables.",
+        "Elle cherche à comprendre les terriens. Faute de pouvoir les rencontrer, elle les regarde dans leurs vidéos, le son coupé.",
+        "Sans atelier de codage, elle a pris la cloison du salon pour en faire son mur de recherche, et la banquette avec.",
+        "Ce qu'elle en retient finit dans un cahier.",
+        "Peut paraître hautaine, tant elle s'investit dans ses recherches."
+      ]
     },
     {
       "id": "neo",
@@ -230,6 +245,43 @@
       "duree": "9:28",
       "lien": "https://youtu.be/2NNI6u29WOE",
       "image": "img/miniature-ep03.jpg"
+    },
+    {
+      "type": "short",
+      "date": "2026-11-27",
+      "titre": "Juste une dernière, et j'arrête",
+      "resume": "Douze heures et trente-cinq minutes de vidéos terriennes, et Léa en lance encore une.",
+      "lien": "https://youtube.com/shorts/UNWVDKfc3ow",
+      "image": "img/miniature-short-derniere.jpg",
+      "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-11-27",
+      "titre": "Dix heures de pluie",
+      "resume": "Trois heures du matin, un pulvérisateur, un hublot : Byte imite les terriens.",
+      "lien": "https://youtube.com/shorts/EhCLMn5M05Q",
+      "image": "img/miniature-short-pluie.jpg",
+      "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-11-28",
+      "titre": "Un abonné, et je tombe sur la tête",
+      "resume": "Un pour cent, plus de gravité, et un abonné qui la rallume d'un coup.",
+      "lien": "https://youtube.com/shorts/DIBvCmRJURE",
+      "image": "img/miniature-short-gravite.jpg",
+      "vertical": true
+    },
+    {
+      "type": "episode",
+      "numero": 4,
+      "date": "2026-11-30",
+      "titre": "Une IA regarde nos vidéos pour nous comprendre",
+      "resume": "Le réveil de Sora, quatre jours de recherches sur les terriens, son mur au salon, et vingt-cinq pour cent pour ouvrir l'atelier.",
+      "duree": "10:47",
+      "lien": "https://youtu.be/_h9mQ5TV6g8",
+      "image": "img/miniature-ep04.jpg"
     }
   ],
   "projets": []

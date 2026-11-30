@@ -129,7 +129,7 @@ const Journaux = {
   /* L'image du journal : fermé avec son élastique et son cadenas, ou ouvert */
   dessin(ouvert) {
     const m = this.membre(this.auteur);
-    const [cuir, fonce, vif] = { byte: ["#33475e", "#1d2b3c", "#22d3ee"], lea: ["#5b3a8c", "#38225c", "#c4b5fd"] }[this.auteur] || ["#3f4a5c", "#262e3b", "#94a3b8"];
+    const [cuir, fonce, vif] = { byte: ["#33475e", "#1d2b3c", "#22d3ee"], lea: ["#5b3a8c", "#38225c", "#c4b5fd"], sora: ["#8a1c2b", "#4c0d16", "#fb7185"] }[this.auteur] || ["#3f4a5c", "#262e3b", "#94a3b8"];
     if (ouvert) {
       const l = (x) => [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${x} ${72 + i * 15}h${i === 5 ? 38 : 64}"/>`).join("");
       return `<svg viewBox="0 0 220 190" aria-hidden="true"><path d="M8 34q102-18 102 4q0-22 102-4v138q-102-16-102 4q0-20-102-4z" fill="${fonce}"/>

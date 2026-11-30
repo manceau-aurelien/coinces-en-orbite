@@ -71,6 +71,22 @@ const ZONES = {
   ],
 };
 
+/* Sora réveillée (épisode 4) : son sas 03 est vide, son mur est derrière la banquette du salon (se retourner) */
+const FLECHE_SOL = `<g class="fleche-sol"><path d="M1090 958C1090 908 830 908 830 958C830 990 880 1012 960 1016" fill="none" stroke="#22d3ee" stroke-width="22" stroke-linecap="round" opacity=".22"/>
+  <path d="M1090 958C1090 908 830 908 830 958C830 990 880 1012 960 1016" fill="none" stroke="#67e8f9" stroke-width="7" stroke-linecap="round" stroke-dasharray="26 16"/>
+  <path d="M934 994L984 1017L938 1040" fill="none" stroke="#67e8f9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const SAS_VIDE = `<path d="M1312 288H1568Q1580 288 1580 300V318Q1580 330 1568 330H1312Q1300 330 1300 318V300Q1300 288 1312 288Z" fill="#08111e" stroke="#22d3ee" stroke-width="3"/><circle cx="1320" cy="309" r="6.5" fill="#22d3ee"/>
+  <text x="1448" y="314" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14.5" font-weight="800" fill="#67e8f9">03 · SORA (OUVERT)</text>
+  <path d="M1320 350H1560Q1576 350 1576 366V876Q1576 892 1560 892H1320Q1304 892 1304 876V366Q1304 350 1320 350Z" fill="#0b1626" stroke="#12161f" stroke-width="4.5"/>
+  <path d="M1320 350H1560Q1576 350 1576 366V876Q1576 892 1560 892H1320Q1304 892 1304 876V366Q1304 350 1320 350Z" fill="#22d3ee" opacity=".05"/>
+  <path d="M1316 362h248M1316 880h248" stroke="#394d63" stroke-width="3"/><ellipse cx="1440" cy="884" rx="90" ry="8" fill="#22d3ee" opacity=".12"/>`;
+function soraEveillee() { const m = ETAT.equipage.find((x) => x.id === "sora"); return !!(m && m.etat === "eveille"); }
+function reveilSora() {
+  ZONES["CA-4"].splice(4, 0, { id: "mur-sora", nom: "Se retourner", rect: [800, 890, 320, 160], allerA: "mur", decor: FLECHE_SOL });
+  const sas = ZONES["CA-1"].find((z) => z.id === "sas03");
+  if (sas) Object.assign(sas, { decor: SAS_VIDE, texte: ["Ouvert. Vide.", "Sora en est sortie. Elle travaille au salon, sur la cloison derrière la banquette."] });
+}
+
 /* Vue d'une porte fermée : retour vers la salle ouverte la plus proche */
 const RETOUR_PORTE = { MOT: "CA-1", STA: "CA-1", "CA-6": "CA-3", "CA-5": "CA-3", PONT: "CA-3" };
 
@@ -103,6 +119,7 @@ async function demarrer() {
     if (b) aller(`terminal/${b.dataset.onglet}`, true);
   });
   window.addEventListener("hashchange", route);
+  if (soraEveillee() && window.MurSora) reveilSora();
   construirePlan();
   route();
   if (window.Compte) window.Compte.demarrer();
@@ -110,7 +127,10 @@ async function demarrer() {
 
 function salle(id) { return ETAT.salles.find((s) => s.id === id); }
 function requis(s) { return (ETAT.secteurs.find((x) => x.id === s.secteur) || {}).requis || 0; }
-function ouverte(s) { return requis(s) <= ETAT.energie; }
+function secteur(s) { return ETAT.secteurs.find((x) => x.id === s.secteur) || {}; }
+// Un secteur ouvert le reste (l'ouverture a coûté son énergie) ; « a_decouvrir » : ouvert, mais encore dans le noir
+function ouverte(s) { return !!secteur(s).ouvert || requis(s) <= ETAT.energie; }
+function aDecouvrir(s) { return !!secteur(s).a_decouvrir; }
 
 function aller(cible, remplacer = false) {
   const h = `#${cible}`;
@@ -133,8 +153,9 @@ function route() {
   $("#terminal").hidden = true;
   dernierHash = h;
   if (vue === "plan") return montrer("plan");
-  if (vue === "salle" && ZONES[a]) return montrerSalle(a);
+  if (vue === "salle" && (ZONES[a] || (salle(a) && aDecouvrir(salle(a))))) return montrerSalle(a);
   if (vue === "porte" && salle(a)) return montrerPorte(a);
+  if (vue === "mur" && window.MurSora && soraEveillee()) { montrer("mur"); return window.MurSora.ouvrir(); }
   montrer("arrivee");
 }
 
@@ -336,6 +357,7 @@ let zonesCourantes = [];
 function montrerSalle(id) {
   const s = salle(id);
   if (!ouverte(s)) return montrerPorte(id);
+  if (aDecouvrir(s)) return montrerSeuil(id);
   localStorage.setItem(POS_CLE, id);
   remplirScene({ code: s.code, nom: s.nom, cam: `CAM ${s.code}`, image: `salles/${id}.svg?v=${ETAT.maj}`, alt: `${s.code} · ${s.nom}`, zones: ZONES[id] });
   montrer("salle");
@@ -355,6 +377,19 @@ function montrerPorte(id) {
   montrer("salle");
   centrerScene();
   ouvrirPanneauPorte(s);
+}
+/* Secteur ouvert mais pas encore découvert : le seuil, dans le noir */
+function montrerSeuil(id) {
+  const s = salle(id), sec = secteur(s), retour = RETOUR_PORTE[id] || "CA-3";
+  const info = { titre: `${s.code} · ${s.nom}`, texte: sec.a_decouvrir };
+  const zones = [
+    { id: "noir", nom: "Dans le noir", rect: [560, 120, 800, 720], ...info },
+    { id: "retour", nom: `← Retour ${salle(retour).code}`, rect: [40, 770, 420, 260], vers: retour },
+  ];
+  remplirScene({ code: s.code, nom: `${s.nom} · le seuil`, cam: `CAM SAS ${s.code}`, image: `salles/seuil-b.svg?v=${ETAT.maj}`, alt: `Le seuil du secteur B, dans le noir`, zones });
+  montrer("salle");
+  centrerScene();
+  ouvrirPanneau({ sur: sec.ouvert_le || "Secteur ouvert", ...info });
 }
 function remplirScene({ code, nom, cam, image, alt, zones }) {
   $("#salle-code").textContent = code;
@@ -393,6 +428,7 @@ function centrerScene() {
 function agir(z) {
   if (!z) return;
   if (z.terminal) return aller("terminal/vaisseau");
+  if (z.allerA) return aller(z.allerA);
   if (z.porteInfo) return ouvrirPanneauPorte(z.porteInfo);
   if (z.vers) {
     const s = salle(z.vers);

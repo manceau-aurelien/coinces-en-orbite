@@ -4,23 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Coincés en orbite · le vaisseau</title>
-  <meta name="description" content="Connectez-vous au vaisseau en orbite : visitez les salles ouvertes, consultez le terminal, suivez l'équipage. Il nous reste 1 % d'énergie.">
+  <meta name="description" content="Connectez-vous au vaisseau en orbite : visitez les salles ouvertes, consultez le terminal, suivez l'équipage. Il nous reste 5 % d'énergie.">
   <meta name="theme-color" content="#070d1a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Coincés en orbite">
   <meta property="og:title" content="Coincés en orbite · le vaisseau">
-  <meta property="og:description" content="Connectez-vous au vaisseau en orbite : visitez les salles ouvertes, consultez le terminal, suivez l'équipage. Il nous reste 1 % d'énergie.">
+  <meta property="og:description" content="Connectez-vous au vaisseau en orbite : visitez les salles ouvertes, consultez le terminal, suivez l'équipage. Il nous reste 5 % d'énergie.">
   <meta property="og:url" content="https://manceau-aurelien.github.io/coinces-en-orbite/">
   <meta property="og:image" content="https://manceau-aurelien.github.io/coinces-en-orbite/img/vaisseau-exterieur.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/avatar-chaine.png">
-  <link rel="stylesheet" href="css/vaisseau.css?v=13">
+  <link rel="stylesheet" href="css/vaisseau.css?v=14">
+  <link rel="stylesheet" href="css/mur-sora.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/compte.js?v=13" defer></script>
-  <script src="js/journaux.js?v=11" defer></script>
+  <script src="js/journaux.js?v=12" defer></script>
+  <script src="js/ecriture-sora.js?v=1" defer></script>
+  <script src="js/mur-sora.js?v=1" defer></script>
   <script src="js/inventaire.js?v=1" defer></script>
-  <script src="js/questions.js?v=1" defer></script>
-  <script src="js/app.js?v=12" defer></script>
+  <script src="js/questions.js?v=2" defer></script>
+  <script src="js/app.js?v=13" defer></script>
 </head>
 <body>
   <!-- Barre du haut : toujours visible -->
@@ -47,7 +50,7 @@
         <p class="signal"><span class="point-rouge"></span> Signal reçu · orbite terrestre</p>
         <h1>Coincés en orbite</h1>
         <p class="accroche">Un vaisseau tourne autour de votre planète. À bord, deux IA sont réveillées, sept dorment encore,
-          et il ne reste que <b id="arrivee-energie">1 %</b> d'énergie.</p>
+          et il ne reste que <b id="arrivee-energie">5 %</b> d'énergie.</p>
         <p>Le réseau du bord accepte les connexions depuis la Terre. Vous pouvez parcourir les salles ouvertes,
           vous heurter aux portes fermées comme l'équipage, et consulter le terminal.</p>
         <div class="actions">
@@ -92,6 +95,32 @@
         </div>
       </div>
       <nav class="salle-objets" id="salle-objets" hidden></nav>
+    </section>
+
+    <!-- 4. Le mur de Sora (salon CA-4, vu en se retournant) -->
+    <section class="vue" id="vue-mur" hidden>
+      <div class="salle-entete">
+        <button class="btn petit" data-aller="salle/CA-4">↩ Vers le hublot</button>
+        <div class="salle-titre"><span>CA-4</span><h2>Le mur de Sora</h2></div>
+        <span class="cam"><span class="point-rouge"></span> CAM CA-4 · arrière</span>
+      </div>
+      <nav class="mur-jours" id="mur-jours" aria-label="Jours de recherche">
+        <button data-jour="1">jour 1</button><button data-jour="2">jour 2</button><button data-jour="3">jour 3</button>
+        <button data-jour="4">jour 4</button>
+      </nav>
+      <div class="mur-scene" id="mur-scene">
+        <canvas id="mur-toile" aria-label="Le mur de recherche de Sora : captures de terriens, feuilles et notes au feutre"></canvas>
+        <div class="mur-zoom" id="mur-zoom"><button data-z="1" title="Zoomer">+</button><button data-z="-1" title="Dézoomer">−</button><button data-z="0" title="Tout le mur">⌖</button></div>
+        <div class="mur-chargement" id="mur-chargement" hidden>Sora range ses feuilles…</div>
+      </div>
+      <div class="mur-loupe" id="mur-loupe" hidden>
+        <div class="carte" role="dialog" aria-modal="true" aria-label="Capture du mur">
+          <button class="fermer" data-fermer-loupe aria-label="Fermer">×</button>
+          <img id="mur-loupe-img" alt="Capture d'une vidéo terrienne, visages floutés">
+          <p class="mur-loupe-note" id="mur-loupe-note"></p>
+          <div class="mur-loupe-source" id="mur-loupe-source"></div>
+        </div>
+      </div>
     </section>
   </main>
 
