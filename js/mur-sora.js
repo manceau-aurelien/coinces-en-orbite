@@ -246,7 +246,7 @@
       const L = [["rue-deux-rires", 230, 400, "elles rient en même temps"], ["salon-mains-qui-parlent", 590, 420, "les mains parlent aussi"], ["rue-grande-bouche", 950, 395, "?!"], ["foule-arret-bus", 1310, 415, "ils attendent, tous"],
         ["fauteuil-yeux-fermes", 1670, 400, "yeux fermés pour parler"], ["rue-sourire", 2040, 420, "sourire poli ?"],
         ["salon-ecoute", 230, 820, "écoute"], ["bureau-vu-du-haut", 590, 840, "se tient la tête"], ["rue-trio", 950, 815, "3 terriens, 3 rires"], ["tel-manteau", 1310, 830, "téléphone"],
-        ["attente-silhouette", 1670, 815, "seul"], ["bras-couple-terrasse", 2040, 835, "bras croisés, tous les deux"]];
+        ["attente-silhouette", 1670, 815, "seul"], ["bras-polo-orange", 2040, 835, "bras croisés, face à la mer"]];
       L.forEach(([n, cx, cy, note], i) => photo(n, cx, cy, 300, (r() - 0.5) * 0.08, { note, ruban: i % 3 === 1 }));
       feutre("Que font-ils sans y penser ?", W / 2, 1150, { taille: 76, gras: 700, centre: true, c: ROSE });
       trait([[700, 1170], [1200, 1180], [1700, 1168]], { c: ROSE, e: 5 });
@@ -269,7 +269,7 @@
       photo("rue-sourire", X0 + 220, 470, 300, -0.04); photo("rue-deux-rires", X0 + 220, 760, 300, 0.03);
       photo("fauteuil-yeux-fermes", X0 + CW2 + 220, 480, 300, 0.03); photo("rue-grande-bouche", X0 + CW2 + 220, 770, 300, -0.03);
       photo("salon-mains-qui-parlent", X0 + 2 * CW2 + 220, 470, 300, 0.02); photo("bureau-vu-du-haut", X0 + 2 * CW2 + 220, 760, 300, -0.03, { note: "trop variable" });
-      photo("bras-couple-terrasse", X0 + 3 * CW2 + 220, 460, 300, -0.02, { ruban: true }); photo("bras-chemise-orange", X0 + 3 * CW2 + 220, 760, 300, 0.04);
+      photo("bras-polo-orange", X0 + 3 * CW2 + 220, 460, 300, -0.02, { ruban: true }); photo("bras-chemise-orange", X0 + 3 * CW2 + 220, 760, 300, 0.04);
       photo("tel-manteau", X0 + 4 * CW2 + 220, 470, 300, 0.03); photo("tel-fenetre-lunettes", X0 + 4 * CW2 + 220, 760, 300, -0.03, { ruban: true });
       for (const i of [0, 1]) { const a = X0 + i * CW2 + 30, b = X0 + (i + 1) * CW2 - 30; trait([[a, 360], [b, 1000]], { c: ROSE, e: 9 }); trait([[b, 360], [a, 1000]], { c: ROSE, e: 9 }); }
       feutre("ils les fabriquent", X0 + 220, 1060, { taille: 36, c: ROSE, centre: true }); feutre("trop rapides", X0 + CW2 + 220, 1060, { taille: 36, c: ROSE, centre: true });
@@ -295,8 +295,8 @@
       feutre("s'il écrit à droite : offensif", 600, 790, { taille: 40, c: ROSE, centre: true });
       feutre("s'il écrit à gauche : défensif", 600, 840, { taille: 40, c: VIOLET, centre: true });
       photo("bras-chemise-orange", 1530, 560, 280, -0.03, { legende: "gauche dessus" });
-      photo("bras-tee-shirt-noir", 1880, 560, 280, 0.03, { legende: "gauche dessus" });
-      photo("bras-couple-terrasse", 2200, 830, 260, 0.04, { legende: "elle : gauche" });
+      photo("bras-noeud-papillon", 1880, 560, 280, 0.03, { legende: "gauche dessus" });
+      photo("bras-polo-orange", 2200, 830, 260, 0.04, { legende: "gauche dessus" });
       feutre("s'il écrit à droite : défensif", 1800, 790, { taille: 40, c: VIOLET, centre: true });
       feutre("s'il écrit à gauche : offensif", 1800, 840, { taille: 40, c: ROSE, centre: true });
       photo("bras-casque-chantier", 1200, 560, 210, 0.04, { legende: "?" });
@@ -322,8 +322,8 @@
         .forEach(([a, b, px, py]) => { feutre(a, px, py, { taille: 40, efface: true, centre: true }); feutre(b, px, py + 50, { taille: 48, c: JAUNE, gras: 700, centre: true }); });
       photo("bras-blouses-duo", 560, 690, 250, -0.03, { legende: "droit dessus" });
       photo("bras-chemise-orange", 1430, 690, 210, 0.03, { legende: "gauche" });
-      photo("bras-tee-shirt-noir", 1660, 690, 210, -0.03, { legende: "gauche" });
-      photo("bras-couple-terrasse", 1890, 690, 210, 0.03, { legende: "elle : gauche" });
+      photo("bras-noeud-papillon", 1660, 690, 210, -0.03, { legende: "gauche" });
+      photo("bras-polo-orange", 1890, 690, 210, 0.03, { legende: "gauche" });
       photo("tel-fenetre-lunettes", 1200, 330, 230, 0.03, { legende: "droite" });
       photo("tel-manteau", 1200, 500, 210, -0.04, { legende: "droite" });
       photo("tel-oreille-gauche-table", 1200, 990, 240, 0.02, { legende: "oreille gauche !" });
@@ -498,7 +498,7 @@
     $("#mur-loupe-img").classList.remove("cahier");
     $("#mur-loupe-note").textContent = z.note || "";
     $("#mur-loupe-note").hidden = !z.note;
-    $("#mur-loupe-source").innerHTML = s ? `Vue sur la chaîne terrienne <b>${esc(s.chaine)}</b>, dans « ${esc(s.titre)} ». <a href="${s.url}" target="_blank" rel="noopener">Voir la vidéo ↗</a> <span>· licence libre CC BY · passants floutés par Sora</span>` : "";
+    $("#mur-loupe-source").innerHTML = s && s.photo ? `Photo de <b>${esc(s.chaine)}</b>, « ${esc(s.titre)} ». <a href="${s.url}" target="_blank" rel="noopener">Voir la photo ↗</a> <span>· licence libre ${esc(s.licence)}</span>` : s ? `Vue sur la chaîne terrienne <b>${esc(s.chaine)}</b>, dans « ${esc(s.titre)} ». <a href="${s.url}" target="_blank" rel="noopener">Voir la vidéo ↗</a> <span>· licence libre CC BY · passants floutés par Sora</span>` : "";
     l.hidden = false;
   }
   /* L'offre d'achat reste sur le mur : une étiquette accrochée à côté du cahier, qui suit le zoom */
