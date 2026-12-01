@@ -145,33 +145,29 @@
         <polygon points="1831.6,300.2 1793.4,322.0 1793.4,947.6 1831.6,967.2" fill="#1c1e2c" stroke="#0d131e" stroke-width="2.5"/>
         <polygon points="1892.0,206.0 1839.0,241.0 1839.0,1026.0 1892.0,1058.0" fill="#1c1f2b" stroke="#0d131e" stroke-width="4"/>
         <polygon points="1884.6,269.9 1846.4,291.7 1846.4,974.9 1884.6,994.5" fill="#252635" stroke="#0d131e" stroke-width="2.5"/>
-        <line x1="1839.0" y1="272.4" x2="1839.0" y2="994.6" stroke="#ef4444" stroke-width="4.2" opacity=".9"/>
+        <line x1="1839.0" y1="272.4" x2="1839.0" y2="994.6" stroke="#22d3ee" stroke-width="4.2" opacity=".9"/>
         
         <polygon points="1892.0,1058.0 1786.0,994.0 1655.0,1004.0 1625.0,1070.0"
-          fill="#ef4444" opacity=".14"/>
+          fill="#22d3ee" opacity=".14"/>
         <polygon points="1868.7,402.4 1853.8,408.0 1853.8,584.9 1868.7,583.3" fill="#030712" stroke="#475569" stroke-width="2.5"/>
         <line x1="1872.9" y1="500.1" x2="1805.1" y2="515.7" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
-        <line x1="1872.9" y1="500.1" x2="1805.1" y2="515.7" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+        <line x1="1872.9" y1="500.1" x2="1805.1" y2="515.7" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
         <line x1="1872.9" y1="765.0" x2="1805.1" y2="753.2" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
-        <line x1="1872.9" y1="765.0" x2="1805.1" y2="753.2" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="1839.0" cy="633.5" r="22" fill="#0b0f1c" stroke="#ef4444" stroke-width="3.5"/>
-        <rect x="1831.0" y="631.5" width="16" height="13" rx="3" fill="#ef4444"/>
-        <path d="M1834.0,631.5 L1834.0,625.5 A5,5 0 0,1 1844.0,625.5 L1844.0,631.5"
-          fill="none" stroke="#fca5a5" stroke-width="2.6"/>
+        <line x1="1872.9" y1="765.0" x2="1805.1" y2="753.2" stroke="#0e7490" stroke-width="6" stroke-linecap="round"/>
         <polygon points="1912.0,176.0 1892.0,206.0 1892.0,1058.0 1912.0,1072.0"
           fill="#334860" stroke="#101622" stroke-width="4"/>
-        <line x1="1892.0" y1="220.0" x2="1892.0" y2="1044.0" stroke="#ef4444" stroke-width="3.8" opacity=".75"/>
+        <line x1="1892.0" y1="220.0" x2="1892.0" y2="1044.0" stroke="#22d3ee" stroke-width="3.8" opacity=".75"/>
         <polygon points="1902.0,110.0 1776.0,186.0 1776.0,242.0 1902.0,170.0"
-          fill="#091322" stroke="#ef4444" stroke-width="3.5"/>
+          fill="#091322" stroke="#22d3ee" stroke-width="3.5"/>
         <polygon points="1902.0,161.0 1776.0,234.0 1776.0,242.0 1902.0,170.0"
-          fill="#f97316"/>
+          fill="#0e7490"/>
         
         <text x="1839.0" y="173.0" text-anchor="middle"
           transform="skewY(-28) translate(0 977.8)"
-          font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="900" fill="#fca5a5" letter-spacing="0.3">🔒 ATELIER+PROJ</text>
+          font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="900" fill="#a5f3fc" letter-spacing="0.3">ATELIER+PROJ</text>
         <text x="1839.0" y="190.0" text-anchor="middle"
           transform="skewY(-28) translate(0 977.8)"
-          font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#fb923c">25 % ⚡</text>
+          font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#67e8f9">OUVERT</text>
       </g><g id="casque-pose">
         <path d="M594,812 C594,758 662,758 662,812" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
         <rect x="580" y="798" width="24" height="34" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>

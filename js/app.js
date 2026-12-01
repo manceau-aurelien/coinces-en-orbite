@@ -88,6 +88,11 @@ function reveilSora() {
 }
 
 /* Vue d'une porte fermée : retour vers la salle ouverte la plus proche */
+/* Retour bien visible : on recule vers la caméra (flèche vers le bas, au centre du sol) — vue du seuil et des portes fermées */
+const FLECHE_RETOUR = (code) => `<g class="fleche-retour"><path d="M960 950V1040" fill="none" stroke="#22d3ee" stroke-width="24" stroke-linecap="round" opacity=".2"/>
+  <path d="M960 950V1040" fill="none" stroke="#67e8f9" stroke-width="8" stroke-linecap="round" stroke-dasharray="22 14"/>
+  <path d="M918 1010L960 1052L1002 1010" fill="none" stroke="#67e8f9" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="960" y="932" text-anchor="middle" font-family="Segoe UI, Arial" font-size="36" font-weight="900" fill="#cffafe">Retour ${code}</text></g>`;
 const RETOUR_PORTE = { MOT: "CA-1", STA: "CA-1", "CA-6": "CA-3", "CA-5": "CA-3", PONT: "CA-3" };
 
 /* ---------- Démarrage ---------- */
@@ -229,7 +234,7 @@ function construirePlan() {
     </g>`;
     if (i < ETAT.salles.length - 1) {
       const suivante = ETAT.salles[i + 1];
-      const sas = suivante.secteur !== s.secteur;
+      const sas = suivante.secteur !== s.secteur && !secteur(suivante).ouvert;
       const xs = x + PL.w + PL.gap / 2;
       svg += sas
         ? `<rect x="${xs - 9}" y="${(y0 + y1) / 2 - 42}" width="18" height="84" rx="6" fill="#3a1418" stroke="#ef4444" stroke-width="3"/><text x="${xs}" y="${(y0 + y1) / 2 + 6}" text-anchor="middle" font-size="13">🔒</text>`
@@ -372,7 +377,7 @@ function montrerPorte(id) {
   const zones = [
     { id: "porte", nom: "Porte blindée", rect: [500, 80, 680, 640], ferme: true, porteInfo: s },
     { id: "panneau", nom: "Panneau d'énergie", rect: [1195, 140, 400, 460], ferme: true, porteInfo: s },
-    { id: "retour", nom: `← Retour ${salle(retour).code}`, rect: [40, 770, 420, 260], vers: retour },
+    { id: "retour", nom: `← Retour ${salle(retour).code}`, rect: [760, 888, 400, 184], vers: retour, decor: FLECHE_RETOUR(salle(retour).code) },
   ];
   remplirScene({ code: s.code, nom: `${s.nom} · porte fermée`, cam: `CAM SAS ${s.code}`, image: `salles/${s.porte}.svg?v=${ETAT.maj}`, alt: `Porte verrouillée : ${s.nom}`, zones, cadreur: "porte" });
   montrer("salle");
@@ -385,7 +390,7 @@ function montrerSeuil(id) {
   const info = { titre: `${s.code} · ${s.nom}`, texte: sec.a_decouvrir };
   const zones = [
     { id: "noir", nom: "Dans le noir", rect: [560, 120, 800, 720], ...info },
-    { id: "retour", nom: `← Retour ${salle(retour).code}`, rect: [40, 770, 420, 260], vers: retour },
+    { id: "retour", nom: `← Retour ${salle(retour).code}`, rect: [760, 888, 400, 184], vers: retour, decor: FLECHE_RETOUR(salle(retour).code) },
   ];
   remplirScene({ code: s.code, nom: `${s.nom} · le seuil`, cam: `CAM SAS ${s.code}`, image: `salles/seuil-b.svg?v=${ETAT.maj}`, alt: `Le seuil du secteur B, dans le noir`, zones });
   montrer("salle");
