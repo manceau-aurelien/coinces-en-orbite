@@ -1,11 +1,13 @@
 "use strict";
 /* =====================================================================
    INVENTAIRE (espace perso, terminal → Mon accès)
-   Les objets pris à bord, payés en énergie perso : le site de recherche de Léa (1 ⚡, fiche de Léa, sous son journal).
+   Les objets pris à bord, payés en énergie perso : le cahier de Sora (5 ⚡, étagère du mur, jour 6)
+   et le site de recherche de Léa (1 ⚡, fiche de Léa, sous son journal).
    Côté serveur : fonctions inventaire() et prendre_objet(p_objet).
    ===================================================================== */
 window.Inventaire = {
   CATALOGUE: {
+    cahier_sora: { nom: "Le cahier de Sora", sous: "Terriens, cahier I", icone: "📓", cout: 5, ouvrir: () => Inventaire.ouvrirPage("cahier/index.html", "Le cahier de Sora") },
     site_lea: { nom: "Le site de Léa", sous: "Comprendre YouTube, les terriens & la note de Léa", icone: "🖥️", cout: 1, ouvrir: () => Inventaire.ouvrirPage("recherches-lea/index.html", "Le site de Léa") },
   },
   liste: null, confirmer: null, occupe: false, erreur: "",
@@ -68,6 +70,8 @@ window.Inventaire = {
     c.hidden = false;
     fr.focus();
   },
+
+  ouvrirCahier() { this.ouvrirPage("cahier/index.html", "Le cahier de Sora"); },
 
   /* Fiche de Léa : son site de recherche, sous son journal */
   async rendreFiche(el, id) {

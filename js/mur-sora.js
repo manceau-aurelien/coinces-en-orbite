@@ -9,7 +9,7 @@
   const largeur = (j) => (j === 6 ? W6 : W);            // K : finesse des cartes (pixels par unité du mur)
   const BLANC = "#eef2f7", ROSE = "#f43f5e", VIOLET = "#b69cff", JAUNE = "#ffd38a";
   const NOMS_JOURS = ["jour 1", "jour 2", "jour 3", "jour 4", "jour 5", "jour 6"];
-  const JOUR_MAX = 4;                             // vrai site : seulement les jours déjà montrés en vidéo (épisode 4)
+  const JOUR_MAX = 6;                             // vrai site : seulement les jours déjà racontés (jusqu'au cahier I sur l'étagère)
   const $ = (s) => document.querySelector(s);
   let x = null, r = Math.random, A = 1;           // contexte, hasard du jour, opacité de la passe
   let pret = null, SRC = {}, IMG = {}, fond = null;
