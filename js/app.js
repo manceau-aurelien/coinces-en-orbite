@@ -565,11 +565,13 @@ function ficheMembre(el, m) {
           ? `<p class="aide">Emplacement : ${esc(m.lieu)}.</p>
              <div class="message erreur">Données verrouillées. La fiche complète sera lisible au réveil de ${esc(m.nom)}, quand le vaisseau aura assez d'énergie.</div>`
           : `<p class="aide"><b>${esc(m.role)}</b><br>Emplacement : ${esc(m.lieu)}.</p><ul>${m.fiche.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`}
+        ${!stase && m.id === "sora" ? `<div id="profilage-sora"></div>` : ""}
       </div>
     </div>`;
   el.dataset.journal = stase ? "" : m.id;
   if (!stase) Journaux.rendre(el, m.id);
   if (!stase && m.id === "lea" && window.Inventaire) Inventaire.rendreFiche(el.querySelector("#site-lea"), "site_lea");
+  if (!stase && m.id === "sora" && window.Profilage) Profilage.rendreTuile(el.querySelector("#profilage-sora"));
 }
 
 function ongletJournal(el) {

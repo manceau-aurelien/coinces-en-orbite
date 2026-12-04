@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-04-4",
+  "maj": "2026-12-04-5",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -337,5 +337,27 @@
       "cout": 3,
       "apercu": "video/apercu-dernier-rempart.mp4"
     }
-  ]
+  ],
+  "profilage": {
+    "ensemble": [
+      {
+        "titre": "Ne croyez pas ce qu'ils disent, regardez leurs bras",
+        "youtube": "YeB_ccQuJ14",
+        "image": "img/miniature-short-quatre-groupes.jpg",
+        "date": "2026-12-03"
+      }
+    ],
+    "noeuds": {
+      "bd-od": {
+        "shorts": [
+          {
+            "titre": "Bras droit dessus, oreille droite : tu es un meneur",
+            "youtube": "sjfyexXteCE",
+            "image": "img/miniature-short-sora-meneurs.jpg",
+            "date": "2026-12-04"
+          }
+        ]
+      }
+    }
+  }
 }
