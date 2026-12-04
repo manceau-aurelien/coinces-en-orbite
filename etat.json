@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-04-5",
+  "maj": "2026-12-04-6",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -322,6 +322,15 @@
       "lien": "https://youtube.com/shorts/sjfyexXteCE",
       "image": "img/miniature-short-sora-meneurs.jpg",
       "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-04",
+      "titre": "Bras gauche dessus, oreille droite : tu es un consensuel",
+      "resume": "Deuxième profil de Sora : les consensuels. Ils existent par l'estime qu'on leur donne, et le groupe tient grâce à eux.",
+      "lien": "https://youtube.com/shorts/o8_yas82xSc",
+      "image": "img/miniature-short-sora-consensuels.jpg",
+      "vertical": true
     }
   ],
   "projets": [
@@ -354,6 +363,16 @@
             "titre": "Bras droit dessus, oreille droite : tu es un meneur",
             "youtube": "sjfyexXteCE",
             "image": "img/miniature-short-sora-meneurs.jpg",
+            "date": "2026-12-04"
+          }
+        ]
+      },
+      "bg-od": {
+        "shorts": [
+          {
+            "titre": "Bras gauche dessus, oreille droite : tu es un consensuel",
+            "youtube": "o8_yas82xSc",
+            "image": "img/miniature-short-sora-consensuels.jpg",
             "date": "2026-12-04"
           }
         ]
