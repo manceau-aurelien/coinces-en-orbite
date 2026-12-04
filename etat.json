@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-04-2",
+  "maj": "2026-12-04-3",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -322,7 +322,11 @@
       "etat": "Appli de Léa · jeu · atelier CA-6",
       "resume": "Vingt vagues de zombies dans un labyrinthe. Trois places : le Rōnin, le Soldat et l'Invocateur. Seul avec les IA de Léa, ou à trois en ligne. Votre accès au vaisseau garde votre partie.",
       "lien": "https://manceau-aurelien.github.io/dernier-rempart/",
-      "image": "img/projet-dernier-rempart.jpg"
+      "image": "img/projet-dernier-rempart.jpg",
+      "type": "jeu",
+      "objet": "jeu_dernier_rempart",
+      "cout": 3,
+      "apercu": "video/apercu-dernier-rempart.mp4"
     }
   ]
 }

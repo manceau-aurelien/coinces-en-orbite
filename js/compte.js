@@ -51,7 +51,16 @@ const Compte = {
       if (error) throw error;
       this.vaisseau = Array.isArray(data) ? data[0] : data;
       this.sqlManquant = false;
-      if (this.vaisseau && this.vaisseau.nouveau && typeof ouvrirPanneau === "function") {
+      if (this.vaisseau && this.vaisseau.cadeau > 0 && typeof ouvrirPanneau === "function") {
+        // Cadeau d'arrivée (une seule fois par accès) : 5 ⚡ pour essayer ce qui a fait venir le terrien
+        ouvrirPanneau({
+          sur: "Cadeau d'arrivée",
+          titre: `Bienvenue à bord, ${this.pseudo}`,
+          texte: [`🎁 ${this.vaisseau.cadeau} ⚡ d'énergie perso offertes pour votre arrivée${this.vaisseau.nouveau ? ", et 1 ⚡ pour votre visite d'aujourd'hui" : ""} : vous en avez ${this.vaisseau.energie}.`,
+            "De quoi débloquer un jeu ou une appli de l'équipage : terminal, rubrique Projets. Ensuite, chaque jour où vous revenez à bord rapporte 1 ⚡."],
+          actions: [{ txt: "Voir les projets", aller: "terminal/projets" }, { txt: "Mon accès", aller: "terminal/acces" }],
+        });
+      } else if (this.vaisseau && this.vaisseau.nouveau && typeof ouvrirPanneau === "function") {
         ouvrirPanneau({
           sur: "Visite du jour",
           titre: `Bienvenue à bord, ${this.pseudo}`,
@@ -106,6 +115,7 @@ const Compte = {
     let form = "";
     if (this.mode === "creer") {
       form = `<form class="formulaire" id="f-acces">
+        <p class="cadeau">🎁 <b>5 ⚡ offertes</b> à la création de votre accès : de quoi débloquer un jeu ou une appli de l'équipage (rubrique Projets).</p>
         <label>Pseudo (visible à bord)<input name="pseudo" minlength="3" maxlength="20" required autocomplete="nickname"></label>
         <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
         <label>Mot de passe (6 caractères min.)<input type="password" name="pass" minlength="6" required autocomplete="new-password"></label>

@@ -1,8 +1,9 @@
 "use strict";
 /* =====================================================================
    INVENTAIRE (espace perso, terminal → Mon accès)
-   Les objets pris à bord, payés en énergie perso : le cahier de Sora (5 ⚡, étagère du mur, jour 6)
-   et le site de recherche de Léa (1 ⚡, fiche de Léa, sous son journal).
+   Les objets pris à bord, payés en énergie perso : le cahier de Sora (5 ⚡, étagère du mur, jour 6),
+   le site de recherche de Léa (1 ⚡, fiche de Léa, sous son journal) et les jeux et applis de la rubrique Projets
+   (« objet » et « cout » dans etat.json, ajoutés au catalogue par ajouterProjets).
    Côté serveur : fonctions inventaire() et prendre_objet(p_objet).
    ===================================================================== */
 window.Inventaire = {
@@ -13,6 +14,7 @@ window.Inventaire = {
   liste: null, confirmer: null, occupe: false, erreur: "",
 
   async charger() {
+    this.pour = window.Compte && Compte.user ? Compte.user.id : "";
     if (!window.Compte || !Compte.user || !Compte.sb) { this.liste = []; return this.liste; }
     try {
       const { data, error } = await Compte.sb.rpc("inventaire");
@@ -22,6 +24,22 @@ window.Inventaire = {
     return this.liste;
   },
   possede(id) { return (this.liste || []).includes(id); },
+  /* Charge l'inventaire s'il n'est pas celui du visiteur connecté ; vrai s'il a fallu le recharger */
+  async assurer() {
+    const qui = window.Compte && Compte.user ? Compte.user.id : "";
+    if (this.liste !== null && this.pour === qui) return false;
+    await this.charger();
+    return true;
+  },
+
+  /* Les jeux et applis du terminal (rubrique Projets) qui se débloquent avec l'énergie perso */
+  ajouterProjets(projets) {
+    for (const p of projets) {
+      if (!p.objet) continue;
+      this.CATALOGUE[p.objet] = { nom: p.nom, sous: p.type === "jeu" ? "Jeu · rubrique Projets" : "Appli · rubrique Projets", icone: p.type === "jeu" ? "🎮" : "🧰",
+        cout: p.cout, ouvrir: () => window.open(p.lien, "_blank", "noopener") };
+    }
+  },
 
   /* Prendre un objet : renvoie { ok } ou { erreur } (texte prêt à afficher) */
   async prendre(id) {
@@ -76,9 +94,7 @@ window.Inventaire = {
   /* Fiche de Léa : son site de recherche, sous son journal */
   async rendreFiche(el, id) {
     if (!el) return;
-    if (this.liste === null || (this.pour !== (window.Compte && Compte.user ? Compte.user.id : ""))) {
-      await this.charger(); this.pour = window.Compte && Compte.user ? Compte.user.id : "";
-    }
+    await this.assurer();
     if (!el.isConnected) return;
     const o = this.CATALOGUE[id], a = this.possede(id);
     const e = Compte.vaisseau ? Compte.vaisseau.energie : 0;

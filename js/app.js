@@ -104,6 +104,7 @@ async function demarrer() {
     document.body.insertAdjacentHTML("afterbegin", '<p class="message erreur" style="margin:5rem 1rem">Liaison perdue avec le vaisseau. Réessayez dans un instant.</p>');
     return;
   }
+  if (window.Inventaire) Inventaire.ajouterProjets(ETAT.projets || []);
   const e = ETAT.energie;
   $("#jauge-mini-plein").style.width = `${Math.max(2, e)}%`;
   $("#jauge-mini-txt").textContent = `${pc(e)} %`;
@@ -599,11 +600,88 @@ function ongletProjets(el) {
       </div>`;
     return;
   }
-  el.innerHTML = `<h3>Projets du bord</h3>${ETAT.projets.map((p) => `
-    <a class="entree" href="${esc(p.lien)}" target="_blank" rel="noopener">
-      ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="vignette">🛠️</span>`}
-      <span><span class="type">${esc(p.etat || "")}</span><b>${esc(p.nom)}</b><p>${esc(p.resume || "")}</p></span>
-    </a>`).join("")}`;
+  // Deux rayons : les jeux et les applis. Un projet avec « objet » et « cout » se débloque avec l'énergie perso (inventaire).
+  const RAYONS = [
+    { type: "jeu", titre: "🎮 Jeux", vide: "Aucun jeu n'est encore sorti de l'atelier de codage." },
+    { type: "appli", titre: "🧰 Applis", vide: "Aucune appli n'est encore sortie de l'atelier de codage. L'équipage y travaille." },
+  ];
+  const carte = (p) => {
+    const a = !p.objet || (window.Inventaire && Inventaire.possede(p.objet));
+    const pastille = !p.objet ? "" : a ? `<span class="prix ok">✓ Débloqué</span>` : `<span class="prix">${p.cout} ⚡</span>`;
+    return `<button type="button" class="entree projet" data-projet="${esc(p.id)}">
+      ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="vignette">${p.type === "jeu" ? "🎮" : "🧰"}</span>`}
+      <span><span class="type">${esc(p.etat || "")}</span><b>${esc(p.nom)}</b><p>${esc(p.resume || "")}</p>${pastille}</span>
+    </button>`;
+  };
+  el.innerHTML = `<h3>Projets du bord</h3>${RAYONS.map((r) => {
+    const l = ETAT.projets.filter((p) => (p.type || "appli") === r.type);
+    return `<h4 class="rayon">${r.titre}</h4>${l.length ? l.map(carte).join("") : `<p class="aide rayon-vide">${r.vide}</p>`}`;
+  }).join("")}`;
+  el.onclick = (ev) => { const b = ev.target.closest("[data-projet]"); if (b) ouvrirProjet(b.dataset.projet, el); };
+  // L'inventaire arrive après la page : on redessine les pastilles quand il est chargé
+  if (window.Inventaire) Inventaire.assurer().then((neuf) => { if (neuf && el.isConnected) ongletProjets(el); });
+}
+
+/* Fenêtre d'un projet : la petite vidéo du jeu, puis l'accès (3 ⚡ pour le débloquer) */
+const PF = { id: null, confirmer: false, occupe: false, erreur: "" };
+function ouvrirProjet(id, liste) {
+  const p = ETAT.projets.find((x) => x.id === id);
+  if (!p) return;
+  if (PF.id !== id) Object.assign(PF, { id, confirmer: false, erreur: "" });
+  let f = $("#projet-fenetre");
+  if (!f) {
+    f = document.createElement("div");
+    f.id = "projet-fenetre";
+    f.innerHTML = `<div class="pf-boite" role="dialog" aria-modal="true"><button class="fermer" aria-label="Fermer">×</button><div class="pf-video"></div><div class="pf-texte"></div></div>`;
+    document.body.append(f);
+    const fermer = () => { f.hidden = true; const v = f.querySelector("video"); if (v) v.pause(); };
+    f.addEventListener("click", (ev) => { if (ev.target === f || ev.target.closest(".fermer")) fermer(); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !f.hidden) { ev.stopImmediatePropagation(); fermer(); } }, true);
+  }
+  f.querySelector(".pf-boite").setAttribute("aria-label", p.nom);
+  const vid = f.querySelector(".pf-video");
+  if (vid.dataset.projet !== id) {
+    vid.dataset.projet = id;
+    vid.innerHTML = p.apercu
+      ? `<video src="${esc(p.apercu)}" ${p.image ? `poster="${esc(p.image)}"` : ""} autoplay muted loop playsinline></video>`
+      : p.image ? `<img src="${esc(p.image)}" alt="">` : "";
+  }
+  vid.classList.toggle("paysage", !p.apercu);
+  const v = vid.querySelector("video"); if (v && f.hidden) { v.currentTime = 0; v.play().catch(() => {}); }
+  rendreProjet(p, f.querySelector(".pf-texte"), liste);
+  f.hidden = false;
+  f.querySelector(".fermer").focus();
+}
+
+function rendreProjet(p, el, liste) {
+  const a = !p.objet || (window.Inventaire && Inventaire.possede(p.objet));
+  const C = window.Compte || {}, e = C.vaisseau ? C.vaisseau.energie : 0;
+  const jouer = p.type === "jeu" ? "Jouer" : "Ouvrir l'appli";
+  let bas;
+  if (a) bas = `<a class="btn principal" href="${esc(p.lien)}" target="_blank" rel="noopener">${jouer} ↗</a>`;
+  else if (!C.user) bas = `<p class="aide">${p.cout} ⚡ d'énergie perso pour y accéder. En créant votre accès gratuit, vous recevez <b>5 ⚡</b> tout de suite.</p>
+    <button class="btn principal" data-aller="terminal/acces">Ouvrir mon accès</button>`;
+  else if (e < p.cout) bas = `<button class="btn" disabled>Débloquer · ${p.cout} ⚡</button><p class="aide">Il vous manque ${p.cout - e} ⚡. Vous en gagnez une chaque jour où vous revenez à bord, et avec les questions du jour (terminal, Mon accès).</p>`;
+  else if (PF.confirmer) bas = `<p class="aide">Dépenser ${p.cout} ⚡ ? Il vous en restera ${e - p.cout}. C'est pour toujours : il restera dans votre inventaire.</p>
+    <div class="actions"><button class="btn principal" data-oui ${PF.occupe ? "disabled" : ""}>Oui, débloquer</button><button class="btn" data-non>Non</button></div>`;
+  else bas = `<button class="btn principal" data-demander>Débloquer · ${p.cout} ⚡</button><p class="aide">Vous avez ${e} ⚡.</p>`;
+  el.innerHTML = `<span class="type">${esc(p.etat || "")}</span><h3>${esc(p.nom)}</h3><p>${esc(p.resume || "")}</p>
+    <div class="pf-bas">${bas}</div>${PF.erreur ? `<div class="message erreur">${esc(PF.erreur)}</div>` : ""}`;
+  el.onclick = async (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-aller")) $("#projet-fenetre").hidden = true;
+    else if (b.hasAttribute("data-demander")) { PF.confirmer = true; PF.erreur = ""; rendreProjet(p, el, liste); }
+    else if (b.hasAttribute("data-non")) { PF.confirmer = false; rendreProjet(p, el, liste); }
+    else if (b.hasAttribute("data-oui") && !PF.occupe) {
+      PF.occupe = true; rendreProjet(p, el, liste);
+      const r = await Inventaire.prendre(p.objet);
+      PF.occupe = false; PF.confirmer = false;
+      PF.erreur = r.ok ? "" : r.erreur === "energie" ? "Énergie perso insuffisante : revenez demain, chaque jour de visite rapporte 1 ⚡." : "Le déblocage a échoué. Rechargez la page pour vérifier votre énergie.";
+      rendreProjet(p, el, liste);
+      if (r.ok && liste && liste.isConnected) ongletProjets(liste);
+    }
+  };
 }
 
 function ongletAcces(el) {
