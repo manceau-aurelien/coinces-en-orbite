@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-04-3",
+  "maj": "2026-12-04-4",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -312,6 +312,15 @@
       "resume": "L'atelier de codage est ouvert, et Léa en sort Le Dernier Rempart : vingt vagues, trois places, des IA pour les places vides.",
       "lien": "https://youtube.com/shorts/IsUXW-ZYP-U",
       "image": "img/miniature-short-dernier-rempart.jpg",
+      "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-04",
+      "titre": "Bras droit dessus, oreille droite : tu es un meneur",
+      "resume": "Sora commence ses quatre profils de terriens : les meneurs. Ils existent par ce qu'ils savent faire, et le groupe avance avec eux.",
+      "lien": "https://youtube.com/shorts/sjfyexXteCE",
+      "image": "img/miniature-short-sora-meneurs.jpg",
       "vertical": true
     }
   ],
