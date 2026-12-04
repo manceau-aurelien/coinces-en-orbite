@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-01-1",
+  "maj": "2026-12-04-2",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -26,7 +26,7 @@
       "ouvert_le": "Secteur B · ouvert le 30/11 à 00:00 · 25 % dépensés",
       "a_decouvrir": [
         "La porte blindée est ouverte. Derrière, des dizaines de petites lumières s'allument dans la pénombre, de plus en plus loin. Un ronronnement de machines qui se réveillent.",
-        "Léa et Byte viennent d'y entrer. Ce qu'ils y trouvent, vous le verrez dans le prochain journal de bord."
+        "Léa et Byte y ont passé la nuit. Ce qu'ils y ont trouvé, vous le verrez dans le prochain journal de bord. Mais un premier programme en est déjà sorti : Le Dernier Rempart (terminal, rubrique Projets)."
       ]
     },
     {
@@ -286,7 +286,43 @@
       "duree": "10:47",
       "lien": "https://youtu.be/L6INvN_VsC8",
       "image": "img/miniature-ep04.jpg"
+    },
+    {
+      "type": "short",
+      "date": "2026-12-03",
+      "titre": "Ne croyez pas ce qu'ils disent, regardez leurs bras",
+      "resume": "Six jours de recherche, et Sora classe les terriens en quatre groupes, d'après leurs gestes.",
+      "lien": "https://youtube.com/shorts/YeB_ccQuJ14",
+      "image": "img/miniature-short-quatre-groupes.jpg",
+      "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-03",
+      "titre": "Il me faut des données. Montez à bord",
+      "resume": "Sora monte à bord du vaisseau, montre son mur et prend son cahier sur l'étagère.",
+      "lien": "https://youtube.com/shorts/myyYPGRlW_M",
+      "image": "img/miniature-short-montez-a-bord.jpg",
+      "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-04",
+      "titre": "Première appli sortie de l'atelier : un jeu de zombies",
+      "resume": "L'atelier de codage est ouvert, et Léa en sort Le Dernier Rempart : vingt vagues, trois places, des IA pour les places vides.",
+      "lien": "https://youtube.com/shorts/IsUXW-ZYP-U",
+      "image": "img/miniature-short-dernier-rempart.jpg",
+      "vertical": true
     }
   ],
-  "projets": []
+  "projets": [
+    {
+      "id": "dernier-rempart",
+      "nom": "Le Dernier Rempart",
+      "etat": "Appli de Léa · jeu · atelier CA-6",
+      "resume": "Vingt vagues de zombies dans un labyrinthe. Trois places : le Rōnin, le Soldat et l'Invocateur. Seul avec les IA de Léa, ou à trois en ligne. Votre accès au vaisseau garde votre partie.",
+      "lien": "https://manceau-aurelien.github.io/dernier-rempart/",
+      "image": "img/projet-dernier-rempart.jpg"
+    }
+  ]
 }
