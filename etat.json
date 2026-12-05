@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-05-1",
+  "maj": "2026-12-05-2",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -340,6 +340,15 @@
       "lien": "https://youtube.com/shorts/dWMI6XiONJE",
       "image": "img/miniature-short-sora-electrons-libres.jpg",
       "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-05",
+      "titre": "Bras gauche dessus, oreille gauche : il faut te ménager",
+      "resume": "Quatrième profil de Sora : ceux qu'il faut ménager. Un monde bien gardé, peu de gens bien choisis, et la confiance pour clé.",
+      "lien": "https://youtube.com/shorts/nnVqyjq0cek",
+      "image": "img/miniature-short-sora-a-menager.jpg",
+      "vertical": true
     }
   ],
   "projets": [
@@ -392,6 +401,16 @@
             "titre": "Bras droit dessus, oreille gauche : tu es un électron libre",
             "youtube": "dWMI6XiONJE",
             "image": "img/miniature-short-sora-electrons-libres.jpg",
+            "date": "2026-12-05"
+          }
+        ]
+      },
+      "bg-og": {
+        "shorts": [
+          {
+            "titre": "Bras gauche dessus, oreille gauche : il faut te ménager",
+            "youtube": "nnVqyjq0cek",
+            "image": "img/miniature-short-sora-a-menager.jpg",
             "date": "2026-12-05"
           }
         ]
