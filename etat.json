@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-04-6",
+  "maj": "2026-12-05-1",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -331,6 +331,15 @@
       "lien": "https://youtube.com/shorts/o8_yas82xSc",
       "image": "img/miniature-short-sora-consensuels.jpg",
       "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-05",
+      "titre": "Bras droit dessus, oreille gauche : tu es un électron libre",
+      "resume": "Troisième profil de Sora : les électrons libres. Ils existent par ce qu'ils savent faire, pensent depuis leur propre monde, et ne font jamais semblant.",
+      "lien": "https://youtube.com/shorts/dWMI6XiONJE",
+      "image": "img/miniature-short-sora-electrons-libres.jpg",
+      "vertical": true
     }
   ],
   "projets": [
@@ -374,6 +383,16 @@
             "youtube": "o8_yas82xSc",
             "image": "img/miniature-short-sora-consensuels.jpg",
             "date": "2026-12-04"
+          }
+        ]
+      },
+      "bd-og": {
+        "shorts": [
+          {
+            "titre": "Bras droit dessus, oreille gauche : tu es un électron libre",
+            "youtube": "dWMI6XiONJE",
+            "image": "img/miniature-short-sora-electrons-libres.jpg",
+            "date": "2026-12-05"
           }
         ]
       }
