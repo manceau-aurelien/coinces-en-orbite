@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-05-2",
+  "maj": "2026-12-07-1",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -349,6 +349,24 @@
       "lien": "https://youtube.com/shorts/nnVqyjq0cek",
       "image": "img/miniature-short-sora-a-menager.jpg",
       "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-07",
+      "titre": "Croise les doigts : quel index passe dessus ?",
+      "resume": "Troisième geste de Sora : croise les doigts. Index droit, tu ne gardes que ce qui sert le but ; index gauche, tu prends tout le reste. Chaque groupe se coupe en deux : huit profils.",
+      "lien": "https://youtube.com/shorts/i_kyI0Lu9Zw",
+      "image": "img/miniature-short-sora-doigts.jpg",
+      "vertical": true
+    },
+    {
+      "type": "short",
+      "date": "2026-12-07",
+      "titre": "Index droit dessus : tu es un Challenger",
+      "resume": "Premier des huit profils de Sora : le Challenger (bras droit, oreille droite, index droit). Des faits qui tiennent, et montrer la voie sans embrigader.",
+      "lien": "https://youtube.com/shorts/lxKECUQKp0k",
+      "image": "img/miniature-short-sora-challenger.jpg",
+      "vertical": true
     }
   ],
   "projets": [
@@ -372,6 +390,12 @@
         "youtube": "YeB_ccQuJ14",
         "image": "img/miniature-short-quatre-groupes.jpg",
         "date": "2026-12-03"
+      },
+      {
+        "titre": "Croise les doigts : quel index passe dessus ?",
+        "youtube": "i_kyI0Lu9Zw",
+        "image": "img/miniature-short-sora-doigts.jpg",
+        "date": "2026-12-07"
       }
     ],
     "noeuds": {
@@ -412,6 +436,17 @@
             "youtube": "nnVqyjq0cek",
             "image": "img/miniature-short-sora-a-menager.jpg",
             "date": "2026-12-05"
+          }
+        ]
+      },
+      "bd-od/i-d": {
+        "nom": "le Challenger",
+        "shorts": [
+          {
+            "titre": "Index droit dessus : tu es un Challenger",
+            "youtube": "lxKECUQKp0k",
+            "image": "img/miniature-short-sora-challenger.jpg",
+            "date": "2026-12-07"
           }
         ]
       }
