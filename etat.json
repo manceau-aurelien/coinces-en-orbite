@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-07-1",
+  "maj": "2026-12-09-1",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -362,7 +362,7 @@
     {
       "type": "short",
       "date": "2026-12-07",
-      "titre": "Index droit dessus : tu es un Challenger",
+      "titre": "Le Challenger : index droit dessus",
       "resume": "Premier des huit profils de Sora : le Challenger (bras droit, oreille droite, index droit). Des faits qui tiennent, et montrer la voie sans embrigader.",
       "lien": "https://youtube.com/shorts/lxKECUQKp0k",
       "image": "img/miniature-short-sora-challenger.jpg",
@@ -381,6 +381,18 @@
       "objet": "jeu_dernier_rempart",
       "cout": 3,
       "apercu": "video/apercu-dernier-rempart.mp4"
+    },
+    {
+      "id": "bricks",
+      "nom": "BRICKS",
+      "etat": "Appli de Léa · anglais · atelier CA-6",
+      "resume": "L'anglais brique par brique : dix mots par brique, puis l'orthographe, les phrases et l'oral. Le temps érode ce que vous savez : révisez au bon moment pour garder vos briques solides. Votre accès au vaisseau garde votre progression.",
+      "lien": "https://manceau-aurelien.github.io/bricks/",
+      "image": "img/projet-bricks.jpg",
+      "type": "appli",
+      "objet": "appli_bricks",
+      "cout": 3,
+      "apercu": "video/apercu-bricks.mp4"
     }
   ],
   "profilage": {
@@ -443,7 +455,7 @@
         "nom": "le Challenger",
         "shorts": [
           {
-            "titre": "Index droit dessus : tu es un Challenger",
+            "titre": "Le Challenger : index droit dessus",
             "youtube": "lxKECUQKp0k",
             "image": "img/miniature-short-sora-challenger.jpg",
             "date": "2026-12-07"
