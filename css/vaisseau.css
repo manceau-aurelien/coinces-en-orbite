@@ -529,3 +529,21 @@ button.pf-c { cursor: pointer; } button.pf-c:hover { border-color: #fb7185; }
 .pf-onglets button:hover { border-color: #fb7185; }
 .pf-onglets .pf-retour { border-color: #fda4af; color: #fda4af; }
 .pf-onglets .actif { background: #c2234f; border-color: #c2234f; color: #fff; }
+
+/* Note vocale : une cassette parmi les feuilles, et son lecteur (11/12/2026) */
+.feuille.cassette { width: 118px; background: #252b36; color: #e2e8f0; clip-path: none; border-radius: 8px; font-family: system-ui, sans-serif; padding: .55rem .45rem .5rem; }
+.feuille.cassette::after { display: none; }
+.feuille.cassette .mini-k7 { width: 62px; height: auto; margin: 0 auto .15rem; }
+.feuille.cassette em { font: italic 600 .74rem/1.2 Georgia, serif; color: #c4b5fd; }
+.feuille.cassette.fermee { background: #1b2b40; }
+.cassette-lecteur { display: grid; justify-items: center; gap: .7rem; margin: .2rem 0 1rem; }
+.cassette-lecteur .cassette { width: min(330px, 100%); height: auto; filter: drop-shadow(0 10px 18px #0006); }
+#lecture.fermee .cassette { opacity: .55; filter: grayscale(.6); }
+.cassette .bobine { transform-box: fill-box; transform-origin: center; }
+.cassette.tourne .bobine { animation: k7-bobine 1.8s linear infinite; }
+@keyframes k7-bobine { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .cassette.tourne .bobine { animation: none; } }
+.cassette-lecteur audio { width: min(380px, 100%); }
+.cassette-etat:empty { display: none; }
+.transcription summary { cursor: pointer; font-weight: 700; color: #7a5a2b; margin-bottom: .6rem; }
+

@@ -5,6 +5,8 @@
    Sous le livre ouvert, de petites notes datées ; un clic ouvre la note dans une fenêtre.
    (Livre ouvert = première note débloquée.) Le prix et le texte viennent du relais.
    Affichés seulement si etat.json contient "journaux": true.
+   Note vocale (colonne « audio ») : une cassette ; le son vient du stockage privé « notes-vocales »,
+   lisible seulement par qui a ouvert la note (supabase/notes-vocales.sql). Le texte sert de transcription.
    ===================================================================== */
 const Journaux = {
   notes: null, pour: null, panne: false, confirmer: null, occupe: false, erreur: "", zone: null, auteur: null, lue: null, fenetre: null,
@@ -75,6 +77,7 @@ const Journaux = {
     if (p.ouverte) {
       return `<span class="livre">${image}</span>${nom}<div class="notes-livre">${pages.map((n) => {
         const [jour, heure] = n.date_bord.split(", ");
+        if (n.audio) return `<button class="feuille cassette${n.ouverte ? "" : " fermee"}" data-page-voir="${esc(n.id)}" aria-label="Note vocale du ${esc(n.date_bord)}">${this.miniCassette()}<span>${esc(jour)}</span><em>note vocale</em>${n.ouverte ? "" : `<b>🔒 ${n.cout} ⚡</b>`}</button>`;
         return `<button class="feuille${n.ouverte ? "" : " fermee"}" data-page-voir="${esc(n.id)}"><span>${esc(jour)}</span>${heure ? `<span>${esc(heure)}</span>` : ""}${n.ouverte ? "" : `<b>🔒 ${n.cout} ⚡</b>`}</button>`;
       }).join("")}</div>`;
     }
@@ -105,13 +108,55 @@ const Journaux = {
   dessinerFenetre() {
     const n = this.notes && this.notes.find((x) => x.id === this.lue);
     if (!n) return;
-    this.fenetre.className = n.ouverte ? "" : "fermee";
-    this.fenetre.setAttribute("aria-label", `Note du ${n.date_bord}`);
+    const vocale = !!n.audio;
+    this.fenetre.className = (n.ouverte ? "" : "fermee") + (vocale ? " vocale" : "");
+    this.fenetre.setAttribute("aria-label", `${vocale ? "Note vocale" : "Note"} du ${n.date_bord}`);
+    const texte = `<div class="page-texte">${String(n.texte || "").split(/\n\s*\n/).map((p) => `<p>${esc(p.trim())}</p>`).join("")}</div>`;
+    const corps = n.ouverte
+      ? `<h3>${esc(n.titre)}</h3>${vocale ? `<div class="cassette-lecteur">${this.cassette(n)}<audio controls preload="none"></audio><p class="aide cassette-etat" aria-live="polite"></p></div>
+          <details class="transcription"><summary>Lire la transcription</summary>${texte}</details>` : texte}`
+      : `<h3>🔒 ${vocale ? "Note vocale fermée" : "Note fermée"}</h3>${vocale ? `<div class="cassette-lecteur">${this.cassette(n)}</div>` : ""}${this.htmlPrix(n, vocale ? "Écouter cette note" : "Ouvrir cette note")}`;
     this.fenetre.innerHTML = `<div class="lecture-page"><button class="lecture-x" data-page-fermer aria-label="Fermer">×</button>
-      <span class="page-date">Journal de ${esc(this.membre(n.auteur).nom)} · ${esc(n.date_bord)}</span>
-      ${n.ouverte ? `<h3>${esc(n.titre)}</h3><div class="page-texte">${String(n.texte || "").split(/\n\s*\n/).map((p) => `<p>${esc(p.trim())}</p>`).join("")}</div>`
-        : `<h3>🔒 Note fermée</h3>${this.htmlPrix(n, "Ouvrir cette note")}`}
+      <span class="page-date">Journal de ${esc(this.membre(n.auteur).nom)} · ${esc(n.date_bord)}${vocale ? " · note vocale" : ""}</span>
+      ${corps}
       ${this.erreur ? `<div class="message erreur">${esc(this.erreur)}</div>` : ""}</div>`;
+    if (vocale && n.ouverte) this.brancherBande(n);
+  },
+
+  /* La bande : une adresse signée d'une heure, que le stockage ne donne qu'à qui a ouvert la note */
+  async brancherBande(n) {
+    const f = this.fenetre, a = f && f.querySelector("audio"), k7 = f && f.querySelector(".cassette"), etat = f && f.querySelector(".cassette-etat");
+    if (!a) return;
+    a.onplay = () => k7 && k7.classList.add("tourne");
+    a.onpause = a.onended = () => k7 && k7.classList.remove("tourne");
+    try {
+      if (!n.url || n.urlFin < Date.now()) {
+        const { data, error } = await Compte.sb.storage.from("notes-vocales").createSignedUrl(n.audio, 3600);
+        if (error || !data) throw error || new Error("bande");
+        n.url = data.signedUrl; n.urlFin = Date.now() + 3500 * 1000;
+      }
+      if (a.isConnected) a.src = n.url;
+    } catch (e) { if (etat) etat.textContent = "La bande est momentanément illisible. Réessayez dans un instant."; }
+  },
+
+  /* La cassette : étiquette écrite à la main, deux bobines qui tournent pendant l'écoute */
+  cassette(n) {
+    const vif = { byte: "#22d3ee", lea: "#a78bfa", sora: "#fb7185" }[n.auteur] || "#94a3b8";
+    const jour = String(n.date_bord).split(", ")[0].replace(/ 20\d\d$/, "");
+    const bobine = (cx) => `<g class="bobine"><circle cx="${cx}" cy="104" r="25" fill="#f1f5f9"/><circle cx="${cx}" cy="104" r="9" fill="#1f2937"/>
+      ${[0, 60, 120, 180, 240, 300].map((d) => `<rect x="${cx - 2.5}" y="${104 - 21}" width="5" height="9" rx="2" fill="#1f2937" transform="rotate(${d} ${cx} 104)"/>`).join("")}</g>`;
+    return `<svg class="cassette" viewBox="0 0 300 196" role="img" aria-label="Cassette : ${esc(n.titre)}">
+      <rect x="4" y="4" width="292" height="188" rx="16" fill="#252b36"/><rect x="4" y="4" width="292" height="188" rx="16" fill="none" stroke="#3b4454" stroke-width="3"/>
+      <circle cx="20" cy="20" r="4" fill="#3b4454"/><circle cx="280" cy="20" r="4" fill="#3b4454"/><circle cx="20" cy="176" r="4" fill="#3b4454"/><circle cx="280" cy="176" r="4" fill="#3b4454"/>
+      <rect x="26" y="22" width="248" height="122" rx="8" fill="#f6ecd2"/><rect x="26" y="22" width="248" height="16" rx="6" fill="${vif}"/>
+      <text x="150" y="58" text-anchor="middle" font-family="Caveat, 'Segoe Print', cursive" font-size="22" font-weight="700" fill="#3d3220">${esc(this.membre(n.auteur).nom)} · ${esc(jour)}</text>
+      <rect x="64" y="72" width="172" height="64" rx="30" fill="#111827"/><path d="M100 129h100" stroke="#5b4636" stroke-width="7"/>
+      ${bobine(100)}${bobine(200)}
+      <path d="M58 192l16-34h152l16 34z" fill="#1c212a"/><circle cx="104" cy="176" r="5" fill="#0b0f15"/><circle cx="196" cy="176" r="5" fill="#0b0f15"/></svg>`;
+  },
+  miniCassette() {
+    return `<svg class="mini-k7" viewBox="0 0 60 38" aria-hidden="true"><rect x="1" y="1" width="58" height="36" rx="5" fill="#252b36"/><rect x="6" y="5" width="48" height="20" rx="3" fill="#f6ecd2"/>
+      <rect x="15" y="12" width="30" height="10" rx="5" fill="#111827"/><circle cx="22" cy="17" r="4" fill="#f1f5f9"/><circle cx="38" cy="17" r="4" fill="#f1f5f9"/><path d="M14 37l4-8h24l4 8z" fill="#1c212a"/></svg>`;
   },
 
   /* Bouton de dépense, selon l'accès et l'énergie du visiteur */
