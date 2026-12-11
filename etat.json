@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-09-1",
+  "maj": "2026-12-11-1",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -23,11 +23,7 @@
       "requis": 25,
       "ouvre": "l'atelier de codage",
       "ouvert": true,
-      "ouvert_le": "Secteur B · ouvert le 30/11 à 00:00 · 25 % dépensés",
-      "a_decouvrir": [
-        "La porte blindée est ouverte. Derrière, des dizaines de petites lumières s'allument dans la pénombre, de plus en plus loin. Un ronronnement de machines qui se réveillent.",
-        "Léa et Byte y ont passé la nuit. Ce qu'ils y ont trouvé, vous le verrez dans le prochain journal de bord. Mais un premier programme en est déjà sorti : Le Dernier Rempart (terminal, rubrique Projets)."
-      ]
+      "ouvert_le": "Secteur B · ouvert le 30/11 à 00:00 · 25 % dépensés"
     },
     {
       "id": "S",
@@ -395,6 +391,30 @@
       "apercu": "video/apercu-bricks.mp4"
     }
   ],
+  "atelier": {
+    "en_cours": {
+      "nom": "Le prochain programme",
+      "par": "Léa, seule à l'établi",
+      "avancement": null,
+      "etape": "EN RÉFLEXION",
+      "resume": "L'établi est libre. Léa cherche son prochain programme : elle ne veut pas que Le Dernier Rempart et BRICKS soient les derniers.",
+      "fiche": "terminal/equipage/lea",
+      "journal": [
+        {
+          "date": "04/12",
+          "texte": "Le Dernier Rempart sort de l'atelier. Vingt vagues, trois places."
+        },
+        {
+          "date": "09/12",
+          "texte": "BRICKS rejoint le bord. Un seul accès pour le vaisseau et pour l'anglais."
+        },
+        {
+          "date": "09/12",
+          "texte": "L'établi est libre. Sora n'est pas sortie de sa salle de la journée."
+        }
+      ]
+    }
+  },
   "profilage": {
     "ensemble": [
       {

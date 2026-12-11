@@ -340,8 +340,11 @@
     }
   }
 
-  /* Le message écrit sur une autre feuille, dont le creux a marqué la dernière page */
-  const MESSAGE = [["Certains terriens", 92, 664], ["sont bien curieux", 124, 736]];
+  /* Le message écrit sur une autre feuille, dont le creux a marqué la dernière page.
+     Pour qui a pris le cahier, c'est le code de la planque de Sora : le vaisseau le demande à la base
+     (code_du_cahier) et le passe dans l'adresse (#creux=…). Sans lui, la phrase d'origine. */
+  const CREUX = (() => { try { return (new URLSearchParams(location.hash.slice(1)).get("creux") || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 12); } catch (e) { return ""; } })();
+  const MESSAGE = CREUX ? [[CREUX, 118, 708]] : [["Certains terriens", 92, 664], ["sont bien curieux", 124, 736]];
   function empreinte(x, couleur, dx, dy) {
     x.save();
     x.translate(dx || 0, dy || 0);

@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>L'ardoise de Sora · 3 gestes</title>
+<link rel="icon" href="../portraits/sora.svg">
+<style>
+@font-face { font-family: "Caveat"; src: url("../mur/Caveat.woff2") format("woff2"); font-display: swap; }
+:root {
+  --ardoise: #131b23;
+  --ardoise-claire: #1c2834;
+  --bord: #394d63;
+  --craie: #edeae1;
+  --craie-douce: #a7b8c9;
+  --rose: #f43f5e;
+  --rose-clair: #ff8aa0;
+  --lavande: #b69cff;
+  --jaune: #ffd38a;
+  --main: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #0b1118; color: var(--craie);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+#app {
+  display: flex; flex-direction: column;
+  height: 100%; width: 100%;
+  background: radial-gradient(circle at 38% 35%, #1d2b3a 0%, #131b23 58%, #0d141c 100%);
+}
+
+/* ============ Barre supérieure ============ */
+#barre {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px;
+  background: rgba(11, 17, 24, 0.86);
+  border-bottom: 1px solid #2b3c4e;
+  z-index: 20;
+  flex-shrink: 0;
+}
+body.dans-lecteur #barre { padding-left: 230px; }
+
+.titre-bloc { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex-wrap: wrap; }
+.titre-bloc h1 {
+  margin: 0; font: 700 32px/1 var(--main); color: var(--craie);
+  letter-spacing: 0.2px;
+}
+.titre-bloc .sous {
+  font: 600 20px/1 var(--main); color: var(--craie-douce);
+}
+.badge-miroir {
+  display: inline-block;
+  font: 700 18px/1 var(--main);
+  padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 211, 138, 0.16);
+  border: 1px solid rgba(255, 211, 138, 0.55);
+  color: var(--jaune);
+}
+
+.outils { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--bord);
+  background: #172330;
+  color: var(--craie);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px; font-weight: 600;
+  transition: background .18s, border-color .18s, transform .12s;
+  white-space: nowrap;
+}
+.btn:hover { background: #213244; border-color: #6b88a8; }
+.btn:active { transform: scale(0.97); }
+.btn.main-g {
+  background: rgba(255, 211, 138, 0.16);
+  border-color: var(--jaune);
+  color: var(--jaune);
+}
+.btn.index-btn {
+  background: rgba(182, 156, 255, 0.14);
+  border-color: rgba(182, 156, 255, 0.55);
+  color: #e9d5ff;
+}
+
+/* ============ Scène ardoise ============ */
+#scene {
+  position: relative;
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 10px;
+}
+#tableau {
+  position: relative;
+  flex: 1; min-height: 0;
+  border-radius: 14px;
+  border: 3px solid #2b3c4e;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.5);
+  background-color: var(--ardoise);
+  background-image:
+    radial-gradient(circle at 28% 42%, rgba(255,255,255,0.035), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .92 0 0 0 0 .96 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  overflow: hidden;
+  touch-action: none;
+  user-select: none; -webkit-user-select: none;
+}
+
+.indice-coin {
+  position: absolute; left: 16px; bottom: 12px;
+  font: 600 21px/1.1 var(--main);
+  color: rgba(237, 234, 225, 0.48);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#liens-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 3;
+}
+
+@keyframes tracer-lien {
+  from { stroke-dashoffset: var(--len, 320); opacity: 0.25; }
+  to   { stroke-dashoffset: 0; opacity: 1; }
+}
+.lien-actif {
+  fill: none; stroke-linecap: round;
+  filter: url(#craie);
+}
+.lien-actif.nouveau {
+  stroke-dasharray: var(--len, 320);
+  animation: tracer-lien .42s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.lien-apercu {
+  fill: none; stroke: rgba(237, 234, 225, 0.28);
+  stroke-width: 2; stroke-dasharray: 7 8; stroke-linecap: round;
+}
+.fleche-explication {
+  fill: none; stroke: var(--jaune); stroke-width: 2.6;
+  stroke-linecap: round; stroke-linejoin: round;
+  filter: url(#craie);
+  opacity: 0.88;
+}
+.fleche-explication.anime {
+  stroke-dasharray: var(--len, 420);
+  animation: tracer-lien .38s cubic-bezier(.22,.8,.3,1) forwards;
+}
+
+/* ============ Fantômes gestes 4 et 5 ============ */
+#fantomes {
+  position: absolute; right: 16px; bottom: 12px;
+  display: flex; gap: 10px;
+  pointer-events: none; z-index: 2;
+}
+.fantome {
+  padding: 7px 12px;
+  border: 2px dashed rgba(167, 184, 201, 0.28);
+  border-radius: 10px;
+  background: rgba(15, 23, 32, 0.45);
+  color: rgba(167, 184, 201, 0.56);
+  font: 600 18px/1.1 var(--main);
+  text-align: center;
+}
+.fantome small { display: block; font-size: 15px; opacity: 0.78; }
+
+/* ============ Cartes gestes (3D flip + drag) ============ */
+#cartes { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.carte {
+  position: absolute;
+  width: 184px; height: 226px;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  perspective: 900px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  transition: filter .18s;
+}
+.carte.glisse { cursor: grabbing; z-index: 15; filter: drop-shadow(0 16px 24px rgba(0,0,0,0.6)); }
+.carte.active { z-index: 10; }
+.carte.liee .carte-corps { box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.55), 0 10px 22px rgba(0, 0, 0, 0.5); }
+.carte.active .carte-corps { box-shadow: 0 0 0 3px var(--jaune), 0 12px 26px rgba(0, 0, 0, 0.6); }
+
+.carte-corps {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .54s cubic-bezier(.22, .9, .32, 1);
+  border-radius: 10px;
+}
+.carte.retournee .carte-corps { transform: rotateY(180deg); }
+
+.face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: #f5f0e4;
+  color: #25222c;
+  border-radius: 10px;
+  padding: 12px 10px 8px;
+  display: flex; flex-direction: column;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.face-verso { transform: rotateY(180deg); }
+
+.aimant {
+  position: absolute; top: -8px; left: 50%; margin-left: -10px;
+  width: 20px; height: 20px; border-radius: 50%;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.55);
+  z-index: 2;
+}
+.aimant.rose { background: radial-gradient(circle at 35% 32%, #ff9eb2, #e11d48 65%, #881337); }
+.aimant.lavande { background: radial-gradient(circle at 35% 32%, #e6dcff, #8b5cf6 65%, #4c1d95); }
+
+.cadre-img {
+  position: relative;
+  width: 100%; height: 104px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #1a222c;
+  flex-shrink: 0;
+}
+.cadre-img.croquis { background: #fbf8f1; border: 1px solid #d9d0be; }
+.cadre-img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  pointer-events: none;
+}
+.cadre-img.croquis img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  padding: 2px;
+}
+
+.carte-meta {
+  margin-top: 6px;
+  display: flex; flex-direction: column; gap: 1px;
+  flex: 1; min-height: 0;
+}
+.carte-geste-tag {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.4px; color: #675e75;
+}
+.carte-cote {
+  font: 700 20px/1 var(--main); color: #221f29;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.carte-pole {
+  font: 700 21px/1.05 var(--main);
+}
+.carte-pole.rose { color: #be123c; }
+.carte-pole.lavande { color: #6d28d9; }
+
+.carte-actions {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 4px; gap: 4px;
+}
+.btn-retourner {
+  width: 100%;
+  border: 1.5px solid #2b2735;
+  background: #ebe4d3;
+  color: #221f29;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px; font-weight: 700;
+  transition: background .15s, transform .12s;
+}
+.btn-retourner:hover { background: #ffd38a; }
+.btn-retourner:active { transform: scale(0.96); }
+
+/* ============ Badges de groupe au barycentre ============ */
+#badges { position: absolute; inset: 0; pointer-events: none; z-index: 12; }
+.badge-groupe {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  border: 2px solid var(--rose-clair);
+  background: rgba(17, 25, 36, 0.94);
+  color: var(--craie);
+  border-radius: 999px;
+  padding: 5px 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  font: 700 20px/1.05 var(--main);
+  white-space: nowrap;
+  transition: transform .15s, border-color .15s, background .15s;
+}
+.badge-groupe:hover { transform: translate(-50%, -50%) scale(1.04); border-color: var(--jaune); }
+.badge-groupe.actif { border-color: var(--jaune); background: #261b2e; color: var(--jaune); }
+.badge-groupe small { font-family: system-ui, sans-serif; font-size: 10.5px; color: var(--craie-douce); margin-right: 6px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+
+/* ============ Explication dessinée à la craie ============ */
+#explication {
+  position: absolute;
+  width: 470px;
+  max-height: calc(100% - 82px);
+  overflow-y: auto;
+  background: rgba(16, 24, 34, 0.95);
+  border: 2px solid rgba(237, 234, 225, 0.34);
+  border-radius: 14px;
+  padding: 16px 18px 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+  z-index: 14;
+  scrollbar-width: thin;
+  scrollbar-color: #3b4f66 transparent;
+}
+#explication-entete-mobile { display: none; }
+
+@keyframes apparaitre-craie {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes souligner-craie {
+  from { stroke-dashoffset: 380; }
+  to   { stroke-dashoffset: 0; }
+}
+#explication.anime .exp-corps { animation: apparaitre-craie .32s ease-out both; }
+#explication.anime .exp-souligne path {
+  stroke-dasharray: 380;
+  animation: souligner-craie .42s ease-out both;
+}
+
+.exp-niveau {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.exp-pilule {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+.exp-pilule.lavande {
+  background: rgba(182, 156, 255, 0.16); border-color: rgba(182, 156, 255, 0.45);
+  color: #ddd6fe;
+}
+.exp-pilule.groupe {
+  background: rgba(255, 211, 138, 0.14); border-color: rgba(255, 211, 138, 0.5);
+  color: var(--jaune);
+}
+.exp-cat { font: 600 19px/1 var(--main); color: var(--craie-douce); }
+
+.exp-titre-wrap { position: relative; margin-bottom: 10px; }
+.exp-titre {
+  margin: 0; font: 700 35px/1.05 var(--main); color: var(--craie);
+}
+.exp-rature {
+  position: relative; display: inline-block;
+  color: rgba(237, 234, 225, 0.52);
+  margin-right: 10px; font-weight: 600;
+}
+.exp-rature::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: 53%;
+  height: 3px; background: var(--rose); transform: rotate(-3deg);
+  border-radius: 2px;
+}
+.exp-surnom {
+  display: inline-block; margin-left: 8px;
+  font: 700 24px/1 var(--main); color: var(--jaune);
+}
+.exp-souligne { display: block; width: 220px; height: 10px; margin-top: 2px; }
+.exp-souligne path { fill: none; stroke: var(--rose); stroke-width: 3; stroke-linecap: round; filter: url(#craie); }
+
+.exp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.exp-tag {
+  font-size: 12px; font-weight: 600;
+  padding: 3px 9px; border-radius: 999px;
+  background: #1c2938; border: 1px solid #32465c; color: var(--craie);
+}
+.exp-tag.rose { border-color: rgba(244, 63, 94, 0.5); color: #fecdd3; }
+.exp-tag.lavande { border-color: rgba(182, 156, 255, 0.5); color: #e9d5ff; }
+
+.exp-blocs { display: flex; flex-direction: column; gap: 9px; }
+.exp-bloc {
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 3px solid var(--bord);
+  border-radius: 6px;
+  padding: 8px 11px;
+}
+.exp-bloc.b-voir { border-left-color: var(--jaune); }
+.exp-bloc.b-bien { border-left-color: #34d399; }
+.exp-bloc.b-deraille { border-left-color: var(--rose); }
+.exp-bloc.b-conseil { border-left-color: var(--lavande); }
+.exp-bloc h4 {
+  margin: 0 0 3px; font: 700 21px/1 var(--main); color: var(--jaune);
+}
+.exp-bloc.b-bien h4 { color: #6ee7b7; }
+.exp-bloc.b-deraille h4 { color: #fda4af; }
+.exp-bloc.b-conseil h4 { color: #ddd6fe; }
+.exp-bloc p {
+  margin: 0; font-size: 13.5px; line-height: 1.46; color: #e6e2d8;
+}
+
+.exp-marge {
+  margin-top: 9px; padding: 8px 11px;
+  border: 1px dashed rgba(255, 211, 138, 0.38);
+  border-radius: 8px;
+  background: rgba(255, 211, 138, 0.06);
+  font-size: 13px; line-height: 1.42; color: #f6e7c7;
+}
+.exp-marge b { font-family: var(--main); font-size: 20px; color: var(--jaune); font-weight: 700; margin-right: 6px; }
+.exp-marge + .exp-marge { margin-top: 6px; }
+
+.exp-pied {
+  margin: 10px 0 0; font-size: 11.5px; color: var(--craie-douce);
+  text-align: right; font-style: italic;
+}
+
+/* ============ Modales (sources CC BY & index des 26 fiches) ============ */
+#modale-sources, #modale-index {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(4, 8, 14, 0.8);
+  display: grid; place-items: center; padding: 16px;
+}
+.modale-carte {
+  position: relative; width: min(520px, 100%); max-height: 84vh; overflow: auto;
+  background: #f4f1ea; color: #262230;
+  border-radius: 12px; padding: 20px 22px;
+  box-shadow: 0 20px 55px rgba(0,0,0,0.65);
+}
+.modale-carte.modale-large { width: min(780px, 100%); }
+.modale-carte h2 { margin: 0 0 10px; font: 700 32px/1 var(--main); }
+.modale-carte ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.modale-carte a { color: #2563eb; }
+.modale-fermer {
+  position: absolute; right: 10px; top: 10px;
+  width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: #262230; color: #fff; font-size: 20px; line-height: 1;
+}
+
+.idx-intro { margin: 0 0 12px; font-size: 13px; color: #544c63; }
+.idx-groupe { margin-top: 14px; }
+.idx-groupe h3 { margin: 0 0 8px; font: 700 22px/1 var(--main); color: #262230; border-bottom: 1px solid rgba(38,34,48,0.14); padding-bottom: 4px; }
+.idx-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.idx-item {
+  text-align: left; border: 1.5px solid #d5cebe; background: #fbf8f1; color: #262230;
+  border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px;
+  transition: transform .12s, border-color .15s, background .15s;
+}
+.idx-item:hover { border-color: #7c3aed; background: #fff; transform: translateY(-1px); }
+.idx-item-nom { font: 700 20px/1.05 var(--main); color: #1f1b28; }
+.idx-item-sous { font-size: 11.5px; color: #574e66; }
+
+/* ============ Responsive mobile (< 860px) ============ */
+@media (max-width: 859px) {
+  body.dans-lecteur #barre { padding-left: 12px; padding-top: 46px; }
+  .titre-bloc h1 { font-size: 26px; }
+  .titre-bloc .sous { font-size: 17px; }
+  #scene { padding: 6px; gap: 6px; }
+  #tableau { flex: 0 0 50%; min-height: 270px; }
+  .carte { width: 136px; height: 176px; }
+  .cadre-img { height: 74px; }
+  .face { padding: 9px 7px 6px; }
+  .carte-cote { font-size: 16px; }
+  .carte-pole { font-size: 17px; }
+  .carte-geste-tag { font-size: 9.5px; }
+  .btn-retourner { font-size: 11px; padding: 3px 6px; }
+  .indice-coin { font-size: 16px; left: 10px; bottom: 6px; }
+  #fantomes { display: none; }
+
+  #explication {
+    position: static; width: 100%;
+    flex: 1; max-height: none;
+    border-radius: 12px;
+    padding: 10px 14px 14px;
+  }
+  #scene.exp-agrandi #tableau { flex: 0 0 28%; min-height: 170px; }
+  #explication-entete-mobile {
+    display: flex; align-items: center; justify-content: flex-end; margin-bottom: 4px;
+  }
+  .btn-taille {
+    border: 1px solid var(--bord); background: #1a2736; color: var(--craie);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 600;
+  }
+  .exp-titre { font-size: 29px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="barre">
+    <div class="titre-bloc">
+      <h1>L'ardoise de Sora</h1>
+      <span class="sous">3 gestes · déplace, retourne, rapproche</span>
+      <span id="badge-miroir" class="badge-miroir" hidden>lecture en miroir (gaucher)</span>
+    </div>
+    <div class="outils">
+      <button type="button" id="btn-index" class="btn index-btn">📋 26 fiches</button>
+      <button type="button" id="btn-main" class="btn">✍️ Écrit à droite</button>
+      <button type="button" id="btn-separer" class="btn">Séparer</button>
+      <button type="button" id="btn-reunir" class="btn">Réunir les 3</button>
+      <button type="button" id="btn-sources" class="btn">Sources</button>
+    </div>
+  </header>
+
+  <main id="scene">
+    <div id="tableau" aria-label="Ardoise interactive des 3 gestes">
+      <svg id="liens-svg" aria-hidden="true">
+        <defs>
+          <filter id="craie" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="bruit"/>
+            <feDisplacementMap in="SourceGraphic" in2="bruit" scale="1.8"/>
+          </filter>
+          <linearGradient id="grad-craie" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f43f5e"/>
+            <stop offset="50%" stop-color="#b69cff"/>
+            <stop offset="100%" stop-color="#ffd38a"/>
+          </linearGradient>
+        </defs>
+        <g id="liens-apercu"></g>
+        <g id="liens-actifs"></g>
+        <path id="fleche-exp" class="fleche-explication" hidden d=""/>
+      </svg>
+
+      <div id="cartes"></div>
+      <div id="badges"></div>
+
+      <div id="fantomes" aria-hidden="true">
+        <div class="fantome">4 · la main<small>(plus tard)</small></div>
+        <div class="fantome">5 · le poignet<small>(plus tard)</small></div>
+      </div>
+
+      <div class="indice-coin">Glisse les cartes pour les relier · « ↻ Inverser » pour le geste opposé</div>
+    </div>
+
+    <aside id="explication" aria-live="polite">
+      <div id="explication-entete-mobile">
+        <button type="button" id="btn-taille" class="btn-taille">⤢ Agrandir</button>
+      </div>
+      <div class="exp-corps" id="exp-corps"></div>
+    </aside>
+  </main>
+</div>
+
+<div id="modale-sources" hidden>
+  <div class="modale-carte" role="dialog" aria-modal="true" aria-label="Sources des photos">
+    <button type="button" class="modale-fermer" aria-label="Fermer">×</button>
+    <h2>Sources des images de l'ardoise</h2>
+    <ul id="liste-sources"></ul>
+  </div>
+</div>
+
+<div id="modale-index" hidden>
+  <div class="modale-carte modale-large" role="dialog" aria-modal="true" aria-label="Index des 26 fiches">
+    <button type="button" class="modale-fermer" aria-label="Fermer">×</button>
+    <h2>Les 26 fiches de l'ardoise</h2>
+    <p class="idx-intro">Clique sur une fiche pour placer et retourner automatiquement les cartes sur l'ardoise.</p>
+    <div id="liste-index"></div>
+  </div>
+</div>
+
+<script src="ardoise-donnees.js"></script>
+<script>
+"use strict";
+(() => {
+  const D = window.ARDOISE_SORA;
+  if (!D) return;
+  if (window.top !== window) document.body.classList.add("dans-lecteur");
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const ORDRE_POLES = ["allo", "ego", "cog", "aff", "off", "def"];
+
+  const tableau = $("#tableau");
+  const cartesEl = $("#cartes");
+  const badgesEl = $("#badges");
+  const expEl = $("#explication");
+  const expCorps = $("#exp-corps");
+  const liensActifs = $("#liens-actifs");
+  const liensApercu = $("#liens-apercu");
+  const flecheExp = $("#fleche-exp");
+
+  const etat = {
+    gaucher: false,
+    selection: "bras",
+    dragId: null,
+    liensConnus: new Set(),
+    derniereCle: "",
+    cartes: [
+      { id: "bras",    cote: "d", rx: 0.17, ry: 0.25, x: 160, y: 150, rot: -2.2 },
+      { id: "oreille", cote: "d", rx: 0.36, ry: 0.50, x: 330, y: 310, rot: 1.8 },
+      { id: "doigt",   cote: "d", rx: 0.17, ry: 0.76, x: 170, y: 470, rot: -1.4 }
+    ]
+  };
+
+  const q = new URLSearchParams(location.search);
+  const focusParam = q.get("focus");
+  if (focusParam && etat.cartes.some((c) => c.id === focusParam)) {
+    etat.selection = focusParam;
+  }
+
+  const getGeste = (id) => D.gestes.find((g) => g.id === id);
+  const getCarte = (id) => etat.cartes.find((c) => c.id === id);
+  const getPoleId = (carte) => {
+    const face = getGeste(carte.id).faces[carte.cote];
+    return etat.gaucher ? face.gaucher : face.droitier;
+  };
+  const seuilProximite = () => {
+    const w = tableau.clientWidth, h = tableau.clientHeight;
+    return w < 860 ? Math.max(155, Math.min(205, Math.min(w, h) * 0.54)) : Math.max(225, Math.min(285, Math.min(w, h) * 0.43));
+  };
+  const margeCarte = () => (tableau.clientWidth < 860 ? { hx: 74, hy: 94 } : { hx: 98, hy: 118 });
+
+  function bornerCarte(c) {
+    const w = tableau.clientWidth, h = tableau.clientHeight;
+    if (!w || !h) return;
+    const { hx, hy } = margeCarte();
+    c.x = Math.max(hx, Math.min(w - hx, c.x));
+    c.y = Math.max(hy, Math.min(h - hy, c.y));
+    c.rx = c.x / w;
+    c.ry = c.y / h;
+  }
+
+  function placerDepuisRatios() {
+    const w = tableau.clientWidth, h = tableau.clientHeight;
+    if (!w || !h) return;
+    etat.cartes.forEach((c) => {
+      c.x = Math.round(c.rx * w);
+      c.y = Math.round(c.ry * h);
+      bornerCarte(c);
+    });
+  }
+
+  function separerCartes(animer = true) {
+    const w = tableau.clientWidth, h = tableau.clientHeight;
+    const ratios = w < 860
+      ? { bras: [0.22, 0.36], oreille: [0.50, 0.56], doigt: [0.78, 0.36] }
+      : { bras: [0.14, 0.22], oreille: [0.34, 0.49], doigt: [0.14, 0.76] };
+    etat.cartes.forEach((c) => {
+      [c.rx, c.ry] = ratios[c.id];
+      c.x = Math.round(c.rx * w);
+      c.y = Math.round(c.ry * h);
+      bornerCarte(c);
+    });
+    if (animer) maj();
+  }
+
+  function reunirCartes(animer = true) {
+    const w = tableau.clientWidth, h = tableau.clientHeight;
+    const cx = w < 860 ? w * 0.5 : w * 0.27;
+    const cy = h * 0.48;
+    const dx = w < 860 ? 82 : 112;
+    const dy = w < 860 ? 78 : 104;
+    const cibles = {
+      bras:    [cx - dx, cy - dy * 0.72],
+      oreille: [cx + dx, cy - dy * 0.72],
+      doigt:   [cx,      cy + dy * 1.1]
+    };
+    etat.cartes.forEach((c) => {
+      [c.x, c.y] = cibles[c.id];
+      bornerCarte(c);
+    });
+    etat.selection = "bras";
+    if (animer) maj();
+  }
+
+  /* ============ Construction DOM des 3 cartes (flip 3D) ============ */
+  const domCartes = {};
+  function construireCartes() {
+    cartesEl.innerHTML = "";
+    etat.cartes.forEach((c) => {
+      const g = getGeste(c.id);
+      const el = document.createElement("div");
+      el.className = "carte";
+      el.dataset.id = c.id;
+      el.style.setProperty("--rot", c.rot + "deg");
+      el.innerHTML = `
+        <div class="carte-corps">
+          ${["d", "g"].map((cote) => {
+            const f = g.faces[cote];
+            return `
+              <div class="face ${cote === "d" ? "face-recto" : "face-verso"}" data-cote="${cote}">
+                <span class="aimant"></span>
+                <div class="cadre-img ${f.croquis ? "croquis" : ""}">
+                  <img src="${esc(f.img)}" alt="${esc(f.label)}">
+                </div>
+                <div class="carte-meta">
+                  <span class="carte-geste-tag">${esc(g.titre)}</span>
+                  <span class="carte-cote">${esc(f.label)}</span>
+                  <span class="carte-pole"></span>
+                </div>
+                <div class="carte-actions">
+                  <button type="button" class="btn-retourner" title="Passer au geste opposé">↻ Inverser</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      el.addEventListener("pointerdown", (e) => surPointerDownCarte(e, c, el));
+      el.querySelectorAll(".btn-retourner").forEach((btn) => {
+        btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          c.cote = c.cote === "d" ? "g" : "d";
+          etat.selection = c.id;
+          maj();
+        });
+      });
+      cartesEl.append(el);
+      domCartes[c.id] = el;
+    });
+  }
+
+  /* ============ Calcul des liens et groupes par proximité ============ */
+  function calculerGroupes() {
+    const seuil = seuilProximite();
+    const seuilApercu = seuil * 1.28;
+    const liens = [], apercus = [];
+    const adj = { bras: [], oreille: [], doigt: [] };
+
+    for (let i = 0; i < etat.cartes.length; i++) {
+      for (let j = i + 1; j < etat.cartes.length; j++) {
+        const a = etat.cartes[i], b = etat.cartes[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const paire = [a.id, b.id].sort().join("|");
+        if (dist <= seuil) {
+          liens.push({ a, b, dist, paire });
+          adj[a.id].push(b.id);
+          adj[b.id].push(a.id);
+        } else if (etat.dragId && (a.id === etat.dragId || b.id === etat.dragId) && dist <= seuilApercu) {
+          apercus.push({ a, b });
+        }
+      }
+    }
+
+    const vus = new Set();
+    const groupes = [];
+    etat.cartes.forEach((c) => {
+      if (vus.has(c.id)) return;
+      const pile = [c.id], membres = [];
+      vus.add(c.id);
+      while (pile.length) {
+        const cur = pile.shift();
+        membres.push(getCarte(cur));
+        adj[cur].forEach((v) => {
+          if (!vus.has(v)) { vus.add(v); pile.push(v); }
+        });
+      }
+      if (membres.length >= 2) {
+        const poleIds = membres.map((m) => getPoleId(m));
+        poleIds.sort((p1, p2) => ORDRE_POLES.indexOf(p1) - ORDRE_POLES.indexOf(p2));
+        const key = poleIds.join("+");
+        const cx = membres.reduce((s, m) => s + m.x, 0) / membres.length;
+        const cy = membres.reduce((s, m) => s + m.y, 0) / membres.length;
+        groupes.push({ membres, poleIds, key, cx, cy });
+      }
+    });
+
+    return { liens, apercus, groupes };
+  }
+
+  /* ============ Répulsion légère si chevauchement trop fort ============ */
+  function resoudreChevauchement(carte) {
+    const minD = tableau.clientWidth < 860 ? 84 : 112;
+    for (let k = 0; k < 4; k++) {
+      let pousse = false;
+      for (const autre of etat.cartes) {
+        if (autre.id === carte.id) continue;
+        const dx = carte.x - autre.x, dy = carte.y - autre.y;
+        const d = Math.hypot(dx, dy);
+        if (d < minD) {
+          const ang = d > 0.1 ? Math.atan2(dy, dx) : 0.7;
+          const delta = (minD - d) * 0.65;
+          carte.x += Math.cos(ang) * delta;
+          carte.y += Math.sin(ang) * delta;
+          bornerCarte(carte);
+          pousse = true;
+        }
+      }
+      if (!pousse) break;
+    }
+  }
+
+  /* ============ Drag des cartes ============ */
+  let drag = null;
+  function surPointerDownCarte(e, c, el) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest(".btn-retourner")) return;
+    e.stopPropagation();
+    el.setPointerCapture(e.pointerId);
+    drag = {
+      carte: c, el, id: e.pointerId,
+      sx: e.clientX, sy: e.clientY,
+      ox: c.x, oy: c.y, bouge: false
+    };
+  }
+
+  window.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.bouge && Math.hypot(dx, dy) > 6) {
+      drag.bouge = true;
+      etat.dragId = drag.carte.id;
+      etat.selection = drag.carte.id;
+      drag.el.classList.add("glisse");
+    }
+    if (drag.bouge) {
+      drag.carte.x = drag.ox + dx;
+      drag.carte.y = drag.oy + dy;
+      bornerCarte(drag.carte);
+      maj();
+    }
+  });
+
+  function finirDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { carte, el, bouge } = drag;
+    el.classList.remove("glisse");
+    drag = null;
+    etat.dragId = null;
+    if (bouge) {
+      resoudreChevauchement(carte);
+      etat.selection = carte.id;
+    } else {
+      etat.selection = carte.id;
+    }
+    maj();
+  }
+  window.addEventListener("pointerup", finirDrag);
+  window.addEventListener("pointercancel", finirDrag);
+
+  /* ============ Rendu des cartes, liens, badges et explication ============ */
+  function majCartesDOM(groupes) {
+    const liees = new Set();
+    groupes.forEach((g) => g.membres.forEach((m) => liees.add(m.id)));
+    const groupeSel = groupes.find((g) => g.membres.some((m) => m.id === etat.selection));
+
+    etat.cartes.forEach((c) => {
+      const el = domCartes[c.id];
+      const g = getGeste(c.id);
+      el.style.left = c.x + "px";
+      el.style.top = c.y + "px";
+      el.classList.toggle("retournee", c.cote === "g");
+      el.classList.toggle("liee", liees.has(c.id));
+      const estActif = groupeSel ? groupeSel.membres.some((m) => m.id === c.id) : c.id === etat.selection;
+      el.classList.toggle("active", estActif);
+
+      ["d", "g"].forEach((cote) => {
+        const faceEl = el.querySelector(`.face[data-cote="${cote}"]`);
+        const faceData = g.faces[cote];
+        const poleId = etat.gaucher ? faceData.gaucher : faceData.droitier;
+        const pole = D.poles[poleId];
+        faceEl.querySelector(".aimant").className = "aimant " + pole.camp;
+        const poleEl = faceEl.querySelector(".carte-pole");
+        poleEl.className = "carte-pole " + pole.camp;
+        poleEl.textContent = pole.nom;
+      });
+    });
+  }
+
+  function majLiensEtBadges(liens, apercus, groupes) {
+    liensApercu.innerHTML = apercus.map(({ a, b }) =>
+      `<line class="lien-apercu" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`
+    ).join("");
+
+    const nouvellesPaires = new Set();
+    liensActifs.innerHTML = liens.map(({ a, b, dist, paire }) => {
+      nouvellesPaires.add(paire);
+      const estNouveau = !etat.liensConnus.has(paire);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 14;
+      const len = Math.round(dist * 1.15);
+      return `
+        <path class="lien-actif ${estNouveau ? "nouveau" : ""}" style="--len:${len}"
+              d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}"
+              stroke="rgba(244,63,94,0.22)" stroke-width="11"/>
+        <path class="lien-actif ${estNouveau ? "nouveau" : ""}" style="--len:${len}"
+              d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}"
+              stroke="url(#grad-craie)" stroke-width="3.6" stroke-dasharray="10 6"/>
+      `;
+    }).join("");
+    etat.liensConnus = nouvellesPaires;
+
+    const groupeSel = groupes.find((g) => g.membres.some((m) => m.id === etat.selection));
+    badgesEl.innerHTML = groupes.map((g) => {
+      const fiche = D.combis[g.key];
+      const actif = groupeSel && groupeSel.key === g.key;
+      const n = g.membres.length;
+      const badgeY = Math.max(22, Math.min(...g.membres.map((m) => m.y)) - (tableau.clientWidth < 860 ? 104 : 136));
+      return `
+        <button type="button" class="badge-groupe ${actif ? "actif" : ""}"
+                data-membre="${g.membres[0].id}"
+                style="left:${Math.round(g.cx)}px;top:${Math.round(badgeY)}px">
+          <small>${n} gestes</small>${esc(fiche ? fiche.nom : g.key)}
+        </button>
+      `;
+    }).join("");
+
+    badgesEl.querySelectorAll(".badge-groupe").forEach((b) => {
+      b.addEventListener("pointerdown", (e) => e.stopPropagation());
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        etat.selection = b.dataset.membre;
+        maj();
+      });
+    });
+  }
+
+  function obtenirCibleActive(groupes) {
+    const groupe = groupes.find((g) => g.membres.some((m) => m.id === etat.selection));
+    if (groupe) {
+      return {
+        type: "combi",
+        cle: `combi:${groupe.key}:${etat.gaucher ? "G" : "D"}`,
+        combi: D.combis[groupe.key],
+        membres: groupe.membres,
+        ax: groupe.cx,
+        ay: groupe.cy
+      };
+    }
+    const c = getCarte(etat.selection) || etat.cartes[0];
+    const poleId = getPoleId(c);
+    return {
+      type: "pole",
+      cle: `pole:${c.id}:${poleId}:${etat.gaucher ? "G" : "D"}`,
+      carte: c,
+      geste: getGeste(c.id),
+      pole: D.poles[poleId],
+      ax: c.x,
+      ay: c.y
+    };
+  }
+
+  function construireHTMLCible(cible) {
+    if (cible.type === "pole") {
+      const p = cible.pole, g = cible.geste, f = g.faces[cible.carte.cote];
+      return `
+        <div class="exp-niveau">
+          <span class="exp-pilule ${p.camp}">1 geste seul · ${esc(g.titre)}</span>
+          <span class="exp-cat">${esc(g.question)}</span>
+        </div>
+        <div class="exp-titre-wrap">
+          <h2 class="exp-titre">
+            ${p.rature ? `<span class="exp-rature">${esc(p.rature)}</span>` : ""}${esc(p.nom)}
+          </h2>
+          <svg class="exp-souligne" viewBox="0 0 220 10"><path d="M2 6 Q 110 2, 218 6"/></svg>
+        </div>
+        <div class="exp-tags">
+          <span class="exp-tag ${p.camp}">${esc(f.label)} · ${etat.gaucher ? "écrit à gauche" : "écrit à droite"}</span>
+        </div>
+        <div class="exp-blocs">
+          <div class="exp-bloc b-voir"><h4>Ce que je vois</h4><p>${esc(p.essence)}</p></div>
+          <div class="exp-bloc b-bien"><h4>Où ça tourne bien</h4><p>${esc(p.env)}</p></div>
+          <div class="exp-bloc b-deraille"><h4>Là où ça déraille</h4><p>${esc(p.stress)}</p></div>
+          <div class="exp-bloc b-conseil"><h4>Ce que je lui dirais</h4><p>${esc(p.opt)}</p></div>
+        </div>
+        <div class="exp-marge"><b>Ce que ça ne veut pas dire :</b>${esc(p.contreSens)}</div>
+        <div class="exp-marge"><b>L'œil de Sora :</b>${esc(p.piegeVideo)}</div>
+        <p class="exp-pied">Piste d'observation de Sora · pas un diagnostic. Rapproche une autre carte pour les croiser.</p>
+      `;
+    }
+
+    const cb = cible.combi;
+    const n = cible.membres.length;
+    const tags = cible.membres.map((m) => {
+      const p = D.poles[getPoleId(m)];
+      const f = getGeste(m.id).faces[m.cote];
+      return `<span class="exp-tag ${p.camp}">${esc(p.nom)} (${esc(f.label.toLowerCase())})</span>`;
+    }).join("");
+    return `
+      <div class="exp-niveau">
+        <span class="exp-pilule groupe">${n} gestes reliés</span>
+        <span class="exp-cat">${esc(cb.categorie)}</span>
+      </div>
+      <div class="exp-titre-wrap">
+        <h2 class="exp-titre">
+          ${esc(cb.nom)}${cb.surnomSora ? `<span class="exp-surnom">« ${esc(cb.surnomSora)} »</span>` : ""}
+        </h2>
+        <svg class="exp-souligne" viewBox="0 0 220 10"><path d="M2 6 Q 110 2, 218 6"/></svg>
+      </div>
+      <div class="exp-tags">${tags}</div>
+      <div class="exp-blocs">
+        <div class="exp-bloc b-voir"><h4>Ce que je vois</h4><p>${esc(cb.essence)}</p></div>
+        <div class="exp-bloc b-bien"><h4>Où ça tourne bien</h4><p>${esc(cb.env)}</p></div>
+        <div class="exp-bloc b-deraille"><h4>Là où ça déraille</h4><p>${esc(cb.stress)}</p></div>
+        <div class="exp-bloc b-conseil"><h4>Ce que je lui dirais</h4><p>${esc(cb.opt)}</p></div>
+      </div>
+      ${cb.noteSora ? `<div class="exp-marge"><b>Note de Sora :</b>${esc(cb.noteSora)}</div>` : ""}
+      <p class="exp-pied">Piste d'observation de Sora · pas un diagnostic.${n === 2 ? " Rapproche la 3ᵉ carte pour la famille complète." : ""}</p>
+    `;
+  }
+
+  function placerExplicationEtFleche(cible, change) {
+    const w = tableau.clientWidth, h = tableau.clientHeight;
+    if (w < 860) {
+      expEl.style.left = ""; expEl.style.top = ""; expEl.style.width = "";
+      flecheExp.setAttribute("hidden", "");
+      return;
+    }
+
+    const panneauW = Math.min(440, Math.max(340, Math.round(w * 0.33)));
+    expEl.style.width = panneauW + "px";
+
+    const maxH = h - 82;
+    const panneauH = Math.min(maxH, expEl.offsetHeight || 460);
+    let ey = Math.round(cible.ay - panneauH * 0.45);
+    ey = Math.max(12, Math.min(h - panneauH - 70, ey));
+
+    /* Chercher un placement horizontal à côté de la cible sans recouvrir les cartes */
+    const surMoitieGauche = cible.ax <= w * 0.54;
+    const prefDroite = Math.round(cible.ax + 158);
+    const prefGauche = Math.round(cible.ax - 158 - panneauW);
+    const bordDroit = w - panneauW - 22;
+    const bordGauche = 22;
+    const candidats = surMoitieGauche
+      ? [bordDroit, Math.round((prefDroite + bordDroit) / 2), prefDroite, prefGauche, bordGauche]
+      : [bordGauche, Math.round((prefGauche + bordGauche) / 2), prefGauche, prefDroite, bordDroit];
+
+    const scorePos = (px) => {
+      const x1 = px, x2 = px + panneauW, y1 = ey, y2 = ey + panneauH;
+      let chev = 0;
+      etat.cartes.forEach((c) => {
+        const cx1 = c.x - 98, cx2 = c.x + 98, cy1 = c.y - 118, cy2 = c.y + 118;
+        const ix = Math.max(0, Math.min(x2, cx2) - Math.max(x1, cx1));
+        const iy = Math.max(0, Math.min(y2, cy2) - Math.max(y1, cy1));
+        chev += ix * iy;
+      });
+      return chev;
+    };
+
+    let ex = Math.max(16, Math.min(w - panneauW - 16, candidats[0]));
+    let meilleur = Infinity;
+    for (const cand of candidats) {
+      const px = Math.max(16, Math.min(w - panneauW - 16, cand));
+      const sc = scorePos(px);
+      if (sc < meilleur) { meilleur = sc; ex = px; if (sc === 0) break; }
+    }
+
+    expEl.style.left = ex + "px";
+    expEl.style.top = ey + "px";
+
+    /* Flèche courbe à la craie entre le geste (ou groupe) et la fiche à côté */
+    const aDroite = ex >= cible.ax;
+    const departX = aDroite ? cible.ax + 96 : cible.ax - 96;
+    const arriveeX = aDroite ? ex - 8 : ex + panneauW + 8;
+    const arriveeY = Math.round(ey + Math.min(90, panneauH * 0.26));
+    const ctrlX = Math.round((departX + arriveeX) / 2);
+    const ctrlY = Math.round(Math.min(cible.ay, arriveeY) - 28);
+    const ang = Math.atan2(arriveeY - ctrlY, arriveeX - ctrlX);
+    const t = 11;
+    const p1x = Math.round(arriveeX - Math.cos(ang - 0.5) * t), p1y = Math.round(arriveeY - Math.sin(ang - 0.5) * t);
+    const p2x = Math.round(arriveeX - Math.cos(ang + 0.5) * t), p2y = Math.round(arriveeY - Math.sin(ang + 0.5) * t);
+
+    flecheExp.removeAttribute("hidden");
+    flecheExp.setAttribute("d", `M ${Math.round(departX)} ${Math.round(cible.ay)} Q ${ctrlX} ${ctrlY} ${arriveeX} ${arriveeY} M ${p1x} ${p1y} L ${arriveeX} ${arriveeY} L ${p2x} ${p2y}`);
+    flecheExp.style.setProperty("--len", Math.round(Math.hypot(arriveeX - departX, arriveeY - cible.ay) + 80));
+    if (change) {
+      flecheExp.classList.remove("anime");
+      void flecheExp.offsetWidth;
+      flecheExp.classList.add("anime");
+    }
+  }
+
+  function maj() {
+    const { liens, apercus, groupes } = calculerGroupes();
+    majCartesDOM(groupes);
+    majLiensEtBadges(liens, apercus, groupes);
+
+    const cible = obtenirCibleActive(groupes);
+    const change = cible.cle !== etat.derniereCle;
+    if (change) {
+      etat.derniereCle = cible.cle;
+      expCorps.innerHTML = construireHTMLCible(cible);
+      expEl.scrollTop = 0;
+      expEl.classList.remove("anime");
+      void expEl.offsetWidth;
+      expEl.classList.add("anime");
+    }
+    placerExplicationEtFleche(cible, change);
+  }
+
+  /* ============ Boutons de la barre, index des 26 fiches & sources ============ */
+  function cotePourPole(gesteId, poleId) {
+    const g = getGeste(gesteId);
+    const propCible = etat.gaucher ? "gaucher" : "droitier";
+    return g.faces.d[propCible] === poleId ? "d" : "g";
+  }
+
+  function appliquerFicheDepuisIndex(type, cle) {
+    if (type === "pole") {
+      const pole = D.poles[cle];
+      if (!pole) return;
+      getCarte(pole.geste).cote = cotePourPole(pole.geste, cle);
+      separerCartes(false);
+      etat.selection = pole.geste;
+      maj();
+      return;
+    }
+    const poleIds = cle.split("+");
+    const gestesPresents = [];
+    poleIds.forEach((pid) => {
+      const p = D.poles[pid];
+      if (!p) return;
+      getCarte(p.geste).cote = cotePourPole(p.geste, pid);
+      gestesPresents.push(p.geste);
+    });
+    if (gestesPresents.length === 3) {
+      reunirCartes(false);
+      etat.selection = "bras";
+      maj();
+      return;
+    }
+    const w = tableau.clientWidth, h = tableau.clientHeight;
+    const [g1, g2] = gestesPresents;
+    const g3 = etat.cartes.map((c) => c.id).find((id) => id !== g1 && id !== g2);
+    const c1 = getCarte(g1), c2 = getCarte(g2), c3 = getCarte(g3);
+    if (w < 860) {
+      const cx = w * 0.5, cy = Math.max(96, h * 0.32), dx = 74;
+      c1.x = cx - dx; c1.y = cy; bornerCarte(c1);
+      c2.x = cx + dx; c2.y = cy; bornerCarte(c2);
+      c3.x = w * 0.5; c3.y = h - 96; bornerCarte(c3);
+    } else {
+      const { hx, hy } = margeCarte();
+      const cx = Math.max(hx + 110, w * 0.27);
+      const cy = Math.max(hy + 32, h * 0.32);
+      const dx = 104;
+      c1.x = cx - dx; c1.y = cy; bornerCarte(c1);
+      c2.x = cx + dx; c2.y = cy; bornerCarte(c2);
+      c3.x = Math.max(hx, w * 0.14); c3.y = h - hy; bornerCarte(c3);
+    }
+    etat.selection = g1;
+    maj();
+  }
+
+  function remplirIndex() {
+    const cont = $("#liste-index");
+    if (!cont) return;
+    const itemHTML = (type, cle, nom, sous) => `
+      <button type="button" class="idx-item" data-type="${esc(type)}" data-cle="${esc(cle)}">
+        <span class="idx-item-nom">${esc(nom)}</span>
+        <span class="idx-item-sous">${esc(sous)}</span>
+      </button>
+    `;
+    const polesKeys = ["off", "def", "allo", "ego", "cog", "aff"];
+    const obKeys = ["allo+off", "allo+def", "ego+off", "ego+def"];
+    const odKeys = ["allo+cog", "allo+aff", "ego+cog", "ego+aff"];
+    const bdKeys = ["cog+off", "cog+def", "aff+off", "aff+def"];
+    const triosKeys = ["allo+cog+off", "allo+cog+def", "allo+aff+off", "allo+aff+def", "ego+cog+off", "ego+cog+def", "ego+aff+off", "ego+aff+def"];
+
+    const blocCombis = (titre, keys) => `
+      <div class="idx-groupe">
+        <h3>${esc(titre)}</h3>
+        <div class="idx-grille">
+          ${keys.map((k) => {
+            const c = D.combis[k];
+            const sous = k.split("+").map((pid) => D.poles[pid].nom).join(" + ") + (c.surnomSora ? ` · « ${c.surnomSora} »` : "");
+            return itemHTML("combi", k, c.nom, sous);
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    cont.innerHTML = `
+      <div class="idx-groupe">
+        <h3>Les 6 pôles (1 geste)</h3>
+        <div class="idx-grille">
+          ${polesKeys.map((k) => {
+            const p = D.poles[k];
+            const g = getGeste(p.geste);
+            return itemHTML("pole", k, p.nom, g.titre);
+          }).join("")}
+        </div>
+      </div>
+      ${blocCombis("Oreille × Bras (4 duos)", obKeys)}
+      ${blocCombis("Oreille × Doigts (4 duos)", odKeys)}
+      ${blocCombis("Bras × Doigts (4 duos)", bdKeys)}
+      ${blocCombis("Les 8 trios (3 gestes)", triosKeys)}
+    `;
+
+    cont.querySelectorAll(".idx-item").forEach((b) => {
+      b.addEventListener("click", () => {
+        $("#modale-index").hidden = true;
+        appliquerFicheDepuisIndex(b.dataset.type, b.dataset.cle);
+      });
+    });
+  }
+
+  $("#btn-index").onclick = () => { $("#modale-index").hidden = false; };
+  $("#modale-index").addEventListener("click", (e) => {
+    if (e.target.id === "modale-index" || e.target.closest(".modale-fermer")) $("#modale-index").hidden = true;
+  });
+
+  $("#btn-main").onclick = () => {
+    etat.gaucher = !etat.gaucher;
+    $("#btn-main").textContent = etat.gaucher ? "✍️ Écrit à gauche (miroir)" : "✍️ Écrit à droite";
+    $("#btn-main").classList.toggle("main-g", etat.gaucher);
+    $("#badge-miroir").hidden = !etat.gaucher;
+    maj();
+  };
+  $("#btn-separer").onclick = () => separerCartes(true);
+  $("#btn-reunir").onclick = () => reunirCartes(true);
+
+  $("#btn-taille").onclick = () => {
+    const ag = $("#scene").classList.toggle("exp-agrandi");
+    $("#btn-taille").textContent = ag ? "⤡ Réduire" : "⤢ Agrandir";
+    placerDepuisRatios();
+    maj();
+  };
+
+  function remplirSources() {
+    const ul = $("#liste-sources");
+    ul.innerHTML = Object.entries(D.sources).map(([, s]) =>
+      `<li><b>${esc(s.chaine)}</b> — « ${esc(s.titre)} » · <a href="${esc(s.url)}" target="_blank" rel="noopener">Voir la vidéo ↗</a> (licence libre CC BY)</li>`
+    ).join("") + `<li><b>Croquis des doigts</b> — Dessins originaux réalisés pour la planque de Sora.</li>`;
+  }
+  $("#btn-sources").onclick = () => { $("#modale-sources").hidden = false; };
+  $("#modale-sources").addEventListener("click", (e) => {
+    if (e.target.id === "modale-sources" || e.target.closest(".modale-fermer")) $("#modale-sources").hidden = true;
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      $("#modale-sources").hidden = true;
+      $("#modale-index").hidden = true;
+    }
+  });
+
+  let timerResize = null;
+  addEventListener("resize", () => {
+    clearTimeout(timerResize);
+    timerResize = setTimeout(() => { placerDepuisRatios(); maj(); }, 60);
+  });
+
+  remplirSources();
+  remplirIndex();
+  construireCartes();
+  separerCartes(false);
+  maj();
+})();
+</script>
+</body>
+</html>

@@ -148,6 +148,8 @@
     const cx = X + 240, cy = 816 - 131;
     if (pris) {
       x.save(); ga(1); x.strokeStyle = "rgba(255,255,255,.12)"; x.setLineDash([10, 10]); x.lineWidth = 3; x.strokeRect(cx - 95, cy - 131, 190, 262); x.restore();
+      codeBarres(cx, cy + 10);                     // planque de Sora : caché jusque-là par le cahier
+      touches.push({ type: "serrure", cx, cy, rot: 0, l: 190, h: 262, dy: 0 });
     } else {
       const c = dessinerCahier();
       x.save(); x.translate(cx, cy); x.rotate(-0.03); ga(1);
@@ -155,6 +157,49 @@
       x.restore();
       touches.push({ type: "carnet", cx, cy, rot: -0.03, l: c.l, h: c.h, dy: 0 });
     }
+  }
+  /* Le petit code-barres collé au fond de l'étagère, là où était le cahier */
+  function codeBarres(cx, cy) {
+    x.save(); ga(1); x.translate(cx, cy); x.rotate(0.03);
+    x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 8; x.shadowOffsetY = 3;
+    x.fillStyle = "#f4f1ea"; x.fillRect(-62, -40, 124, 80);
+    x.shadowColor = "transparent";
+    let bx = -52, n = 7;
+    x.fillStyle = "#1b2433";
+    while (bx < 50) { const w = 1 + ((n = (n * 13 + 5) % 17) % 3); if (n % 2) x.fillRect(bx, -30, w * 1.5, 46); bx += (w + 1) * 1.5; }
+    x.font = "11px monospace"; x.textAlign = "center"; x.fillText("3 760223 017066", 0, 32);
+    x.restore();
+    feutre("?", cx + 70, cy - 46, { taille: 40, c: ROSE });
+  }
+  /* La serrure : même fenêtre que la loupe. Le code n'est que dans la base (supabase/planque.sql, ouvrir_planque). */
+  function ouvrirSerrure() {
+    $("#mur-loupe-img").removeAttribute("src");
+    $("#mur-loupe-img").classList.remove("cahier");
+    $("#mur-loupe-note").hidden = false;
+    $("#mur-loupe-note").textContent = "Derrière le cahier, une petite serrure à chiffres.";
+    $("#mur-loupe-source").innerHTML = `<form class="mur-serrure" autocomplete="off"><input maxlength="12" spellcheck="false" placeholder="XXXX-XXXX" aria-label="Code de la serrure"><button>Ouvrir</button></form><p class="mur-serrure-err" aria-live="polite"></p>`;
+    $("#mur-loupe").hidden = false;
+    const f = $(".mur-serrure"), err = $(".mur-serrure-err"), bouton = f.querySelector("button");
+    f.querySelector("input").focus();
+    const secouer = (msg) => { err.textContent = msg; f.classList.remove("secoue"); void f.offsetWidth; f.classList.add("secoue"); };
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const v = f.querySelector("input").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!v) return;
+      if (!window.Compte || !Compte.user || !Compte.sb) return secouer("La serrure ne répond qu'aux terriens connectés au réseau du bord.");
+      bouton.disabled = true;
+      try {
+        const { data, error } = await Compte.sb.rpc("ouvrir_planque", { p_code: v });
+        if (error) throw error;
+        if (data === true) {
+          try { localStorage.setItem("planque-sora", JSON.stringify({ ouvert: true, code: v })); } catch (e) {}
+          return location.assign("planque/index.html?entree");
+        }
+        secouer("La serrure ne bouge pas.");
+      } catch (e) {
+        secouer(/trop d/.test(String(e && e.message)) ? "La serrure est bloquée. Réessayez dans une heure." : "La serrure ne répond pas. Réessayez.");
+      } finally { bouton.disabled = false; }
+    };
   }
   function titreJour(t, s) { feutre(t, 60, 92, { taille: 64, gras: 700 }); if (s) feutre(s, 62, 140, { taille: 36, c: VIOLET }); }
 
@@ -487,6 +532,7 @@
     if (z.type === "photo") return ouvrirLoupe(z);
     if (z.type === "sources") return ouvrirSources();
     if (z.type === "carnet") return offre ? fermerOffre() : ouvrirPrise();
+    if (z.type === "serrure") return ouvrirSerrure();
     const s = Math.min(3.5, Math.min(CW / (z.l + 80), CH / (z.h + 80)));          // une feuille : on s'en approche
     glisserVers({ s, tx: CW / 2 - z.cx * s, ty: CH / 2 - z.cy * s });
   }
@@ -616,6 +662,7 @@
     $("#mur-loupe").addEventListener("click", (ev) => { if (ev.target.closest("[data-fermer-loupe], [data-aller]") || ev.target.id === "mur-loupe") $("#mur-loupe").hidden = true; });
     document.addEventListener("keydown", (ev) => {
       if ($("#vue-mur").hidden) return;
+      if (ev.target.closest && ev.target.closest("input")) { if (ev.key === "Escape") $("#mur-loupe").hidden = true; return; }   // on tape le code de la serrure
       if (ev.key === "ArrowRight") changerJour(jour + 1);
       if (ev.key === "ArrowLeft") changerJour(jour - 1);
       if (ev.key === "Escape") $("#mur-loupe").hidden = true;

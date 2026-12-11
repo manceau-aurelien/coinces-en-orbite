@@ -8,7 +8,7 @@
    ===================================================================== */
 window.Inventaire = {
   CATALOGUE: {
-    cahier_sora: { nom: "Le cahier de Sora", sous: "Terriens, cahier I", icone: "📓", cout: 5, ouvrir: () => Inventaire.ouvrirPage("cahier/index.html", "Le cahier de Sora") },
+    cahier_sora: { nom: "Le cahier de Sora", sous: "Terriens, cahier I", icone: "📓", cout: 5, ouvrir: () => Inventaire.ouvrirCahier() },
     site_lea: { nom: "Le site de Léa", sous: "Comprendre YouTube, les terriens & la note de Léa", icone: "🖥️", cout: 1, ouvrir: () => Inventaire.ouvrirPage("recherches-lea/index.html", "Le site de Léa") },
   },
   liste: null, confirmer: null, occupe: false, erreur: "",
@@ -89,7 +89,17 @@ window.Inventaire = {
     fr.focus();
   },
 
-  ouvrirCahier() { this.ouvrirPage("cahier/index.html", "Le cahier de Sora"); },
+  /* Le creux de la dernière page porte le code de la planque : la base ne le donne qu'à qui a pris le cahier */
+  async ouvrirCahier() {
+    let creux = "";
+    try {
+      if (window.Compte && Compte.user && Compte.sb) {
+        const { data, error } = await Compte.sb.rpc("code_du_cahier");
+        if (!error && typeof data === "string") creux = data;
+      }
+    } catch (e) {}
+    this.ouvrirPage("cahier/index.html" + (creux ? "#creux=" + encodeURIComponent(creux) : ""), "Le cahier de Sora");
+  },
 
   /* Fiche de Léa : son site de recherche, sous son journal */
   async rendreFiche(el, id) {

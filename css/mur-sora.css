@@ -64,3 +64,11 @@
 
 /* Petite note rassurante sous l'inscription */
 .rassure { margin: .1rem 0 0; font-size: .78rem; line-height: 1.45; color: #94a3b8; }
+
+/* Serrure de la planque de Sora, derrière le cahier */
+.mur-serrure { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem .2rem 0; }
+.mur-serrure input { flex: 1 1 12rem; min-width: 0; font: 700 1.5rem/1 ui-monospace, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; padding: .55rem .7rem; border: 2px solid #2a2540; border-radius: 8px; background: #fff; color: #2a2540; }
+.mur-serrure button { padding: .55rem 1.2rem; border: 0; border-radius: 8px; background: #2a2540; color: #fff; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+.mur-serrure-err { color: #c2234f; min-height: 1.2em; margin: .3rem .2rem 0; }
+.mur-serrure.secoue { animation: mur-secoue .4s; }
+@keyframes mur-secoue { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }

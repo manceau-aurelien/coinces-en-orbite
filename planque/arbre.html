@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>L'arbre des 32 profils · Sora</title>
+<link rel="icon" href="../portraits/sora.svg">
+<style>
+@font-face { font-family: "Caveat"; src: url("../mur/Caveat.woff2") format("woff2"); font-display: swap; }
+:root {
+  --ardoise: #131b23;
+  --ardoise-claire: #1c2834;
+  --bord: #394d63;
+  --craie: #edeae1;
+  --craie-douce: #a7b8c9;
+  --rose: #f43f5e;
+  --rose-clair: #ff8aa0;
+  --lavande: #b69cff;
+  --jaune: #ffd38a;
+  --vert: #34d399;
+  --main: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1118;
+  color: var(--craie);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 38% 35%, #1d2b3a 0%, #131b23 58%, #0d141c 100%);
+}
+
+/* Barre supérieure identique à ardoise.html */
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  background: rgba(11, 17, 24, 0.86);
+  border-bottom: 1px solid #2b3c4e;
+  z-index: 20;
+  flex-shrink: 0;
+}
+body.dans-lecteur .barre { padding-left: 230px; }
+
+.barre-g {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.barre h1 {
+  margin: 0;
+  font: 700 32px/1 var(--main);
+  color: var(--craie);
+  letter-spacing: 0.2px;
+}
+.barre .sous {
+  font: 600 20px/1 var(--main);
+  color: var(--craie-douce);
+}
+.barre-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.btn {
+  border: 1px solid var(--bord);
+  background: #172330;
+  color: var(--craie);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .18s, border-color .18s, transform .12s;
+  white-space: nowrap;
+}
+.btn:hover { background: #213244; border-color: #6b88a8; }
+.btn:active { transform: scale(0.97); }
+.btn.actif {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.72);
+  color: #fff;
+}
+.btn.miroir {
+  background: rgba(255, 211, 138, 0.08);
+  border-color: rgba(255, 211, 138, 0.45);
+  color: var(--jaune);
+}
+.btn.miroir.gaucher {
+  background: rgba(255, 211, 138, 0.2);
+  border-color: var(--jaune);
+}
+
+/* Scène principale */
+.scene {
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.zone-arbre {
+  position: relative;
+  overflow: auto;
+  border-radius: 14px;
+  border: 3px solid #2b3c4e;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.5);
+  background-color: var(--ardoise);
+  background-image:
+    radial-gradient(circle at 28% 42%, rgba(255,255,255,0.035), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .92 0 0 0 0 .96 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  padding: 16px 18px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: #3b4f66 transparent;
+}
+.arbre-cadre {
+  position: relative;
+  min-width: 880px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entetes-col {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1fr 1fr;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 4px 0 8px;
+  background: linear-gradient(180deg, rgba(19, 27, 35, 0.96) 75%, rgba(19, 27, 35, 0));
+}
+.col-tete {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(23, 35, 48, 0.92);
+  border: 1.5px solid #2e4155;
+}
+.col-tete b {
+  display: block;
+  font: 700 22px/1 var(--main);
+  color: var(--jaune);
+}
+.col-tete span {
+  font-size: 11.5px;
+  color: var(--craie-douce);
+}
+
+.toile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+  min-height: 1020px;
+}
+.toile.filtre { min-height: 520px; }
+
+svg.liens {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+.lien-fil {
+  fill: none;
+  stroke: rgba(237, 234, 225, 0.24);
+  stroke-width: 2.2;
+  filter: url(#craie);
+  transition: stroke .2s, stroke-width .2s, opacity .2s;
+}
+.lien-fil.futur {
+  stroke-dasharray: 6 6;
+  stroke: rgba(167, 184, 201, 0.2);
+  stroke-width: 1.6;
+}
+.lien-fil.actif {
+  stroke: var(--rose);
+  stroke-width: 3;
+  opacity: 1;
+}
+.lien-fil.futur.actif {
+  stroke: var(--jaune);
+  stroke-width: 2.3;
+}
+.lien-fil.attenue { opacity: 0.16; }
+
+.colonne {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 6px;
+}
+
+/* Cartes de l'arbre */
+.noeud {
+  width: 100%;
+  text-align: left;
+  border-radius: 10px;
+  border: 1.5px solid #2e4155;
+  background: rgba(17, 25, 36, 0.92);
+  color: var(--craie);
+  transition: border-color .15s, background .15s, opacity .18s;
+  position: relative;
+}
+.noeud:hover { border-color: #6b88a8; background: #1c2938; }
+.noeud.selectionne {
+  border-color: var(--jaune);
+  background: #221d2d;
+  box-shadow: 0 0 0 2px rgba(255, 211, 138, 0.35);
+}
+.noeud.lignee {
+  border-color: rgba(244, 63, 94, 0.65);
+  background: #1b2533;
+}
+.noeud.attenue { opacity: 0.34; }
+
+.noeud.niv-1 { padding: 11px 13px; }
+.noeud.niv-1 .n-surnom {
+  font: 700 24px/1 var(--main);
+  color: var(--jaune);
+  display: block;
+}
+.noeud.niv-1 .n-nom {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--craie);
+  display: block;
+  margin-top: 2px;
+}
+.noeud.niv-1 .n-gestes {
+  font-size: 11.5px;
+  color: var(--craie-douce);
+  display: block;
+  margin-top: 3px;
+}
+
+.noeud.niv-2 { padding: 8px 11px; }
+.noeud.niv-2 .n-nom {
+  font: 700 22px/1.05 var(--main);
+  color: var(--craie);
+  display: block;
+}
+.noeud.niv-2 .n-gestes {
+  font-size: 11.5px;
+  color: var(--craie-douce);
+  display: block;
+  margin-top: 2px;
+}
+
+.noeud.niv-3 {
+  padding: 5px 10px;
+  border-style: dashed;
+  border-color: rgba(167, 184, 201, 0.35);
+  background: rgba(15, 23, 32, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.noeud.niv-3 .n-gestes { font-size: 11.5px; color: var(--craie-douce); }
+.noeud.niv-3 .n-q { font: 700 19px/1 var(--main); color: var(--jaune); }
+
+.noeud.niv-4 {
+  padding: 2px 9px;
+  border-style: dashed;
+  border-color: rgba(167, 184, 201, 0.24);
+  background: rgba(13, 20, 29, 0.65);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 24px;
+}
+.noeud.niv-4 .n-gestes { font-size: 11px; color: var(--craie-douce); }
+.noeud.niv-4 .n-q { font: 700 16px/1 var(--main); color: rgba(255, 211, 138, 0.85); }
+
+/* ============ Panneau droit : exactement le style #explication d'ardoise.html ============ */
+.panneau {
+  background: rgba(16, 24, 34, 0.95);
+  border: 2px solid rgba(237, 234, 225, 0.34);
+  border-radius: 14px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3b4f66 transparent;
+}
+.exp-niveau {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.exp-pilule {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+.exp-pilule.lavande {
+  background: rgba(182, 156, 255, 0.16); border-color: rgba(182, 156, 255, 0.45);
+  color: #ddd6fe;
+}
+.exp-pilule.groupe {
+  background: rgba(255, 211, 138, 0.14); border-color: rgba(255, 211, 138, 0.5);
+  color: var(--jaune);
+}
+.exp-cat { font: 600 19px/1 var(--main); color: var(--craie-douce); }
+.exp-titre-wrap { position: relative; margin-bottom: 10px; }
+.exp-titre { margin: 0; font: 700 35px/1.05 var(--main); color: var(--craie); }
+.exp-surnom {
+  display: inline-block; margin-left: 8px;
+  font: 700 24px/1 var(--main); color: var(--jaune);
+}
+.exp-souligne { display: block; width: 220px; height: 10px; margin-top: 2px; }
+.exp-souligne path { fill: none; stroke: var(--rose); stroke-width: 3; stroke-linecap: round; filter: url(#craie); }
+
+.exp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.exp-tag {
+  font-size: 12px; font-weight: 600;
+  padding: 3px 9px; border-radius: 999px;
+  background: #1c2938; border: 1px solid #32465c; color: var(--craie);
+}
+.exp-tag.rose { border-color: rgba(244, 63, 94, 0.5); color: #fecdd3; }
+.exp-tag.lavande { border-color: rgba(182, 156, 255, 0.5); color: #e9d5ff; }
+
+.exp-blocs { display: flex; flex-direction: column; gap: 9px; }
+.exp-bloc {
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 3px solid var(--bord);
+  border-radius: 6px;
+  padding: 8px 11px;
+}
+.exp-bloc.b-voir { border-left-color: var(--jaune); }
+.exp-bloc.b-bien { border-left-color: var(--vert); }
+.exp-bloc.b-deraille { border-left-color: var(--rose); }
+.exp-bloc.b-conseil { border-left-color: var(--lavande); }
+.exp-bloc h4 { margin: 0 0 3px; font: 700 21px/1 var(--main); color: var(--jaune); }
+.exp-bloc.b-bien h4 { color: #6ee7b7; }
+.exp-bloc.b-deraille h4 { color: #fda4af; }
+.exp-bloc.b-conseil h4 { color: #ddd6fe; }
+.exp-bloc p { margin: 0; font-size: 13.5px; line-height: 1.46; color: #e6e2d8; }
+
+.exp-marge {
+  margin-top: 9px; padding: 8px 11px;
+  border: 1px dashed rgba(255, 211, 138, 0.38);
+  border-radius: 8px;
+  background: rgba(255, 211, 138, 0.06);
+  font-size: 13px; line-height: 1.42; color: #f6e7c7;
+}
+.exp-marge b { font-family: var(--main); font-size: 20px; color: var(--jaune); font-weight: 700; margin-right: 6px; }
+
+.actions-panneau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.btn-ardoise {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(182, 156, 255, 0.55);
+  background: rgba(182, 156, 255, 0.14);
+  color: #e9d5ff;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn-ardoise:hover { background: rgba(182, 156, 255, 0.25); }
+.exp-pied {
+  margin: 10px 0 0; font-size: 11.5px; color: var(--craie-douce);
+  text-align: right; font-style: italic;
+}
+
+@media (max-width: 1040px) {
+  body.dans-lecteur .barre { padding-left: 12px; padding-top: 46px; }
+  .scene {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr minmax(220px, 44vh);
+    padding: 6px;
+    gap: 6px;
+  }
+  .panneau { padding: 12px 14px 16px; }
+  .exp-titre { font-size: 29px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="barre">
+    <div class="barre-g">
+      <h1>L'arbre des 32 profils</h1>
+      <span class="sous">de gauche à droite · 4 → 8 → 16 → 32</span>
+    </div>
+    <div class="barre-ctrl">
+      <div class="filtres" id="filtres"></div>
+      <button type="button" class="btn miroir" id="btn-miroir" title="Basculer en lecture miroir pour les terriens qui écrivent de la main gauche">✍️ Écrit à droite</button>
+    </div>
+  </header>
+
+  <div class="scene">
+    <div class="zone-arbre" id="zone-arbre">
+      <div class="arbre-cadre" id="arbre-cadre">
+        <div class="entetes-col">
+          <div class="col-tete"><b>1 · Les 4 groupes</b><span>Bras × Oreille</span></div>
+          <div class="col-tete"><b>2 · Les 8 familles</b><span>+ Geste 3 · les doigts</span></div>
+          <div class="col-tete"><b>3 · 16 branches</b><span>+ Geste 4 · la main (en chantier)</span></div>
+          <div class="col-tete"><b>4 · 32 profils</b><span>+ Geste 5 · le poignet (?)</span></div>
+        </div>
+        <div class="toile" id="toile">
+          <svg class="liens" id="liens" aria-hidden="true">
+            <defs>
+              <filter id="craie" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="bruit"/>
+                <feDisplacementMap in="SourceGraphic" in2="bruit" scale="1.6"/>
+              </filter>
+            </defs>
+            <g id="liens-g"></g>
+          </svg>
+          <div class="colonne" id="col-1"></div>
+          <div class="colonne" id="col-2"></div>
+          <div class="colonne" id="col-3"></div>
+          <div class="colonne" id="col-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panneau" id="panneau" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script src="ardoise-donnees.js"></script>
+<script>
+"use strict";
+(() => {
+  if (window.top !== window) document.body.classList.add("dans-lecteur");
+
+  const D = window.ARDOISE_SORA;
+  if (!D) return;
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const GROUPES = [
+    {
+      id: "allo+off", bras: "d", oreille: "d",
+      familles: [{ id: "allo+cog+off", doigt: "d" }, { id: "allo+aff+off", doigt: "g" }]
+    },
+    {
+      id: "allo+def", bras: "g", oreille: "d",
+      familles: [{ id: "allo+cog+def", doigt: "d" }, { id: "allo+aff+def", doigt: "g" }]
+    },
+    {
+      id: "ego+off", bras: "d", oreille: "g",
+      familles: [{ id: "ego+cog+off", doigt: "d" }, { id: "ego+aff+off", doigt: "g" }]
+    },
+    {
+      id: "ego+def", bras: "g", oreille: "g",
+      familles: [{ id: "ego+cog+def", doigt: "d" }, { id: "ego+aff+def", doigt: "g" }]
+    }
+  ];
+
+  const q = new URLSearchParams(location.search);
+  let filtre = GROUPES.some((g) => g.id === q.get("groupe")) ? q.get("groupe") : "tous";
+  let gaucher = q.get("gaucher") === "1";
+  let selection = filtre !== "tous"
+    ? { niveau: 1, id: filtre, groupe: filtre }
+    : { niveau: 2, id: "allo+cog+off", groupe: "allo+off", famille: "allo+cog+off" };
+
+  const inv = (c) => (gaucher ? (c === "d" ? "g" : "d") : c);
+  const campC = (c) => (inv(c) === "d" ? "rose" : "lavande");
+  const libBras = (c) => `Bras ${inv(c) === "d" ? "droit" : "gauche"} dessus`;
+  const libOreille = (c) => `Oreille ${inv(c) === "d" ? "droite" : "gauche"}`;
+  const libDoigt = (c) => `Index ${inv(c) === "d" ? "droit" : "gauche"} dessus`;
+  const libMain = (c) => `Pouce ${inv(c) === "d" ? "droit" : "gauche"} dessus`;
+  const libPoignet = (c) => `Main ${inv(c) === "d" ? "droite" : "gauche"} au poignet`;
+
+  function rendreFiltres() {
+    const f = $("#filtres");
+    const items = [{ id: "tous", label: "Tous (32)" }, ...GROUPES.map((g) => ({
+      id: g.id,
+      label: D.combis[g.id].surnomSora.replace(/^./, (c) => c.toUpperCase())
+    }))];
+    f.innerHTML = items.map((it) => `<button type="button" class="btn${filtre === it.id ? " actif" : ""}" data-f="${it.id}">${esc(it.label)}</button>`).join("");
+
+    const bm = $("#btn-miroir");
+    bm.textContent = gaucher ? "✍️ Écrit à gauche (miroir)" : "✍️ Écrit à droite";
+    bm.classList.toggle("gaucher", gaucher);
+  }
+
+  function construireNoeuds() {
+    const groupesVisibles = filtre === "tous" ? GROUPES : GROUPES.filter((g) => g.id === filtre);
+    $("#toile").classList.toggle("filtre", filtre !== "tous");
+
+    const c1 = [], c2 = [], c3 = [], c4 = [], aretes = [];
+    groupesVisibles.forEach((g) => {
+      const dg = D.combis[g.id];
+      const gid = `g:${g.id}`;
+      c1.push({
+        cle: gid, niveau: 1, id: g.id, groupe: g.id,
+        surnom: dg.surnomSora, nom: dg.nom,
+        gestes: `${libBras(g.bras)} · ${libOreille(g.oreille)}`
+      });
+
+      g.familles.forEach((f) => {
+        const df = D.combis[f.id];
+        const fid = `f:${f.id}`;
+        c2.push({
+          cle: fid, niveau: 2, id: f.id, groupe: g.id, famille: f.id,
+          nom: df.nom, gestes: libDoigt(f.doigt)
+        });
+        aretes.push({ de: gid, vers: fid, futur: false, groupe: g.id, famille: f.id });
+
+        ["d", "g"].forEach((m) => {
+          const mid = `m:${f.id}/${m}`;
+          c3.push({
+            cle: mid, niveau: 3, id: `${f.id}/${m}`, groupe: g.id, famille: f.id, branche: mid,
+            gestes: libMain(m), detailGeste: `Geste 4 · la main (${libMain(m).toLowerCase()})`
+          });
+          aretes.push({ de: fid, vers: mid, futur: true, groupe: g.id, famille: f.id, branche: mid });
+
+          ["d", "g"].forEach((p) => {
+            const pid = `p:${f.id}/${m}/${p}`;
+            c4.push({
+              cle: pid, niveau: 4, id: `${f.id}/${m}/${p}`, groupe: g.id, famille: f.id, branche: mid, profil: pid,
+              gestes: libPoignet(p), detailGeste: `Geste 4 : ${libMain(m).toLowerCase()} · Geste 5 : ${libPoignet(p).toLowerCase()}`
+            });
+            aretes.push({ de: mid, vers: pid, futur: true, groupe: g.id, famille: f.id, branche: mid, profil: pid });
+          });
+        });
+      });
+    });
+
+    $("#col-1").innerHTML = c1.map((n) => `
+      <button type="button" class="noeud niv-1" data-cle="${n.cle}" data-niv="1" data-id="${n.id}" data-groupe="${n.groupe}">
+        <span class="n-surnom">${esc(n.surnom)}</span>
+        <span class="n-nom">${esc(n.nom)}</span>
+        <span class="n-gestes">${esc(n.gestes)}</span>
+      </button>`).join("");
+
+    $("#col-2").innerHTML = c2.map((n) => `
+      <button type="button" class="noeud niv-2" data-cle="${n.cle}" data-niv="2" data-id="${n.id}" data-groupe="${n.groupe}" data-famille="${n.famille}">
+        <span class="n-nom">${esc(n.nom)}</span>
+        <span class="n-gestes">${esc(n.gestes)}</span>
+      </button>`).join("");
+
+    $("#col-3").innerHTML = c3.map((n) => `
+      <button type="button" class="noeud niv-3" data-cle="${n.cle}" data-niv="3" data-id="${n.id}" data-groupe="${n.groupe}" data-famille="${n.famille}" data-branche="${n.branche}" data-detail="${esc(n.detailGeste)}">
+        <span class="n-gestes">${esc(n.gestes)}</span>
+        <span class="n-q">?</span>
+      </button>`).join("");
+
+    $("#col-4").innerHTML = c4.map((n) => `
+      <button type="button" class="noeud niv-4" data-cle="${n.cle}" data-niv="4" data-id="${n.id}" data-groupe="${n.groupe}" data-famille="${n.famille}" data-branche="${n.branche}" data-profil="${n.profil}" data-detail="${esc(n.detailGeste)}">
+        <span class="n-gestes">${esc(n.gestes)}</span>
+        <span class="n-q">?</span>
+      </button>`).join("");
+
+    $("#toile").dataset.aretes = JSON.stringify(aretes);
+    requestAnimationFrame(tracerLiens);
+    appliquerSelection();
+  }
+
+  function estDansLignee(el, sel) {
+    if (!sel) return false;
+    const niv = +el.dataset.niv;
+    if (sel.niveau === 1) return el.dataset.groupe === sel.groupe;
+    if (sel.niveau === 2) return el.dataset.groupe === sel.groupe && (niv === 1 || el.dataset.famille === sel.famille);
+    if (sel.niveau === 3) return el.dataset.groupe === sel.groupe && (niv === 1 || (niv === 2 && el.dataset.famille === sel.famille) || el.dataset.branche === sel.branche);
+    if (sel.niveau === 4) return (niv === 1 && el.dataset.groupe === sel.groupe) || (niv === 2 && el.dataset.famille === sel.famille) || (niv === 3 && el.dataset.branche === sel.branche) || el.dataset.profil === sel.profil;
+    return false;
+  }
+
+  function areteDansLignee(a, sel) {
+    if (!sel) return false;
+    if (sel.niveau === 1) return a.groupe === sel.groupe;
+    if (sel.niveau === 2) return a.famille === sel.famille;
+    if (sel.niveau === 3) return (a.famille === sel.famille && !a.branche) || a.branche === sel.branche;
+    if (sel.niveau === 4) return (a.famille === sel.famille && !a.branche) || (a.branche === sel.branche && !a.profil) || a.profil === sel.profil;
+    return false;
+  }
+
+  function tracerLiens() {
+    const toile = $("#toile"), svg = $("#liens"), gLiens = $("#liens-g");
+    const rectT = toile.getBoundingClientRect();
+    const pos = {};
+    toile.querySelectorAll(".noeud").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      pos[el.dataset.cle] = { g: r.left - rectT.left, d: r.right - rectT.left, y: r.top - rectT.top + r.height / 2 };
+    });
+    const aretes = JSON.parse(toile.dataset.aretes || "[]");
+    svg.setAttribute("viewBox", `0 0 ${Math.max(1, toile.clientWidth)} ${Math.max(1, toile.clientHeight)}`);
+    gLiens.innerHTML = aretes.map((a, idx) => {
+      const p1 = pos[a.de], p2 = pos[a.vers];
+      if (!p1 || !p2) return "";
+      const dx = (p2.g - p1.d) * 0.52;
+      const d = `M ${p1.d.toFixed(1)} ${p1.y.toFixed(1)} C ${(p1.d + dx).toFixed(1)} ${p1.y.toFixed(1)}, ${(p2.g - dx).toFixed(1)} ${p2.y.toFixed(1)}, ${p2.g.toFixed(1)} ${p2.y.toFixed(1)}`;
+      return `<path class="lien-fil${a.futur ? " futur" : ""}" data-idx="${idx}" d="${d}"/>`;
+    }).join("");
+    majEtatVisuel();
+  }
+
+  function majEtatVisuel() {
+    const toile = $("#toile");
+    const aretes = JSON.parse(toile.dataset.aretes || "[]");
+    const cleSel = selection.niveau === 1 ? `g:${selection.id}` : selection.niveau === 2 ? `f:${selection.id}` : selection.niveau === 3 ? selection.branche : selection.profil;
+    toile.querySelectorAll(".noeud").forEach((el) => {
+      const selExact = el.dataset.cle === cleSel;
+      const dans = estDansLignee(el, selection);
+      el.classList.toggle("selectionne", selExact);
+      el.classList.toggle("lignee", !selExact && dans);
+      el.classList.toggle("attenue", !dans);
+    });
+    $("#liens-g").querySelectorAll(".lien-fil").forEach((p) => {
+      const a = aretes[+p.dataset.idx];
+      const dans = a && areteDansLignee(a, selection);
+      p.classList.toggle("actif", dans);
+      p.classList.toggle("attenue", !dans);
+    });
+  }
+
+  function rendrePanneau() {
+    const p = $("#panneau");
+    const gObj = GROUPES.find((x) => x.id === selection.groupe) || GROUPES[0];
+    const dGroupe = D.combis[gObj.id];
+    const famId = selection.famille || gObj.familles[0].id;
+    const fObj = gObj.familles.find((x) => x.id === famId) || gObj.familles[0];
+    const dFam = D.combis[fObj.id];
+
+    const soul = `<svg class="exp-souligne" viewBox="0 0 220 10"><path d="M2 6 Q 110 2, 218 6"/></svg>`;
+    const tagsG = `<span class="exp-tag ${campC(gObj.bras)}">${esc(libBras(gObj.bras))}</span><span class="exp-tag ${campC(gObj.oreille)}">${esc(libOreille(gObj.oreille))}</span>`;
+    const tagsF = `${tagsG}<span class="exp-tag ${campC(fObj.doigt)}">${esc(libDoigt(fObj.doigt))}</span>`;
+
+    if (selection.niveau === 1) {
+      p.innerHTML = `
+        <div class="exp-niveau">
+          <span class="exp-pilule groupe">2 gestes reliés</span>
+          <span class="exp-cat">${esc(dGroupe.categorie)}</span>
+        </div>
+        <div class="exp-titre-wrap">
+          <h2 class="exp-titre">${esc(dGroupe.nom)}<span class="exp-surnom">« ${esc(dGroupe.surnomSora)} »</span></h2>
+          ${soul}
+        </div>
+        <div class="exp-tags">${tagsG}<span class="exp-tag">${gaucher ? "écrit à gauche" : "écrit à droite"}</span></div>
+        <div class="exp-blocs">
+          <div class="exp-bloc b-voir"><h4>Ce que je vois</h4><p>${esc(dGroupe.essence)}</p></div>
+          <div class="exp-bloc b-bien"><h4>Où ça tourne bien</h4><p>${esc(dGroupe.env)}</p></div>
+          <div class="exp-bloc b-deraille"><h4>Là où ça déraille</h4><p>${esc(dGroupe.stress)}</p></div>
+          <div class="exp-bloc b-conseil"><h4>Ce que je lui dirais</h4><p>${esc(dGroupe.opt)}</p></div>
+        </div>
+        <div class="exp-marge"><b>Note de Sora :</b>${esc(dGroupe.noteSora)}</div>
+        <div class="actions-panneau">
+          <a class="btn-ardoise" href="ardoise.html?focus=bras">✏️ Tester sur l'ardoise</a>
+        </div>
+        <p class="exp-pied">Piste d'observation de Sora · pas un diagnostic.</p>`;
+    } else if (selection.niveau === 2) {
+      p.innerHTML = `
+        <div class="exp-niveau">
+          <span class="exp-pilule groupe">3 gestes reliés</span>
+          <span class="exp-cat">${esc(dFam.categorie)}</span>
+        </div>
+        <div class="exp-titre-wrap">
+          <h2 class="exp-titre">${esc(dFam.nom)}<span class="exp-surnom">« ${esc(dGroupe.surnomSora)} »</span></h2>
+          ${soul}
+        </div>
+        <div class="exp-tags">${tagsF}<span class="exp-tag">${gaucher ? "écrit à gauche" : "écrit à droite"}</span></div>
+        <div class="exp-blocs">
+          <div class="exp-bloc b-voir"><h4>Ce que je vois</h4><p>${esc(dFam.essence)}</p></div>
+          <div class="exp-bloc b-bien"><h4>Où ça tourne bien</h4><p>${esc(dFam.env)}</p></div>
+          <div class="exp-bloc b-deraille"><h4>Là où ça déraille</h4><p>${esc(dFam.stress)}</p></div>
+          <div class="exp-bloc b-conseil"><h4>Ce que je lui dirais</h4><p>${esc(dFam.opt)}</p></div>
+        </div>
+        <div class="exp-marge"><b>Note de Sora :</b>${esc(dFam.noteSora)}</div>
+        <div class="actions-panneau">
+          <a class="btn-ardoise" href="ardoise.html?focus=doigt">✏️ Manipuler les 3 gestes</a>
+        </div>
+        <p class="exp-pied">Piste d'observation de Sora · pas un diagnostic.</p>`;
+    } else {
+      const estGeste5 = selection.niveau === 4;
+      p.innerHTML = `
+        <div class="exp-niveau">
+          <span class="exp-pilule lavande">${estGeste5 ? "5 gestes · 32 profils" : "4 gestes · 16 branches"}</span>
+          <span class="exp-cat">en chantier</span>
+        </div>
+        <div class="exp-titre-wrap">
+          <h2 class="exp-titre">${esc(dFam.nom)} · branche à nommer</h2>
+          ${soul}
+        </div>
+        <div class="exp-tags">${tagsF}<span class="exp-tag">${esc(selection.detail || "")}</span></div>
+        <div class="exp-blocs">
+          <div class="exp-bloc b-voir">
+            <h4>Où en est Sora</h4>
+            <p>${estGeste5
+              ? "Le 5e geste (quelle main tient le poignet dans le dos) complète l'arbre jusqu'aux 32 profils. Sora attend de verrouiller le 4e geste et de recouper assez de vidéos d'un même terrien avant d'ouvrir cette case."
+              : "Le 4e geste (quel pouce passe dessus quand le terrien joint les mains) sépare chaque famille en deux branches. Les 16 emplacements sont tracés en attendant d'être vérifiés sur plusieurs vidéos."}</p>
+          </div>
+          <div class="exp-bloc b-conseil">
+            <h4>Socle déjà validé · ${esc(dFam.nom)}</h4>
+            <p>${esc(dFam.essence)}</p>
+          </div>
+        </div>
+        <div class="exp-marge"><b>Note de Sora :</b>Il me faut le même terrien sur plusieurs vidéos avant de fermer les cases 16 et 32.</div>
+        <p class="exp-pied">Chantier en cours · mur Est de la planque.</p>`;
+    }
+    p.scrollTop = 0;
+  }
+
+  function appliquerSelection() {
+    majEtatVisuel();
+    rendrePanneau();
+  }
+
+  $("#filtres").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-f]");
+    if (!b) return;
+    filtre = b.dataset.f;
+    if (filtre !== "tous") selection = { niveau: 1, id: filtre, groupe: filtre };
+    else if (selection.niveau === 1) selection = { niveau: 2, id: "allo+cog+off", groupe: "allo+off", famille: "allo+cog+off" };
+    rendreFiltres();
+    construireNoeuds();
+  });
+
+  $("#btn-miroir").onclick = () => {
+    gaucher = !gaucher;
+    rendreFiltres();
+    construireNoeuds();
+  };
+
+  $("#toile").addEventListener("click", (ev) => {
+    const n = ev.target.closest(".noeud");
+    if (!n) return;
+    selection = {
+      niveau: +n.dataset.niv,
+      id: n.dataset.id,
+      groupe: n.dataset.groupe,
+      famille: n.dataset.famille,
+      branche: n.dataset.branche,
+      profil: n.dataset.profil,
+      detail: n.dataset.detail
+    };
+    appliquerSelection();
+  });
+
+  addEventListener("resize", () => requestAnimationFrame(tracerLiens));
+
+  rendreFiltres();
+  construireNoeuds();
+})();
+</script>
+</body>
+</html>

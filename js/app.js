@@ -95,6 +95,74 @@ const FLECHE_RETOUR = (code) => `<g class="fleche-retour"><path d="M960 950V1040
   <text x="960" y="932" text-anchor="middle" font-family="Segoe UI, Arial" font-size="36" font-weight="900" fill="#cffafe">Retour ${code}</text></g>`;
 const RETOUR_PORTE = { MOT: "CA-1", STA: "CA-1", "CA-6": "CA-3", "CA-5": "CA-3", PONT: "CA-3" };
 
+/* ---------- Atelier de codage CA-6 (09/12/2026 ; en ligne le 11/12/2026) ----------
+   Décor : salles/CA-6.svg (outils/generer_atelier.py). Par-dessus, ce qui suit l'histoire :
+   - les machines : 4 + 2 par programme sorti, sur 22 (voyants des deux baies) ;
+   - l'établi de Léa : le projet en cours (« atelier.en_cours » dans etat.json), son avancement, son journal ;
+   - l'étagère des programmes : une cartouche par projet de la rubrique Projets (clic = même fenêtre que Projets). */
+const BAIE_ORDRE = [3, 14, 7, 19, 0, 11, 16, 5, 21, 9, 2, 13, 18, 6, 10, 20, 1, 15, 8, 12, 4, 17];
+const CASES_ETAGERE = [[1332, 298], [1454, 298], [1332, 414], [1454, 414], [1332, 524], [1454, 524]];
+const decoupe = (t, n) => { const l = []; let c = ""; for (const m of String(t).split(" ")) { if (c && (c + " " + m).length > n) { l.push(c); c = m; } else c = c ? c + " " + m : m; } if (c) l.push(c); return l; };
+function voyantsBaie(on, debut) {
+  let s = "";
+  for (let k = debut; k < debut + 11; k++) {
+    if (!on.has(k)) continue;
+    const cx = k < 11 ? 246 : 1644, cy = 316 + (k % 11) * 46, c = k % 4 ? "#22d3ee" : "#4ade80";
+    s += `<circle cx="${cx}" cy="${cy}" r="12" fill="${c}" opacity=".22"/><circle cx="${cx}" cy="${cy}" r="5" fill="${c}"/><path d="M${cx + 12} ${cy}h20" stroke="${c}" stroke-width="3"/>`;
+  }
+  return s;
+}
+function ecranEtabli(E) {
+  const sansAv = E.avancement == null, av = Math.max(0, Math.min(100, Number(E.avancement) || 0)), larg = 568;
+  const journal = (E.journal || []).slice(-3).map((j, i) =>
+    `<text x="676" y="${520 + i * 34}" font-family="Consolas, monospace" font-size="17" font-weight="700" fill="${i === Math.min(2, (E.journal || []).length - 1) ? "#86efac" : "#64748b"}">› ${esc(j.date)} · ${esc(decoupe(j.texte, 52)[0])}${decoupe(j.texte, 52).length > 1 ? "…" : ""}</text>`).join("");
+  return `<text x="676" y="326" font-family="Segoe UI, Arial" font-size="16" font-weight="900" fill="#22d3ee" letter-spacing="2">SUR L'ÉTABLI</text>
+    <text x="676" y="372" font-family="Segoe UI, Arial" font-size="34" font-weight="900" fill="#f8fafc">${esc(E.nom)}</text>
+    <text x="676" y="404" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#94a3b8">${esc(E.par || "")}</text>
+    ${sansAv ? `<rect x="676" y="432" width="${larg}" height="26" rx="13" style="fill:none;stroke:#1e3a5f;stroke-width:2;stroke-dasharray:10 8"/>
+    <text x="${676 + larg / 2}" y="451" text-anchor="middle" font-family="Segoe UI, Arial" font-size="15" font-weight="900" fill="#475569" letter-spacing="2">${esc(E.etape || "EN RÉFLEXION")}</text>`
+    : `<rect x="676" y="432" width="${larg}" height="26" rx="13" style="fill:#13233a;stroke:#1e3a5f;stroke-width:2"/>
+    <rect x="676" y="432" width="${(larg * av / 100).toFixed(0)}" height="26" rx="13" style="fill:#22d3ee;stroke:none"/>
+    <text x="${676 + larg}" y="484" text-anchor="end" font-family="Segoe UI, Arial" font-size="17" font-weight="900" fill="#67e8f9">${av} %</text>`}
+    <text x="676" y="484" font-family="Segoe UI, Arial" font-size="15" font-weight="700" fill="#64748b">JOURNAL DE CONSTRUCTION</text>${journal}`;
+}
+function cartouche(p, x, y, a) {
+  const c = p.type === "jeu" ? "#fb923c" : "#22d3ee";
+  const lignes = decoupe(p.nom, 12).slice(0, 3);
+  return `${a ? `<rect x="${x - 6}" y="${y - 6}" width="122" height="100" rx="14" style="fill:${c};opacity:.18;stroke:none"/>` : ""}
+    <rect x="${x}" y="${y}" width="110" height="88" rx="10" style="fill:#0f1b2d;stroke:${c};stroke-width:${a ? 4 : 2.5}"/>
+    <rect x="${x + 8}" y="${y + 8}" width="94" height="10" rx="4" style="fill:${c};opacity:.75;stroke:none"/>
+    ${lignes.map((l, i) => `<text x="${x + 55}" y="${y + 40 + i * 17 - (lignes.length - 1) * 6}" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14.5" font-weight="900" fill="#f1f5f9">${esc(l)}</text>`).join("")}
+    <text x="${x + 55}" y="${y + 80}" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12.5" font-weight="900" fill="${a ? "#86efac" : "#fcd34d"}">${a ? "✓ débloqué" : `${p.cout || ""} ⚡`}</text>`;
+}
+function zonesAtelier() {
+  const A = ETAT.atelier || {}, projets = (ETAT.projets || []).slice(0, CASES_ETAGERE.length);
+  const allumees = Math.min(22, 4 + 2 * (ETAT.projets || []).length), on = new Set(BAIE_ORDRE.slice(0, allumees));
+  const machines = { titre: "Les machines de l'atelier",
+    texte: [`${allumees} machines sur 22 tournent.`, "Quatre se sont rallumées à l'ouverture de l'atelier. Depuis, chaque programme sorti en a réveillé deux.",
+      "Les autres dorment encore. Il leur faudra de l'énergie."] };
+  const zones = [
+    { id: "verriere", nom: "Verrière", rect: [320, 62, 1280, 146], titre: "La verrière de l'atelier",
+      texte: ["Une longue verrière au-dessus des écrans. Léa code avec la Terre au-dessus de la tête : c'est pour elle qu'elle travaille."] },
+    { id: "baie-g", nom: "Machines endormies", rect: [208, 264, 106, 580], decor: voyantsBaie(on, 0), ...machines },
+    { id: "baie-d", nom: "Machines (droite)", rect: [1606, 264, 106, 580], decor: voyantsBaie(on, 11), ...machines },
+  ];
+  const E = A.en_cours;
+  if (E) zones.push({ id: "etabli", nom: "Établi de Léa", rect: [634, 232, 652, 404], decor: ecranEtabli(E), titre: `Sur l'établi : ${E.nom}`,
+    texte: [E.resume, E.avancement == null ? "" : `${E.par ? E.par + " · " : ""}avancement : ${E.avancement} %.`, ...(E.journal || []).map((j) => `${j.date} · ${j.texte}`)].filter(Boolean),
+    actions: E.fiche ? [{ txt: "Voir la fiche au terminal", aller: E.fiche }] : [] });
+  const vides = CASES_ETAGERE.slice(projets.length).map(([x, y]) =>
+    `<rect x="${x}" y="${y}" width="110" height="88" rx="10" style="fill:none;stroke:#1e3a5f;stroke-width:2.5;stroke-dasharray:8 7"/>`).join("");
+  zones.push({ id: "etagere", nom: "Étagère des programmes", rect: [1306, 236, 284, 404], decor: vides, titre: "L'étagère des programmes",
+    texte: [projets.length ? `${projets.length} programme${projets.length > 1 ? "s" : ""} sorti${projets.length > 1 ? "s" : ""} de l'atelier. Touchez une cartouche pour la voir.` : "Aucun programme n'est encore sorti de l'atelier.",
+      "Les cases vides attendent les prochains."], actions: [{ txt: "Tous les projets au terminal", aller: "terminal/projets" }] });
+  projets.forEach((p, i) => {
+    const [x, y] = CASES_ETAGERE[i], a = !p.objet || (window.Inventaire && Inventaire.possede(p.objet));
+    zones.push({ id: `prog-${p.id}`, nom: p.nom, rect: [x, y, 110, 88], decor: cartouche(p, x, y, a), projet: p.id });
+  });
+  zones.push({ id: "porte-terminal", nom: "← Terminal", poly: PORTE_G, vers: "CA-3" }, { id: "porte-projection", nom: "Projection →", poly: PORTE_D, vers: "CA-5" });
+  return zones;
+}
 /* ---------- Démarrage ---------- */
 async function demarrer() {
   try {
@@ -160,7 +228,7 @@ function route() {
   $("#terminal").hidden = true;
   dernierHash = h;
   if (vue === "plan") return montrer("plan");
-  if (vue === "salle" && (ZONES[a] || (salle(a) && aDecouvrir(salle(a))))) return montrerSalle(a);
+  if (vue === "salle" && (ZONES[a] || a === "CA-6" || (salle(a) && aDecouvrir(salle(a))))) return montrerSalle(a);
   if (vue === "porte" && salle(a)) return montrerPorte(a);
   if (vue === "mur" && window.MurSora && soraEveillee()) { montrer("mur"); return window.MurSora.ouvrir(); }
   montrer("arrivee");
@@ -366,9 +434,11 @@ function montrerSalle(id) {
   if (!ouverte(s)) return montrerPorte(id);
   if (aDecouvrir(s)) return montrerSeuil(id);
   localStorage.setItem(POS_CLE, id);
-  remplirScene({ code: s.code, nom: s.nom, cam: `CAM ${s.code}`, image: `salles/${id}.svg?v=${ETAT.maj}`, alt: `${s.code} · ${s.nom}`, zones: ZONES[id] });
+  remplirScene({ code: s.code, nom: s.nom, cam: `CAM ${s.code}`, image: `salles/${id}.svg?v=${ETAT.maj}`, alt: `${s.code} · ${s.nom}`, zones: id === "CA-6" ? zonesAtelier() : ZONES[id] });
   montrer("salle");
   centrerScene();
+  // l'inventaire arrive après la page : les cartouches débloquées s'allument dès qu'il est chargé
+  if (id === "CA-6" && window.Inventaire) Inventaire.assurer().then((neuf) => { if (neuf && location.hash === "#salle/CA-6") montrerSalle("CA-6"); });
 }
 function montrerPorte(id) {
   const s = salle(id);
@@ -436,6 +506,7 @@ function agir(z) {
   if (!z) return;
   if (z.terminal) return aller("terminal/vaisseau");
   if (z.allerA) return aller(z.allerA);
+  if (z.projet) return ouvrirProjet(z.projet, null);
   if (z.porteInfo) return ouvrirPanneauPorte(z.porteInfo);
   if (z.vers) {
     const s = salle(z.vers);
@@ -682,6 +753,7 @@ function rendreProjet(p, el, liste) {
       PF.erreur = r.ok ? "" : r.erreur === "energie" ? "Énergie perso insuffisante : revenez demain, chaque jour de visite rapporte 1 ⚡." : "Le déblocage a échoué. Rechargez la page pour vérifier votre énergie.";
       rendreProjet(p, el, liste);
       if (r.ok && liste && liste.isConnected) ongletProjets(liste);
+      if (r.ok && location.hash === "#salle/CA-6") montrerSalle("CA-6");   // la cartouche s'allume sur l'étagère
     }
   };
 }
