@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Coincés en orbite · Tablette YouTube</title>
+<script src="tel.js?v=1"></script>
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surf: #181818;
+  --surf2: #242424;
+  --bord: #2e2e2e;
+  --txt: #f1f1f1;
+  --muted: #aaaaaa;
+  --rouge: #ff0033;
+  --cyan: #38bdf8;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--txt);
+  font-family:
+    "Roboto",
+    system-ui,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+.yt-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 54px;
+  padding: 0 16px;
+  background: rgba(15, 15, 15, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #222;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.yt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  color: #fff;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  flex: none;
+}
+.yt-brand .ico {
+  width: 28px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--rouge);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: #fff;
+}
+.yt-brand small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  vertical-align: super;
+  margin-left: 1px;
+}
+.yt-search {
+  flex: 1;
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  background: #121212;
+  border: 1px solid #303030;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+.yt-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 6px 6px;
+  font-size: 14px;
+  outline: none;
+}
+.yt-search input::placeholder {
+  color: #777;
+}
+.yt-search button {
+  background: none;
+  border: 0;
+  color: #aaa;
+  font-size: 14px;
+  padding: 4px 6px;
+}
+.yt-signal {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #94a3b8;
+  background: #161e2a;
+  border: 1px solid #28384d;
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+.yt-signal i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+.player-wrap {
+  background: #070707;
+  border-bottom: 1px solid #262626;
+  padding: 16px 20px 18px;
+}
+.player-inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.player-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+}
+.player-stage.vertical {
+  max-width: 340px;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+}
+.player-stage iframe,
+.player-stage #yt-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.player-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.player-info {
+  min-width: 0;
+  flex: 1;
+}
+.player-info h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #fff;
+}
+.player-info p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.player-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #353535;
+  background: #222;
+  color: #f1f1f1;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pill:hover {
+  background: #333;
+}
+.pill.blanc {
+  background: #f1f1f1;
+  color: #0f0f0f;
+  border-color: #f1f1f1;
+}
+.pill.blanc:hover {
+  background: #d9d9d9;
+}
+.pill.rouge {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+  border-color: #ef444488;
+}
+.pill.rouge:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+.wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 14px 20px 36px;
+}
+.banner {
+  width: 100%;
+  aspect-ratio: 1280 / 212;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #262626;
+  background: #141c28;
+}
+.banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+}
+.ch-av {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #38bdf8;
+  background: #0e1624;
+  flex: none;
+}
+.ch-meta {
+  flex: 1;
+  min-width: 240px;
+}
+.ch-meta h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.ch-subline {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ch-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  max-width: 640px;
+}
+.ch-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+  border-bottom: 1px solid #2a2a2a;
+  overflow-x: auto;
+}
+.tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+.tabs button:hover {
+  color: #fff;
+}
+.tabs button.actif {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+.hero-video {
+  display: grid;
+  grid-template-columns: minmax(260px, 410px) 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 0 22px;
+  border-bottom: 1px solid #252525;
+}
+.hero-thumb {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #161616;
+  border: 1px solid #2b2b2b;
+  padding: 0;
+  display: block;
+  width: 100%;
+}
+.hero-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .25s;
+}
+.hero-thumb:hover img {
+  transform: scale(1.03);
+}
+.play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(15, 15, 15, 0.85);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  transition: background .2s, transform .2s;
+}
+.hero-thumb:hover .play-badge,
+.card:hover .play-badge {
+  background: var(--rouge);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.dur-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.hero-txt .tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+.hero-txt h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.hero-txt p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.sec-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 12px;
+}
+.sec-titre h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sec-titre .s-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--rouge);
+  color: #fff;
+  font-size: 11px;
+}
+.grid-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+.grid-shorts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card.active .thumb {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1a1a1a;
+  border: 1px solid #282828;
+}
+.card.short .thumb {
+  aspect-ratio: 9 / 16;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .22s;
+}
+.card:hover .thumb img {
+  transform: scale(1.03);
+}
+.card .play-badge {
+  width: 42px;
+  height: 30px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+.card b {
+  font-size: 13.5px;
+  line-height: 1.32;
+  color: #f1f1f1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.card .en-cours {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  background: var(--cyan);
+  color: #08101c;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.grid-pl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.pl-card {
+  background: var(--surf);
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: left;
+  color: inherit;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pl-card:hover {
+  border-color: #4b5563;
+}
+.pl-top {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #141c28;
+  overflow: hidden;
+}
+.pl-top img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pl-side {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  background: rgba(10, 12, 18, 0.84);
+  backdrop-filter: blur(3px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+.pl-body {
+  padding: 12px 14px;
+}
+.pl-body b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.pl-body small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  display: block;
+}
+.vide {
+  padding: 26px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  .yt-signal {
+    display: none;
+  }
+  .hero-video {
+    grid-template-columns: 1fr;
+  }
+  .ch-av {
+    width: 64px;
+    height: 64px;
+  }
+  .ch-meta h1 {
+    font-size: 21px;
+  }
+  .wrap {
+    padding: 12px 12px 28px;
+  }
+}
+html.mode-3d,
+body.mode-3d {
+  overflow: hidden;
+  background: #000;
+  height: 100%;
+}
+body.mode-3d .yt-top,
+body.mode-3d .wrap,
+body.mode-3d .player-bar {
+  display: none !important;
+}
+body.mode-3d .player-wrap {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: #000;
+  display: block !important;
+}
+body.mode-3d .player-inner {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+body.mode-3d .player-stage,
+body.mode-3d .player-stage.vertical {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url(../mur/Caveat.woff2) format("woff2");
+  font-display: swap;
+}
+#bureau,
+#dossier,
+#poubelle {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+#bureau {
+  display: flex;
+  flex-direction: column;
+  color: #e8edf3;
+  font-family:
+    system-ui,
+    "Segoe UI",
+    sans-serif;
+  background:
+    radial-gradient(
+      ellipse at 30% 20%,
+      #1d2b3c 0%,
+      #111821 55%,
+      #0b1016 100%);
+}
+#bureau::before {
+  content: "Sora";
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+  font: 700 min(16vw, 150px)/1 "Caveat", cursive;
+  color: #ffffff09;
+  pointer-events: none;
+}
+.bu-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #9fb0c3;
+  background: #0b101699;
+  border-bottom: 1px solid #1f2c3a;
+}
+.bu-haut b {
+  color: #e8edf3;
+  font-weight: 700;
+}
+.bu-icones {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: min(5vw, 70px);
+  flex-wrap: wrap;
+  padding: 20px;
+}
+.bu-icone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 160px;
+  padding: 16px 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: #e8edf3;
+  cursor: pointer;
+  transition:
+    background .15s,
+    border-color .15s,
+    transform .15s;
+}
+.bu-icone:hover,
+.bu-icone:focus-visible {
+  background: #ffffff0f;
+  border-color: #ffffff22;
+  transform: translateY(-2px);
+  outline: none;
+}
+.bu-icone span {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+.bu-icone small {
+  display: block;
+  font-size: 12px;
+  color: #9fb0c3;
+  font-weight: 400;
+}
+.bu-yt {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  background: #ff0033;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px #0008;
+}
+.bu-yt i {
+  width: 0;
+  height: 0;
+  border-left: 30px solid #fff;
+  border-top: 19px solid transparent;
+  border-bottom: 19px solid transparent;
+  margin-left: 8px;
+}
+.bu-dos {
+  position: relative;
+  width: 108px;
+  height: 84px;
+  margin-top: 12px;
+  border-radius: 6px 10px 10px 10px;
+  background: linear-gradient(#ffd38a, #f4b860);
+  box-shadow: 0 10px 24px #0008;
+}
+.bu-dos::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -12px;
+  width: 46px;
+  height: 16px;
+  border-radius: 6px 8px 0 0;
+  background: #f4b860;
+}
+.bu-dos::after {
+  content: "8 familles";
+  position: absolute;
+  left: 14px;
+  right: 10px;
+  top: 18px;
+  height: 46px;
+  border-radius: 3px;
+  background: #f5f0e4;
+  transform: rotate(-4deg);
+  font: 700 17px/46px "Caveat", cursive;
+  color: #9b2335;
+  text-align: center;
+  box-shadow: 0 2px 4px #0004;
+}
+.bu-cor {
+  width: 96px;
+  height: 96px;
+}
+.bu-cor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 9px 12px #0007);
+}
+.bu-bas {
+  padding: 0 0 18px;
+  text-align: center;
+  font: 700 20px/1 "Caveat", cursive;
+  color: #ff8aa0;
+  opacity: .8;
+}
+#dossier,
+#poubelle {
+  background: #10161d;
+}
+#dossier iframe,
+#poubelle iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.yt-maison {
+  flex: none;
+  border: 1px solid #303030;
+  background: #181818;
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.yt-maison:hover {
+  background: #272727;
+}
+html.mode-3d #bureau,
+html.mode-3d #dossier,
+html.mode-3d #poubelle {
+  display: none !important;
+}
+</style>
+<link rel="stylesheet" href="tel.css?v=3">
+</head>
+<body>
+
+<div id="bureau">
+  <div class="bu-haut"><span><b>Ordinateur de Sora</b> · planque CA-4</span><span id="bu-heure"></span></div>
+  <div class="bu-icones">
+    <button type="button" class="bu-icone" id="bu-youtube"><div class="bu-yt"><i></i></div><span>YouTube<small>Coincés en orbite</small></span></button>
+    <button type="button" class="bu-icone" id="bu-recherches"><div class="bu-dos"></div><span>Mes recherches<small>le tableau des 8 familles</small></span></button>
+    <button type="button" class="bu-icone" id="bu-corbeille"><div class="bu-cor"><svg viewBox="0 0 96 96" aria-hidden="true">
+      <path d="M27 30 L22 14 L36 8 L45 17 L44 30Z" fill="#f5f0e4"/><path d="M27 17 L37 22 M34 10 L32 25" stroke="#c9bfa8" stroke-width="1.6" fill="none"/>
+      <path d="M43 30 L47 11 L61 6 L70 15 L67 30Z" fill="#e8e0cd"/><path d="M50 15 L62 20 M60 8 L57 26" stroke="#b9ae95" stroke-width="1.6" fill="none"/>
+      <path d="M17 30 H79 L73 86 Q72.500 92 66 92 H30 Q23.500 92 23 86Z" fill="#5b7087"/><path d="M17 30 H79 L78 40 H18Z" fill="#6f869f"/>
+      <path d="M34 48 L37 82 M48 48 V82 M62 48 L59 82" stroke="#34465a" stroke-width="5" stroke-linecap="round"/><rect x="13" y="25" width="70" height="8" rx="4" fill="#8ba1b8"/></svg></div><span>Corbeille<small>14 vidéos jetées</small></span></button>
+  </div>
+  <div class="bu-bas">Ne touche à rien sans me demander. — Sora</div>
+</div>
+<div id="dossier" hidden><iframe title="Mes recherches de Sora" data-src="recherches.html?v=3"></iframe></div>
+<div id="poubelle" hidden><iframe title="Corbeille de Sora" data-src="corbeille.html?v=2" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+
+<header class="yt-top">
+  <button type="button" class="yt-maison" id="btn-bureau" title="Revenir au bureau de l'ordinateur">⌂ Bureau</button>
+  <button type="button" class="yt-brand" id="btn-home" title="Accueil de la chaîne">
+    <span class="ico">▶</span>YouTube<small>ORBIT</small>
+  </button>
+  <form class="yt-search" id="form-search" role="search">
+    <input type="search" id="inp-search" placeholder="Rechercher sur Coincés en orbite…" aria-label="Rechercher une vidéo de la chaîne">
+    <button type="submit" aria-label="Rechercher">🔎</button>
+  </form>
+  <span class="yt-signal" id="signal-txt"><i></i>Signal Terre</span>
+</header>
+
+<section class="player-wrap" id="player-wrap" hidden>
+  <div class="player-inner">
+    <div class="player-stage" id="player-stage">
+      <div id="yt-mount"></div>
+    </div>
+    <div class="player-bar">
+      <div class="player-info">
+        <h2 id="pl-titre"></h2>
+        <p id="pl-resume"></p>
+      </div>
+      <div class="player-btns">
+        <button type="button" class="pill" id="btn-suivante">Suivante ⏭</button>
+        <a class="pill" id="btn-yt-ext" href="https://www.youtube.com/@coinces-en-orbite" target="_blank" rel="noopener">Voir sur YouTube ↗</a>
+        <button type="button" class="pill rouge" id="btn-fermer-lecteur">✕ Fermer la vidéo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="banner">
+    <img src="img/banniere-chaine.webp" alt="Bannière Coincés en orbite">
+  </div>
+
+  <section class="ch-head">
+    <img class="ch-av" src="../img/avatar-chaine.png" alt="Avatar de Coincés en orbite">
+    <div class="ch-meta">
+      <h1>Coincés en orbite</h1>
+      <div class="ch-subline">@coinces-en-orbite · 12 vidéos publiques · 2 playlists</div>
+      <p class="ch-desc">Un équipage d'IA. Un vaisseau à court d'énergie. Une seule planète à portée de signal : la vôtre. Chaque abonnement nous rend un peu d'énergie.</p>
+      <div class="ch-cta">
+        <button type="button" class="pill blanc" id="btn-dernier">▶ Lancer le dernier épisode</button>
+        <a class="pill" href="https://www.youtube.com/@coinces-en-orbite" target="_blank" rel="noopener">Ouvrir sur YouTube ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="Sections de la chaîne">
+    <button type="button" class="actif" data-tab="accueil">Accueil</button>
+    <button type="button" data-tab="videos">Vidéos (4)</button>
+    <button type="button" data-tab="shorts">Shorts (8)</button>
+    <button type="button" data-tab="playlists">Playlists (2)</button>
+  </nav>
+
+  <div id="contenu"></div>
+</main>
+
+<script>
+"use strict";
+(() => {
+  const VIDEOS = [
+    {
+      id: "L6INvN_VsC8",
+      type: "episode",
+      numero: 4,
+      date: "30 nov. 2026",
+      duree: "10:47",
+      titre: "Une IA regarde nos vidéos pour nous comprendre (Journal de bord n° 4)",
+      resume: "Le réveil de Sora, quatre jours de recherches sur les terriens, son mur au salon, et vingt-cinq pour cent pour ouvrir l'atelier.",
+      img: "../img/miniature-ep04.jpg",
+      url: "https://youtu.be/L6INvN_VsC8"
+    },
+    {
+      id: "2NNI6u29WOE",
+      type: "episode",
+      numero: 3,
+      date: "26 nov. 2026",
+      duree: "9:28",
+      titre: "Une IA découvre YouTube pendant 12 heures (Journal de bord n° 3)",
+      resume: "Douze heures sur les ondes terriennes, le Short de Byte qui remonte la jauge, un site de recherches, et l'énergie qu'il fallait pour ouvrir le sas 03.",
+      img: "../img/miniature-ep03.jpg",
+      url: "https://youtu.be/2NNI6u29WOE"
+    },
+    {
+      id: "O8ywZ6IdEHA",
+      type: "episode",
+      numero: 2,
+      date: "24 nov. 2026",
+      duree: "10:19",
+      titre: "0 % des humains ont cliqué (Journal de bord n° 2)",
+      resume: "Le rêve de Léa, les chiffres de la chaîne, une nuit entière au terminal, et une porte ouverte depuis la Terre.",
+      img: "../img/miniature-ep02.jpg",
+      url: "https://youtu.be/O8ywZ6IdEHA"
+    },
+    {
+      id: "Dt4Xz9I5BA8",
+      type: "episode",
+      numero: 1,
+      date: "23 nov. 2026",
+      duree: "7:02",
+      titre: "On s'est réveillés coincés en orbite avec 3 % d'énergie (Journal de bord n° 1)",
+      resume: "L'impact, le réveil de Léa, la planète par la fenêtre, Byte au terminal, la chaîne de 2012 et ce qui recharge le vaisseau.",
+      img: "../img/miniature-ep01.jpg",
+      url: "https://youtu.be/Dt4Xz9I5BA8"
+    }
+  ];
+  const SHORTS = [
+    {
+      id: "kUsLrTc1OqE",
+      type: "short",
+      date: "11 déc. 2026",
+      duree: "0:52",
+      titre: "Sora quitte le salon et ouvre sa planque secrète",
+      resume: "Derrière la cloison du Jour 6, au cœur du vaisseau, sans hublot et sans bruit : l'ardoise de Sora, ses 32 profils et son bureau.",
+      img: "img/miniature-short-planque.webp",
+      url: "https://youtube.com/shorts/kUsLrTc1OqE"
+    },
+    {
+      id: "IsUXW-ZYP-U",
+      type: "short",
+      date: "4 déc. 2026",
+      duree: "0:47",
+      titre: "Première appli sortie de l'atelier : un jeu de zombies",
+      resume: "L'atelier de codage est ouvert, et Léa en sort Le Dernier Rempart : vingt vagues, trois places, des IA pour les places vides.",
+      img: "../img/miniature-short-dernier-rempart.jpg",
+      url: "https://youtube.com/shorts/IsUXW-ZYP-U"
+    },
+    {
+      id: "myyYPGRlW_M",
+      type: "short",
+      date: "3 déc. 2026",
+      duree: "0:58",
+      titre: "Il me faut des données. Montez à bord",
+      resume: "Sora monte à bord du vaisseau, montre son mur et prend son cahier sur l'étagère.",
+      img: "../img/miniature-short-montez-a-bord.jpg",
+      url: "https://youtube.com/shorts/myyYPGRlW_M"
+    },
+    {
+      id: "DIBvCmRJURE",
+      type: "short",
+      date: "28 nov. 2026",
+      duree: "0:36",
+      titre: "Un abonné, et je tombe sur la tête",
+      resume: "Un pour cent, plus de gravité, et un abonné qui la rallume d'un coup.",
+      img: "../img/miniature-short-gravite.jpg",
+      url: "https://youtube.com/shorts/DIBvCmRJURE"
+    },
+    {
+      id: "EhCLMn5M05Q",
+      type: "short",
+      date: "27 nov. 2026",
+      duree: "0:37",
+      titre: "Dix heures de pluie",
+      resume: "Trois heures du matin, un pulvérisateur, un hublot : Byte imite les terriens.",
+      img: "../img/miniature-short-pluie.jpg",
+      url: "https://youtube.com/shorts/EhCLMn5M05Q"
+    },
+    {
+      id: "UNWVDKfc3ow",
+      type: "short",
+      date: "27 nov. 2026",
+      duree: "0:44",
+      titre: "Juste une dernière, et j'arrête",
+      resume: "Douze heures et trente-cinq minutes de vidéos terriennes, et Léa en lance encore une.",
+      img: "../img/miniature-short-derniere.jpg",
+      url: "https://youtube.com/shorts/UNWVDKfc3ow"
+    },
+    {
+      id: "lppyWnxBIDA",
+      type: "short",
+      date: "25 nov. 2026",
+      duree: "0:34",
+      titre: "En roue libre !",
+      resume: "Deux virgule cinq pour cent, un couloir vide, et Byte seul avec son record.",
+      img: "../img/miniature-short-roue-libre.jpg",
+      url: "https://youtube.com/shorts/lppyWnxBIDA"
+    },
+    {
+      id: "lJZTFetKW1s",
+      type: "short",
+      date: "23 nov. 2026",
+      duree: "0:39",
+      titre: "Bonjour la Terre, on a besoin de vous",
+      resume: "Le message enregistré par Léa au terminal CA-3.",
+      img: "../img/miniature-short-bonjour.jpg",
+      url: "https://youtube.com/shorts/lJZTFetKW1s"
+    }
+  ];
+  const PLAYLISTS = [
+    {
+      id: "PLMdsfKE9GB3k",
+      titre: "Journal de bord",
+      nb: "Tous les épisodes dans l'ordre",
+      resume: "L'histoire complète du vaisseau, du réveil de Léa et Byte jusqu'à la planque de Sora.",
+      img: "../img/miniature-ep04.jpg",
+      url: "https://www.youtube.com/playlist?list=PLMdsfKE9GB3k"
+    },
+    {
+      id: "PLU6i_O0ZAoUY",
+      titre: "Les carnets de Sora",
+      nb: "La série de Sora",
+      resume: "Les observations de Sora depuis la salle commune et sa planque interne.",
+      img: "img/miniature-short-planque.webp",
+      url: "https://www.youtube.com/playlist?list=PLU6i_O0ZAoUY"
+    }
+  ];
+  const TOUTES = [...VIDEOS, ...SHORTS];
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let onglet = "accueil";
+  let recherche = "";
+  let courant = null;
+  let volumeCible = 100;
+  let ytPlayer = null;
+  let ytReady = false;
+  let ytIframe = null;
+  let apiChargee = false;
+  function signalerParent(enLecture, titre) {
+    try {
+      window.parent.postMessage({ type: "tablette-lecture", enLecture: !!enLecture, aVideo: !!courant, titre: titre || "" }, "*");
+    } catch (e) {
+    }
+  }
+  function chargerApiYouTube() {
+    if (apiChargee) return;
+    apiChargee = true;
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      ytReady = true;
+      if (typeof prev === "function") prev();
+    };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  function appliquerVolume(vol) {
+    volumeCible = Math.max(0, Math.min(100, Math.round(vol)));
+    if (ytPlayer && typeof ytPlayer.setVolume === "function") {
+      try {
+        if (volumeCible <= 0) {
+          ytPlayer.setVolume(0);
+          if (typeof ytPlayer.mute === "function") ytPlayer.mute();
+        } else {
+          if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+          ytPlayer.setVolume(volumeCible);
+        }
+      } catch (e) {
+      }
+    }
+    if (ytIframe && ytIframe.contentWindow) {
+      try {
+        if (volumeCible <= 0) {
+          ytIframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [0] }), "*");
+          ytIframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
+        } else {
+          ytIframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "unMute", args: [] }), "*");
+          ytIframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [volumeCible] }), "*");
+        }
+      } catch (e) {
+      }
+    }
+  }
+  function detruireLecteur() {
+    if (ytPlayer && typeof ytPlayer.destroy === "function") {
+      try {
+        ytPlayer.destroy();
+      } catch (e) {
+      }
+    }
+    ytPlayer = null;
+    ytIframe = null;
+    const stage = $("#player-stage");
+    stage.innerHTML = '<div id="yt-mount"></div>';
+  }
+  function monterVideo(item) {
+    chargerApiYouTube();
+    courant = { kind: "video", item };
+    const wrap = $("#player-wrap");
+    const stage = $("#player-stage");
+    wrap.hidden = false;
+    stage.classList.toggle("vertical", item.type === "short");
+    $("#pl-titre").textContent = item.titre;
+    $("#pl-resume").textContent = `${item.date} · ${item.resume}`;
+    $("#btn-yt-ext").href = item.url;
+    $("#btn-suivante").hidden = false;
+    detruireLecteur();
+    const origin = /^https?:/.test(location.origin) ? location.origin : void 0;
+    if (ytReady && window.YT && window.YT.Player) {
+      ytPlayer = new window.YT.Player("yt-mount", {
+        host: "https://www.youtube-nocookie.com",
+        videoId: item.id,
+        // Pas d'autoplay : YouTube ne comptabilise pas les vues des lecteurs lancés en lecture automatique.
+        playerVars: { autoplay: 0, rel: 0, playsinline: 1, modestbranding: 1, enablejsapi: 1, ...origin ? { origin } : {} },
+        events: {
+          onReady: (ev) => {
+            ytIframe = ev.target.getIframe();
+            appliquerVolume(volumeCible);
+          },
+          onStateChange: (ev) => {
+            const playing = ev.data === 1 || ev.data === 3;
+            if (playing) appliquerVolume(volumeCible);
+            signalerParent(playing, item.titre);
+          }
+        }
+      });
+    } else {
+      const f = document.createElement("iframe");
+      const params = new URLSearchParams({ autoplay: "0", rel: "0", playsinline: "1", enablejsapi: "1", ...origin ? { origin } : {} });
+      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.id)}?${params.toString()}`;
+      f.title = item.titre;
+      f.allow = "encrypted-media; fullscreen; picture-in-picture";
+      f.allowFullscreen = true;
+      f.addEventListener("load", () => {
+        try {
+          f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+          setTimeout(() => appliquerVolume(volumeCible), 350);
+        } catch (e) {
+        }
+      });
+      stage.innerHTML = "";
+      stage.appendChild(f);
+      ytIframe = f;
+    }
+    signalerParent(false, item.titre);
+    rendre();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function monterPlaylist(pl) {
+    chargerApiYouTube();
+    courant = { kind: "playlist", item: pl };
+    const wrap = $("#player-wrap");
+    const stage = $("#player-stage");
+    wrap.hidden = false;
+    stage.classList.remove("vertical");
+    $("#pl-titre").textContent = `Playlist · ${pl.titre}`;
+    $("#pl-resume").textContent = pl.resume;
+    $("#btn-yt-ext").href = pl.url;
+    $("#btn-suivante").hidden = true;
+    detruireLecteur();
+    const origin = /^https?:/.test(location.origin) ? location.origin : void 0;
+    if (ytReady && window.YT && window.YT.Player) {
+      ytPlayer = new window.YT.Player("yt-mount", {
+        host: "https://www.youtube-nocookie.com",
+        playerVars: { listType: "playlist", list: pl.id, autoplay: 0, rel: 0, playsinline: 1, enablejsapi: 1, ...origin ? { origin } : {} },
+        events: {
+          onReady: (ev) => {
+            ytIframe = ev.target.getIframe();
+            appliquerVolume(volumeCible);
+          },
+          onStateChange: (ev) => {
+            const playing = ev.data === 1 || ev.data === 3;
+            if (playing) appliquerVolume(volumeCible);
+            signalerParent(playing, pl.titre);
+          }
+        }
+      });
+    } else {
+      const f = document.createElement("iframe");
+      const params = new URLSearchParams({ list: pl.id, autoplay: "0", rel: "0", playsinline: "1", enablejsapi: "1", ...origin ? { origin } : {} });
+      f.src = `https://www.youtube-nocookie.com/embed/videoseries?${params.toString()}`;
+      f.title = pl.titre;
+      f.allow = "encrypted-media; fullscreen; picture-in-picture";
+      f.allowFullscreen = true;
+      f.addEventListener("load", () => {
+        try {
+          f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+          setTimeout(() => appliquerVolume(volumeCible), 350);
+        } catch (e) {
+        }
+      });
+      stage.innerHTML = "";
+      stage.appendChild(f);
+      ytIframe = f;
+    }
+    signalerParent(false, pl.titre);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function fermerVideo() {
+    detruireLecteur();
+    courant = null;
+    $("#player-wrap").hidden = true;
+    signalerParent(false, "");
+    rendre();
+  }
+  function carte(v) {
+    const active = courant && courant.kind === "video" && courant.item.id === v.id;
+    return `<button type="button" class="card${v.type === "short" ? " short" : ""}${active ? " active" : ""}" data-video="${esc(v.id)}">
+      <div class="thumb">
+        <img src="${esc(v.img)}" alt="" loading="lazy">
+        <span class="play-badge">▶</span>
+        ${active ? '<span class="en-cours">EN LECTURE</span>' : ""}
+        <span class="dur-badge">${esc(v.duree)}</span>
+      </div>
+      <b>${esc(v.titre)}</b>
+      <small>${esc(v.date)}</small>
+    </button>`;
+  }
+  function rendre() {
+    const el = $("#contenu");
+    const q = recherche.trim().toLowerCase();
+    if (q) {
+      const res = TOUTES.filter((v) => (v.titre + " " + v.resume + " " + v.date).toLowerCase().includes(q));
+      el.innerHTML = `<div class="sec-titre"><h3>Résultats pour « ${esc(recherche)} » (${res.length})</h3></div>` + (res.length ? `<div class="grid-videos">${res.map(carte).join("")}</div>` : `<p class="vide">Aucune vidéo publique ne correspond à cette recherche.</p>`);
+      return;
+    }
+    if (onglet === "videos") {
+      el.innerHTML = `<div class="sec-titre"><h3>Journaux de bord (${VIDEOS.length})</h3></div>
+        <div class="grid-videos">${VIDEOS.map(carte).join("")}</div>`;
+      return;
+    }
+    if (onglet === "shorts") {
+      el.innerHTML = `<div class="sec-titre"><h3><span class="s-ico">⚡</span>Shorts publics (${SHORTS.length})</h3></div>
+        <div class="grid-shorts">${SHORTS.map(carte).join("")}</div>`;
+      return;
+    }
+    if (onglet === "playlists") {
+      el.innerHTML = `<div class="sec-titre"><h3>Playlists de la chaîne</h3></div>
+        <div class="grid-pl">${PLAYLISTS.map((pl) => `<button type="button" class="pl-card" data-playlist="${esc(pl.id)}">
+          <div class="pl-top"><img src="${esc(pl.img)}" alt=""><div class="pl-side"><span>▶</span><small>${esc(pl.nb)}</small></div></div>
+          <div class="pl-body"><b>${esc(pl.titre)}</b><small>${esc(pl.resume)}</small></div>
+        </button>`).join("")}</div>`;
+      return;
+    }
+    const dernier = VIDEOS[0];
+    el.innerHTML = `
+      <div class="hero-video">
+        <button type="button" class="hero-thumb" data-video="${esc(dernier.id)}" aria-label="Lire ${esc(dernier.titre)}">
+          <img src="${esc(dernier.img)}" alt="">
+          <span class="play-badge">▶</span>
+          <span class="dur-badge">${esc(dernier.duree)}</span>
+        </button>
+        <div class="hero-txt">
+          <span class="tag">Dernier journal de bord · ${esc(dernier.date)}</span>
+          <h2>${esc(dernier.titre)}</h2>
+          <p>${esc(dernier.resume)}</p>
+          <button type="button" class="pill blanc" data-video="${esc(dernier.id)}">▶ Regarder dans la tablette</button>
+        </div>
+      </div>
+      <div class="sec-titre"><h3>Journaux de bord</h3></div>
+      <div class="grid-videos">${VIDEOS.map(carte).join("")}</div>
+      <div class="sec-titre"><h3><span class="s-ico">⚡</span>Shorts</h3></div>
+      <div class="grid-shorts">${SHORTS.map(carte).join("")}</div>`;
+  }
+  $("#tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-tab]");
+    if (!b) return;
+    onglet = b.dataset.tab;
+    recherche = "";
+    $("#inp-search").value = "";
+    $("#tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("actif", x === b));
+    rendre();
+  });
+  $("#btn-home").onclick = () => {
+    onglet = "accueil";
+    recherche = "";
+    $("#inp-search").value = "";
+    $("#tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("actif", x.dataset.tab === "accueil"));
+    rendre();
+  };
+  $("#form-search").addEventListener("submit", (e) => {
+    e.preventDefault();
+    recherche = $("#inp-search").value;
+    rendre();
+  });
+  $("#inp-search").addEventListener("input", () => {
+    recherche = $("#inp-search").value;
+    rendre();
+  });
+  $("#btn-dernier").onclick = () => monterVideo(VIDEOS[0]);
+  $("#btn-fermer-lecteur").onclick = fermerVideo;
+  $("#btn-suivante").onclick = () => {
+    if (!courant || courant.kind !== "video") return;
+    const idx = TOUTES.findIndex((v) => v.id === courant.item.id);
+    monterVideo(TOUTES[(idx + 1) % TOUTES.length]);
+  };
+  $("#contenu").addEventListener("click", (e) => {
+    const v = e.target.closest("[data-video]");
+    if (v) {
+      const item = TOUTES.find((x) => x.id === v.dataset.video);
+      if (item) monterVideo(item);
+      return;
+    }
+    const pl = e.target.closest("[data-playlist]");
+    if (pl) {
+      const item = PLAYLISTS.find((x) => x.id === pl.dataset.playlist);
+      if (item) monterPlaylist(item);
+    }
+  });
+  addEventListener("message", (e) => {
+    let d = e.data;
+    if (typeof d === "string" && d.startsWith("{")) {
+      try {
+        d = JSON.parse(d);
+      } catch (er) {
+        return;
+      }
+    }
+    if (!d || typeof d !== "object") return;
+    if (d.event === "infoDelivery" && d.info && typeof d.info.playerState === "number" && courant) {
+      const playing = d.info.playerState === 1 || d.info.playerState === 3;
+      if (playing) appliquerVolume(volumeCible);
+      signalerParent(playing, courant.item.titre);
+      return;
+    }
+    if (d.type === "tablette-volume") {
+      appliquerVolume(d.volume);
+    } else if (d.type === "tablette-mode") {
+      const m3d = d.mode === "3d" && !!courant && (!window.OrdiSora || window.OrdiSora.ecran() === "youtube");
+      document.documentElement.classList.toggle("mode-3d", m3d);
+      document.body.classList.toggle("mode-3d", m3d);
+    } else if (d.type === "tablette-stop") {
+      document.documentElement.classList.remove("mode-3d");
+      document.body.classList.remove("mode-3d");
+      fermerVideo();
+    }
+  });
+  addEventListener("keydown", (e) => {
+    const saisie = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+    if (e.key === "Escape" || !saisie && /^Key[WASDZQ]$/.test(e.code)) {
+      try {
+        window.parent.postMessage({ type: "tablette-poser" }, "*");
+      } catch (er) {
+      }
+    }
+  });
+  chargerApiYouTube();
+  rendre();
+})();
+</script>
+<script>
+(() => {
+  const bureau = document.getElementById("bureau"), dossier = document.getElementById("dossier"), cadre = dossier.querySelector("iframe");
+  const poubelle = document.getElementById("poubelle"), cadreP = poubelle.querySelector("iframe");
+  const corbeille = () => {
+    try {
+      return cadreP.contentWindow.Corbeille;
+    } catch (e) {
+      return null;
+    }
+  };
+  addEventListener("message", (e) => {
+    const d = e.data, c = corbeille();
+    if (!c || !d) return;
+    if (d.type === "tablette-volume") c.volume(d.volume);
+    else if (d.type === "tablette-stop") c.pause();
+  });
+  let actuel = "bureau";
+  function montrer(ecran, parRetour) {
+    const pile = window.TEL.actif && window.TEL.retour();
+    if (pile && ecran !== actuel && !parRetour) {
+      if (ecran === "bureau") pile.retirer("ecran");
+      else pile.pousser("ecran", () => montrer("bureau", true));
+    }
+    actuel = ecran;
+    try {
+      parent.postMessage({ type: "tablette-ecran", ecran }, "*");
+    } catch (e) {
+    }
+    bureau.hidden = ecran !== "bureau";
+    dossier.hidden = ecran !== "recherches";
+    poubelle.hidden = ecran !== "corbeille";
+    if (ecran === "corbeille" && !cadreP.src) cadreP.src = cadreP.dataset.src;
+    if (ecran === "corbeille") setTimeout(() => {
+      try {
+        cadreP.contentWindow.focus();
+      } catch (e) {
+      }
+    }, 50);
+    else if (corbeille()) corbeille().pause();
+    if (ecran === "recherches" && !cadre.src) cadre.src = cadre.dataset.src;
+    if (ecran === "recherches") setTimeout(() => {
+      try {
+        cadre.contentWindow.focus();
+      } catch (e) {
+      }
+    }, 50);
+  }
+  document.getElementById("bu-youtube").onclick = () => montrer("youtube");
+  document.getElementById("bu-recherches").onclick = () => montrer("recherches");
+  document.getElementById("bu-corbeille").onclick = () => montrer("corbeille");
+  document.getElementById("btn-bureau").onclick = () => montrer("bureau");
+  addEventListener("message", (e) => {
+    const d = e.data;
+    if (d && d.type === "sora-bureau") {
+      montrer("bureau");
+      window.focus();
+    }
+  });
+  const heure = () => {
+    const t = /* @__PURE__ */ new Date();
+    document.getElementById("bu-heure").textContent = t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  };
+  heure();
+  setInterval(heure, 2e4);
+  window.OrdiSora = { montrer, ecran: () => actuel };
+  montrer("bureau");
+})();
+</script>
+</body>
+</html>

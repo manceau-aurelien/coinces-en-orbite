@@ -6,8 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <title>L'arbre des 32 profils · Sora</title>
 <link rel="icon" href="../portraits/sora.svg">
+<script src="tel.js?v=1"></script>
 <style>
-@font-face { font-family: "Caveat"; src: url("../mur/Caveat.woff2") format("woff2"); font-display: swap; }
+@font-face {
+  font-family: "Caveat";
+  src: url(../mur/Caveat.woff2) format("woff2");
+  font-display: swap;
+}
 :root {
   --ardoise: #131b23;
   --ardoise-claire: #1c2834;
@@ -19,28 +24,47 @@
   --lavande: #b69cff;
   --jaune: #ffd38a;
   --vert: #34d399;
-  --main: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  --main:
+    "Caveat",
+    "Segoe Print",
+    "Comic Sans MS",
+    cursive;
 }
-* { box-sizing: border-box; }
-html, body {
+* {
+  box-sizing: border-box;
+}
+html,
+body {
   margin: 0;
   height: 100%;
   overflow: hidden;
   background: #0b1118;
   color: var(--craie);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
 }
-button { font: inherit; color: inherit; cursor: pointer; }
-[hidden] { display: none !important; }
-
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
 .app {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at 38% 35%, #1d2b3a 0%, #131b23 58%, #0d141c 100%);
+  background:
+    radial-gradient(
+      circle at 38% 35%,
+      #1d2b3a 0%,
+      #131b23 58%,
+      #0d141c 100%);
 }
-
-/* Barre supérieure identique à ardoise.html */
 .barre {
   display: flex;
   flex-wrap: wrap;
@@ -53,8 +77,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   z-index: 20;
   flex-shrink: 0;
 }
-body.dans-lecteur .barre { padding-left: 230px; }
-
+body.dans-lecteur .barre {
+  padding-left: 230px;
+}
 .barre-g {
   display: flex;
   align-items: baseline;
@@ -90,11 +115,19 @@ body.dans-lecteur .barre { padding-left: 230px; }
   padding: 6px 13px;
   font-size: 13px;
   font-weight: 600;
-  transition: background .18s, border-color .18s, transform .12s;
+  transition:
+    background .18s,
+    border-color .18s,
+    transform .12s;
   white-space: nowrap;
 }
-.btn:hover { background: #213244; border-color: #6b88a8; }
-.btn:active { transform: scale(0.97); }
+.btn:hover {
+  background: #213244;
+  border-color: #6b88a8;
+}
+.btn:active {
+  transform: scale(0.97);
+}
 .btn.actif {
   background: rgba(244, 63, 94, 0.18);
   border-color: rgba(244, 63, 94, 0.72);
@@ -109,8 +142,6 @@ body.dans-lecteur .barre { padding-left: 230px; }
   background: rgba(255, 211, 138, 0.2);
   border-color: var(--jaune);
 }
-
-/* Scène principale */
 .scene {
   flex: 1;
   min-height: 0;
@@ -120,7 +151,6 @@ body.dans-lecteur .barre { padding-left: 230px; }
   gap: 10px;
   overflow: hidden;
 }
-
 .zone-arbre {
   position: relative;
   overflow: auto;
@@ -129,7 +159,10 @@ body.dans-lecteur .barre { padding-left: 230px; }
   box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.5);
   background-color: var(--ardoise);
   background-image:
-    radial-gradient(circle at 28% 42%, rgba(255,255,255,0.035), transparent 55%),
+    radial-gradient(
+      circle at 28% 42%,
+      rgba(255, 255, 255, 0.035),
+      transparent 55%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .92 0 0 0 0 .96 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
   padding: 16px 18px 26px;
   scrollbar-width: thin;
@@ -143,7 +176,6 @@ body.dans-lecteur .barre { padding-left: 230px; }
   flex-direction: column;
   gap: 12px;
 }
-
 .entetes-col {
   display: grid;
   grid-template-columns: 1.15fr 1.15fr 1fr 1fr;
@@ -152,7 +184,11 @@ body.dans-lecteur .barre { padding-left: 230px; }
   top: 0;
   z-index: 4;
   padding: 4px 0 8px;
-  background: linear-gradient(180deg, rgba(19, 27, 35, 0.96) 75%, rgba(19, 27, 35, 0));
+  background:
+    linear-gradient(
+      180deg,
+      rgba(19, 27, 35, 0.96) 75%,
+      rgba(19, 27, 35, 0));
 }
 .col-tete {
   padding: 8px 12px;
@@ -169,7 +205,6 @@ body.dans-lecteur .barre { padding-left: 230px; }
   font-size: 11.5px;
   color: var(--craie-douce);
 }
-
 .toile {
   position: relative;
   display: grid;
@@ -178,8 +213,9 @@ body.dans-lecteur .barre { padding-left: 230px; }
   align-items: stretch;
   min-height: 1020px;
 }
-.toile.filtre { min-height: 520px; }
-
+.toile.filtre {
+  min-height: 520px;
+}
 svg.liens {
   position: absolute;
   inset: 0;
@@ -194,7 +230,10 @@ svg.liens {
   stroke: rgba(237, 234, 225, 0.24);
   stroke-width: 2.2;
   filter: url(#craie);
-  transition: stroke .2s, stroke-width .2s, opacity .2s;
+  transition:
+    stroke .2s,
+    stroke-width .2s,
+    opacity .2s;
 }
 .lien-fil.futur {
   stroke-dasharray: 6 6;
@@ -210,8 +249,9 @@ svg.liens {
   stroke: var(--jaune);
   stroke-width: 2.3;
 }
-.lien-fil.attenue { opacity: 0.16; }
-
+.lien-fil.attenue {
+  opacity: 0.16;
+}
 .colonne {
   position: relative;
   z-index: 2;
@@ -220,8 +260,6 @@ svg.liens {
   justify-content: space-around;
   gap: 6px;
 }
-
-/* Cartes de l'arbre */
 .noeud {
   width: 100%;
   text-align: left;
@@ -229,10 +267,16 @@ svg.liens {
   border: 1.5px solid #2e4155;
   background: rgba(17, 25, 36, 0.92);
   color: var(--craie);
-  transition: border-color .15s, background .15s, opacity .18s;
+  transition:
+    border-color .15s,
+    background .15s,
+    opacity .18s;
   position: relative;
 }
-.noeud:hover { border-color: #6b88a8; background: #1c2938; }
+.noeud:hover {
+  border-color: #6b88a8;
+  background: #1c2938;
+}
 .noeud.selectionne {
   border-color: var(--jaune);
   background: #221d2d;
@@ -242,9 +286,12 @@ svg.liens {
   border-color: rgba(244, 63, 94, 0.65);
   background: #1b2533;
 }
-.noeud.attenue { opacity: 0.34; }
-
-.noeud.niv-1 { padding: 11px 13px; }
+.noeud.attenue {
+  opacity: 0.34;
+}
+.noeud.niv-1 {
+  padding: 11px 13px;
+}
 .noeud.niv-1 .n-surnom {
   font: 700 24px/1 var(--main);
   color: var(--jaune);
@@ -263,8 +310,9 @@ svg.liens {
   display: block;
   margin-top: 3px;
 }
-
-.noeud.niv-2 { padding: 8px 11px; }
+.noeud.niv-2 {
+  padding: 8px 11px;
+}
 .noeud.niv-2 .n-nom {
   font: 700 22px/1.05 var(--main);
   color: var(--craie);
@@ -276,7 +324,6 @@ svg.liens {
   display: block;
   margin-top: 2px;
 }
-
 .noeud.niv-3 {
   padding: 5px 10px;
   border-style: dashed;
@@ -287,9 +334,14 @@ svg.liens {
   justify-content: space-between;
   gap: 6px;
 }
-.noeud.niv-3 .n-gestes { font-size: 11.5px; color: var(--craie-douce); }
-.noeud.niv-3 .n-q { font: 700 19px/1 var(--main); color: var(--jaune); }
-
+.noeud.niv-3 .n-gestes {
+  font-size: 11.5px;
+  color: var(--craie-douce);
+}
+.noeud.niv-3 .n-q {
+  font: 700 19px/1 var(--main);
+  color: var(--jaune);
+}
 .noeud.niv-4 {
   padding: 2px 9px;
   border-style: dashed;
@@ -302,10 +354,14 @@ svg.liens {
   gap: 6px;
   min-height: 24px;
 }
-.noeud.niv-4 .n-gestes { font-size: 11px; color: var(--craie-douce); }
-.noeud.niv-4 .n-q { font: 700 16px/1 var(--main); color: rgba(255, 211, 138, 0.85); }
-
-/* ============ Panneau droit : exactement le style #explication d'ardoise.html ============ */
+.noeud.niv-4 .n-gestes {
+  font-size: 11px;
+  color: var(--craie-douce);
+}
+.noeud.niv-4 .n-q {
+  font: 700 16px/1 var(--main);
+  color: rgba(255, 211, 138, 0.85);
+}
 .panneau {
   background: rgba(16, 24, 34, 0.95);
   border: 2px solid rgba(237, 234, 225, 0.34);
@@ -317,69 +373,149 @@ svg.liens {
   scrollbar-color: #3b4f66 transparent;
 }
 .exp-niveau {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
   margin-bottom: 6px;
 }
 .exp-pilule {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-  padding: 3px 9px; border-radius: 999px;
-  background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.45);
   color: #fda4af;
 }
 .exp-pilule.lavande {
-  background: rgba(182, 156, 255, 0.16); border-color: rgba(182, 156, 255, 0.45);
+  background: rgba(182, 156, 255, 0.16);
+  border-color: rgba(182, 156, 255, 0.45);
   color: #ddd6fe;
 }
 .exp-pilule.groupe {
-  background: rgba(255, 211, 138, 0.14); border-color: rgba(255, 211, 138, 0.5);
+  background: rgba(255, 211, 138, 0.14);
+  border-color: rgba(255, 211, 138, 0.5);
   color: var(--jaune);
 }
-.exp-cat { font: 600 19px/1 var(--main); color: var(--craie-douce); }
-.exp-titre-wrap { position: relative; margin-bottom: 10px; }
-.exp-titre { margin: 0; font: 700 35px/1.05 var(--main); color: var(--craie); }
+.exp-cat {
+  font: 600 19px/1 var(--main);
+  color: var(--craie-douce);
+}
+.exp-titre-wrap {
+  position: relative;
+  margin-bottom: 10px;
+}
+.exp-titre {
+  margin: 0;
+  font: 700 35px/1.05 var(--main);
+  color: var(--craie);
+}
 .exp-surnom {
-  display: inline-block; margin-left: 8px;
-  font: 700 24px/1 var(--main); color: var(--jaune);
+  display: inline-block;
+  margin-left: 8px;
+  font: 700 24px/1 var(--main);
+  color: var(--jaune);
 }
-.exp-souligne { display: block; width: 220px; height: 10px; margin-top: 2px; }
-.exp-souligne path { fill: none; stroke: var(--rose); stroke-width: 3; stroke-linecap: round; filter: url(#craie); }
-
-.exp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.exp-souligne {
+  display: block;
+  width: 220px;
+  height: 10px;
+  margin-top: 2px;
+}
+.exp-souligne path {
+  fill: none;
+  stroke: var(--rose);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: url(#craie);
+}
+.exp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
 .exp-tag {
-  font-size: 12px; font-weight: 600;
-  padding: 3px 9px; border-radius: 999px;
-  background: #1c2938; border: 1px solid #32465c; color: var(--craie);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #1c2938;
+  border: 1px solid #32465c;
+  color: var(--craie);
 }
-.exp-tag.rose { border-color: rgba(244, 63, 94, 0.5); color: #fecdd3; }
-.exp-tag.lavande { border-color: rgba(182, 156, 255, 0.5); color: #e9d5ff; }
-
-.exp-blocs { display: flex; flex-direction: column; gap: 9px; }
+.exp-tag.rose {
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fecdd3;
+}
+.exp-tag.lavande {
+  border-color: rgba(182, 156, 255, 0.5);
+  color: #e9d5ff;
+}
+.exp-blocs {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
 .exp-bloc {
   background: rgba(255, 255, 255, 0.035);
   border-left: 3px solid var(--bord);
   border-radius: 6px;
   padding: 8px 11px;
 }
-.exp-bloc.b-voir { border-left-color: var(--jaune); }
-.exp-bloc.b-bien { border-left-color: var(--vert); }
-.exp-bloc.b-deraille { border-left-color: var(--rose); }
-.exp-bloc.b-conseil { border-left-color: var(--lavande); }
-.exp-bloc h4 { margin: 0 0 3px; font: 700 21px/1 var(--main); color: var(--jaune); }
-.exp-bloc.b-bien h4 { color: #6ee7b7; }
-.exp-bloc.b-deraille h4 { color: #fda4af; }
-.exp-bloc.b-conseil h4 { color: #ddd6fe; }
-.exp-bloc p { margin: 0; font-size: 13.5px; line-height: 1.46; color: #e6e2d8; }
-
+.exp-bloc.b-voir {
+  border-left-color: var(--jaune);
+}
+.exp-bloc.b-bien {
+  border-left-color: var(--vert);
+}
+.exp-bloc.b-deraille {
+  border-left-color: var(--rose);
+}
+.exp-bloc.b-conseil {
+  border-left-color: var(--lavande);
+}
+.exp-bloc h4 {
+  margin: 0 0 3px;
+  font: 700 21px/1 var(--main);
+  color: var(--jaune);
+}
+.exp-bloc.b-bien h4 {
+  color: #6ee7b7;
+}
+.exp-bloc.b-deraille h4 {
+  color: #fda4af;
+}
+.exp-bloc.b-conseil h4 {
+  color: #ddd6fe;
+}
+.exp-bloc p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.46;
+  color: #e6e2d8;
+}
 .exp-marge {
-  margin-top: 9px; padding: 8px 11px;
+  margin-top: 9px;
+  padding: 8px 11px;
   border: 1px dashed rgba(255, 211, 138, 0.38);
   border-radius: 8px;
   background: rgba(255, 211, 138, 0.06);
-  font-size: 13px; line-height: 1.42; color: #f6e7c7;
+  font-size: 13px;
+  line-height: 1.42;
+  color: #f6e7c7;
 }
-.exp-marge b { font-family: var(--main); font-size: 20px; color: var(--jaune); font-weight: 700; margin-right: 6px; }
-
+.exp-marge b {
+  font-family: var(--main);
+  font-size: 20px;
+  color: var(--jaune);
+  font-weight: 700;
+  margin-right: 6px;
+}
 .actions-panneau {
   display: flex;
   flex-wrap: wrap;
@@ -399,24 +535,36 @@ svg.liens {
   font-weight: 600;
   text-decoration: none;
 }
-.btn-ardoise:hover { background: rgba(182, 156, 255, 0.25); }
-.exp-pied {
-  margin: 10px 0 0; font-size: 11.5px; color: var(--craie-douce);
-  text-align: right; font-style: italic;
+.btn-ardoise:hover {
+  background: rgba(182, 156, 255, 0.25);
 }
-
+.exp-pied {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--craie-douce);
+  text-align: right;
+  font-style: italic;
+}
 @media (max-width: 1040px) {
-  body.dans-lecteur .barre { padding-left: 12px; padding-top: 46px; }
+  body.dans-lecteur .barre {
+    padding-left: 12px;
+    padding-top: 46px;
+  }
   .scene {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr minmax(220px, 44vh);
     padding: 6px;
     gap: 6px;
   }
-  .panneau { padding: 12px 14px 16px; }
-  .exp-titre { font-size: 29px; }
+  .panneau {
+    padding: 12px 14px 16px;
+  }
+  .exp-titre {
+    font-size: 29px;
+  }
 }
 </style>
+<link rel="stylesheet" href="tel.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -467,47 +615,47 @@ svg.liens {
 "use strict";
 (() => {
   if (window.top !== window) document.body.classList.add("dans-lecteur");
-
   const D = window.ARDOISE_SORA;
   if (!D) return;
-
   const $ = (s) => document.querySelector(s);
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const GROUPES = [
     {
-      id: "allo+off", bras: "d", oreille: "d",
+      id: "allo+off",
+      bras: "d",
+      oreille: "d",
       familles: [{ id: "allo+cog+off", doigt: "d" }, { id: "allo+aff+off", doigt: "g" }]
     },
     {
-      id: "allo+def", bras: "g", oreille: "d",
+      id: "allo+def",
+      bras: "g",
+      oreille: "d",
       familles: [{ id: "allo+cog+def", doigt: "d" }, { id: "allo+aff+def", doigt: "g" }]
     },
     {
-      id: "ego+off", bras: "d", oreille: "g",
+      id: "ego+off",
+      bras: "d",
+      oreille: "g",
       familles: [{ id: "ego+cog+off", doigt: "d" }, { id: "ego+aff+off", doigt: "g" }]
     },
     {
-      id: "ego+def", bras: "g", oreille: "g",
+      id: "ego+def",
+      bras: "g",
+      oreille: "g",
       familles: [{ id: "ego+cog+def", doigt: "d" }, { id: "ego+aff+def", doigt: "g" }]
     }
   ];
-
   const q = new URLSearchParams(location.search);
   let filtre = GROUPES.some((g) => g.id === q.get("groupe")) ? q.get("groupe") : "tous";
   let gaucher = q.get("gaucher") === "1";
-  let selection = filtre !== "tous"
-    ? { niveau: 1, id: filtre, groupe: filtre }
-    : { niveau: 2, id: "allo+cog+off", groupe: "allo+off", famille: "allo+cog+off" };
-
-  const inv = (c) => (gaucher ? (c === "d" ? "g" : "d") : c);
-  const campC = (c) => (inv(c) === "d" ? "rose" : "lavande");
+  let selection = filtre !== "tous" ? { niveau: 1, id: filtre, groupe: filtre } : { niveau: 2, id: "allo+cog+off", groupe: "allo+off", famille: "allo+cog+off" };
+  const inv = (c) => gaucher ? c === "d" ? "g" : "d" : c;
+  const campC = (c) => inv(c) === "d" ? "rose" : "lavande";
   const libBras = (c) => `Bras ${inv(c) === "d" ? "droit" : "gauche"} dessus`;
   const libOreille = (c) => `Oreille ${inv(c) === "d" ? "droite" : "gauche"}`;
   const libDoigt = (c) => `Index ${inv(c) === "d" ? "droit" : "gauche"} dessus`;
   const libMain = (c) => `Pouce ${inv(c) === "d" ? "droit" : "gauche"} dessus`;
   const libPoignet = (c) => `Main ${inv(c) === "d" ? "droite" : "gauche"} au poignet`;
-
   function rendreFiltres() {
     const f = $("#filtres");
     const items = [{ id: "tous", label: "Tous (32)" }, ...GROUPES.map((g) => ({
@@ -515,110 +663,119 @@ svg.liens {
       label: D.combis[g.id].surnomSora.replace(/^./, (c) => c.toUpperCase())
     }))];
     f.innerHTML = items.map((it) => `<button type="button" class="btn${filtre === it.id ? " actif" : ""}" data-f="${it.id}">${esc(it.label)}</button>`).join("");
-
     const bm = $("#btn-miroir");
     bm.textContent = gaucher ? "✍️ Écrit à gauche (miroir)" : "✍️ Écrit à droite";
     bm.classList.toggle("gaucher", gaucher);
   }
-
   function construireNoeuds() {
     const groupesVisibles = filtre === "tous" ? GROUPES : GROUPES.filter((g) => g.id === filtre);
     $("#toile").classList.toggle("filtre", filtre !== "tous");
-
     const c1 = [], c2 = [], c3 = [], c4 = [], aretes = [];
     groupesVisibles.forEach((g) => {
       const dg = D.combis[g.id];
       const gid = `g:${g.id}`;
       c1.push({
-        cle: gid, niveau: 1, id: g.id, groupe: g.id,
-        surnom: dg.surnomSora, nom: dg.nom,
+        cle: gid,
+        niveau: 1,
+        id: g.id,
+        groupe: g.id,
+        surnom: dg.surnomSora,
+        nom: dg.nom,
         gestes: `${libBras(g.bras)} · ${libOreille(g.oreille)}`
       });
-
       g.familles.forEach((f) => {
         const df = D.combis[f.id];
         const fid = `f:${f.id}`;
         c2.push({
-          cle: fid, niveau: 2, id: f.id, groupe: g.id, famille: f.id,
-          nom: df.nom, gestes: libDoigt(f.doigt)
+          cle: fid,
+          niveau: 2,
+          id: f.id,
+          groupe: g.id,
+          famille: f.id,
+          nom: df.nom,
+          gestes: libDoigt(f.doigt)
         });
         aretes.push({ de: gid, vers: fid, futur: false, groupe: g.id, famille: f.id });
-
         ["d", "g"].forEach((m) => {
           const mid = `m:${f.id}/${m}`;
           c3.push({
-            cle: mid, niveau: 3, id: `${f.id}/${m}`, groupe: g.id, famille: f.id, branche: mid,
-            gestes: libMain(m), detailGeste: `Geste 4 · la main (${libMain(m).toLowerCase()})`
+            cle: mid,
+            niveau: 3,
+            id: `${f.id}/${m}`,
+            groupe: g.id,
+            famille: f.id,
+            branche: mid,
+            gestes: libMain(m),
+            detailGeste: `Geste 4 · la main (${libMain(m).toLowerCase()})`
           });
           aretes.push({ de: fid, vers: mid, futur: true, groupe: g.id, famille: f.id, branche: mid });
-
           ["d", "g"].forEach((p) => {
             const pid = `p:${f.id}/${m}/${p}`;
             c4.push({
-              cle: pid, niveau: 4, id: `${f.id}/${m}/${p}`, groupe: g.id, famille: f.id, branche: mid, profil: pid,
-              gestes: libPoignet(p), detailGeste: `Geste 4 : ${libMain(m).toLowerCase()} · Geste 5 : ${libPoignet(p).toLowerCase()}`
+              cle: pid,
+              niveau: 4,
+              id: `${f.id}/${m}/${p}`,
+              groupe: g.id,
+              famille: f.id,
+              branche: mid,
+              profil: pid,
+              gestes: libPoignet(p),
+              detailGeste: `Geste 4 : ${libMain(m).toLowerCase()} · Geste 5 : ${libPoignet(p).toLowerCase()}`
             });
             aretes.push({ de: mid, vers: pid, futur: true, groupe: g.id, famille: f.id, branche: mid, profil: pid });
           });
         });
       });
     });
-
     $("#col-1").innerHTML = c1.map((n) => `
       <button type="button" class="noeud niv-1" data-cle="${n.cle}" data-niv="1" data-id="${n.id}" data-groupe="${n.groupe}">
         <span class="n-surnom">${esc(n.surnom)}</span>
         <span class="n-nom">${esc(n.nom)}</span>
         <span class="n-gestes">${esc(n.gestes)}</span>
       </button>`).join("");
-
     $("#col-2").innerHTML = c2.map((n) => `
       <button type="button" class="noeud niv-2" data-cle="${n.cle}" data-niv="2" data-id="${n.id}" data-groupe="${n.groupe}" data-famille="${n.famille}">
         <span class="n-nom">${esc(n.nom)}</span>
         <span class="n-gestes">${esc(n.gestes)}</span>
       </button>`).join("");
-
     $("#col-3").innerHTML = c3.map((n) => `
       <button type="button" class="noeud niv-3" data-cle="${n.cle}" data-niv="3" data-id="${n.id}" data-groupe="${n.groupe}" data-famille="${n.famille}" data-branche="${n.branche}" data-detail="${esc(n.detailGeste)}">
         <span class="n-gestes">${esc(n.gestes)}</span>
         <span class="n-q">?</span>
       </button>`).join("");
-
     $("#col-4").innerHTML = c4.map((n) => `
       <button type="button" class="noeud niv-4" data-cle="${n.cle}" data-niv="4" data-id="${n.id}" data-groupe="${n.groupe}" data-famille="${n.famille}" data-branche="${n.branche}" data-profil="${n.profil}" data-detail="${esc(n.detailGeste)}">
         <span class="n-gestes">${esc(n.gestes)}</span>
         <span class="n-q">?</span>
       </button>`).join("");
-
     $("#toile").dataset.aretes = JSON.stringify(aretes);
     requestAnimationFrame(tracerLiens);
     appliquerSelection();
   }
-
   function estDansLignee(el, sel) {
     if (!sel) return false;
     const niv = +el.dataset.niv;
     if (sel.niveau === 1) return el.dataset.groupe === sel.groupe;
     if (sel.niveau === 2) return el.dataset.groupe === sel.groupe && (niv === 1 || el.dataset.famille === sel.famille);
-    if (sel.niveau === 3) return el.dataset.groupe === sel.groupe && (niv === 1 || (niv === 2 && el.dataset.famille === sel.famille) || el.dataset.branche === sel.branche);
-    if (sel.niveau === 4) return (niv === 1 && el.dataset.groupe === sel.groupe) || (niv === 2 && el.dataset.famille === sel.famille) || (niv === 3 && el.dataset.branche === sel.branche) || el.dataset.profil === sel.profil;
+    if (sel.niveau === 3) return el.dataset.groupe === sel.groupe && (niv === 1 || niv === 2 && el.dataset.famille === sel.famille || el.dataset.branche === sel.branche);
+    if (sel.niveau === 4) return niv === 1 && el.dataset.groupe === sel.groupe || niv === 2 && el.dataset.famille === sel.famille || niv === 3 && el.dataset.branche === sel.branche || el.dataset.profil === sel.profil;
     return false;
   }
-
   function areteDansLignee(a, sel) {
     if (!sel) return false;
     if (sel.niveau === 1) return a.groupe === sel.groupe;
     if (sel.niveau === 2) return a.famille === sel.famille;
-    if (sel.niveau === 3) return (a.famille === sel.famille && !a.branche) || a.branche === sel.branche;
-    if (sel.niveau === 4) return (a.famille === sel.famille && !a.branche) || (a.branche === sel.branche && !a.profil) || a.profil === sel.profil;
+    if (sel.niveau === 3) return a.famille === sel.famille && !a.branche || a.branche === sel.branche;
+    if (sel.niveau === 4) return a.famille === sel.famille && !a.branche || a.branche === sel.branche && !a.profil || a.profil === sel.profil;
     return false;
   }
-
   function tracerLiens() {
     const toile = $("#toile"), svg = $("#liens"), gLiens = $("#liens-g");
     const rectT = toile.getBoundingClientRect();
     const pos = {};
     toile.querySelectorAll(".noeud").forEach((el) => {
       const r = el.getBoundingClientRect();
+      if (!r.width) return;
       pos[el.dataset.cle] = { g: r.left - rectT.left, d: r.right - rectT.left, y: r.top - rectT.top + r.height / 2 };
     });
     const aretes = JSON.parse(toile.dataset.aretes || "[]");
@@ -632,7 +789,6 @@ svg.liens {
     }).join("");
     majEtatVisuel();
   }
-
   function majEtatVisuel() {
     const toile = $("#toile");
     const aretes = JSON.parse(toile.dataset.aretes || "[]");
@@ -651,7 +807,6 @@ svg.liens {
       p.classList.toggle("attenue", !dans);
     });
   }
-
   function rendrePanneau() {
     const p = $("#panneau");
     const gObj = GROUPES.find((x) => x.id === selection.groupe) || GROUPES[0];
@@ -659,11 +814,9 @@ svg.liens {
     const famId = selection.famille || gObj.familles[0].id;
     const fObj = gObj.familles.find((x) => x.id === famId) || gObj.familles[0];
     const dFam = D.combis[fObj.id];
-
     const soul = `<svg class="exp-souligne" viewBox="0 0 220 10"><path d="M2 6 Q 110 2, 218 6"/></svg>`;
     const tagsG = `<span class="exp-tag ${campC(gObj.bras)}">${esc(libBras(gObj.bras))}</span><span class="exp-tag ${campC(gObj.oreille)}">${esc(libOreille(gObj.oreille))}</span>`;
     const tagsF = `${tagsG}<span class="exp-tag ${campC(fObj.doigt)}">${esc(libDoigt(fObj.doigt))}</span>`;
-
     if (selection.niveau === 1) {
       p.innerHTML = `
         <div class="exp-niveau">
@@ -683,7 +836,7 @@ svg.liens {
         </div>
         <div class="exp-marge"><b>Note de Sora :</b>${esc(dGroupe.noteSora)}</div>
         <div class="actions-panneau">
-          <a class="btn-ardoise" href="ardoise.html?focus=bras">✏️ Tester sur l'ardoise</a>
+          <a class="btn-ardoise" href="ardoise.html?v=6&focus=bras">✏️ Tester sur l'ardoise</a>
         </div>
         <p class="exp-pied">Piste d'observation de Sora · pas un diagnostic.</p>`;
     } else if (selection.niveau === 2) {
@@ -705,7 +858,7 @@ svg.liens {
         </div>
         <div class="exp-marge"><b>Note de Sora :</b>${esc(dFam.noteSora)}</div>
         <div class="actions-panneau">
-          <a class="btn-ardoise" href="ardoise.html?focus=doigt">✏️ Manipuler les 3 gestes</a>
+          <a class="btn-ardoise" href="ardoise.html?v=6&focus=doigt">✏️ Manipuler les 3 gestes</a>
         </div>
         <p class="exp-pied">Piste d'observation de Sora · pas un diagnostic.</p>`;
     } else {
@@ -723,9 +876,7 @@ svg.liens {
         <div class="exp-blocs">
           <div class="exp-bloc b-voir">
             <h4>Où en est Sora</h4>
-            <p>${estGeste5
-              ? "Le 5e geste (quelle main tient le poignet dans le dos) complète l'arbre jusqu'aux 32 profils. Sora attend de verrouiller le 4e geste et de recouper assez de vidéos d'un même terrien avant d'ouvrir cette case."
-              : "Le 4e geste (quel pouce passe dessus quand le terrien joint les mains) sépare chaque famille en deux branches. Les 16 emplacements sont tracés en attendant d'être vérifiés sur plusieurs vidéos."}</p>
+            <p>${estGeste5 ? "Le 5e geste (quelle main tient le poignet dans le dos) complète l'arbre jusqu'aux 32 profils. Sora attend de verrouiller le 4e geste et de recouper assez de vidéos d'un même terrien avant d'ouvrir cette case." : "Le 4e geste (quel pouce passe dessus quand le terrien joint les mains) sépare chaque famille en deux branches. Les 16 emplacements sont tracés en attendant d'être vérifiés sur plusieurs vidéos."}</p>
           </div>
           <div class="exp-bloc b-conseil">
             <h4>Socle déjà validé · ${esc(dFam.nom)}</h4>
@@ -735,14 +886,72 @@ svg.liens {
         <div class="exp-marge"><b>Note de Sora :</b>Il me faut le même terrien sur plusieurs vidéos avant de fermer les cases 16 et 32.</div>
         <p class="exp-pied">Chantier en cours · mur Est de la planque.</p>`;
     }
+    if (TEL.actif) {
+      p.insertAdjacentHTML("afterbegin", '<button type="button" class="f-poignee" aria-label="Agrandir ou réduire la fiche"><i></i></button>');
+      const suite = [...document.querySelectorAll(selection.niveau === 2 ? `#col-3 [data-famille="${selection.famille}"]` : selection.niveau === 3 ? `#col-4 [data-branche="${selection.branche}"]` : ".rien")];
+      if (suite.length) {
+        const d = document.createElement("div");
+        d.className = "tel-branches";
+        d.innerHTML = `<h4>${selection.niveau === 2 ? "Ses deux branches, en chantier" : "Ses deux profils, en chantier"}</h4>`;
+        suite.forEach((n) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = n.querySelector(".n-gestes").textContent;
+          b.onclick = () => n.click();
+          d.append(b);
+        });
+        (p.querySelector(".actions-panneau") || p.querySelector(".exp-pied")).before(d);
+      }
+    }
     p.scrollTop = 0;
   }
-
+  const TEL = window.TEL, scene = document.querySelector(".scene"), panneau = document.querySelector("#panneau");
+  let ouverte = false;
+  const feuille = TEL.feuille(panneau, { hauteurs: () => [Math.round(scene.clientHeight * 0.6), scene.clientHeight - 6], fermer: () => fermerFiche(false) });
+  panneau.classList.add("f-fermee");
+  function fermerFiche(parRetour) {
+    if (!ouverte) return;
+    ouverte = false;
+    panneau.style.transition = "height .24s ease-in";
+    panneau.style.height = "0px";
+    setTimeout(() => {
+      if (!ouverte) panneau.classList.add("f-fermee");
+    }, 240);
+    const r = TEL.retour();
+    if (r && !parRetour) r.retirer("fiche");
+  }
+  function ouvrirFiche() {
+    if (!TEL.actif || TEL.couche) return;
+    panneau.classList.remove("f-fermee");
+    if (ouverte) return;
+    ouverte = true;
+    panneau.offsetHeight;
+    feuille.aller(0);
+    const r = TEL.retour();
+    if (r) r.pousser("fiche", () => fermerFiche(true));
+  }
+  TEL.suivre(() => {
+    if (TEL.actif && !TEL.couche && !ouverte) {
+      panneau.style.height = "0px";
+      panneau.classList.add("f-fermee");
+    }
+    rendrePanneau();
+    requestAnimationFrame(tracerLiens);
+  });
+  document.querySelector("#zone-arbre").addEventListener("click", (e) => {
+    if (TEL.actif && !e.target.closest(".noeud")) fermerFiche(false);
+  });
+  panneau.addEventListener("click", (e) => {
+    const a = e.target.closest("a.btn-ardoise");
+    if (a && TEL.actif) {
+      e.preventDefault();
+      TEL.aller(a.getAttribute("href"));
+    }
+  });
   function appliquerSelection() {
     majEtatVisuel();
     rendrePanneau();
   }
-
   $("#filtres").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-f]");
     if (!b) return;
@@ -752,13 +961,11 @@ svg.liens {
     rendreFiltres();
     construireNoeuds();
   });
-
   $("#btn-miroir").onclick = () => {
     gaucher = !gaucher;
     rendreFiltres();
     construireNoeuds();
   };
-
   $("#toile").addEventListener("click", (ev) => {
     const n = ev.target.closest(".noeud");
     if (!n) return;
@@ -772,10 +979,9 @@ svg.liens {
       detail: n.dataset.detail
     };
     appliquerSelection();
+    ouvrirFiche();
   });
-
   addEventListener("resize", () => requestAnimationFrame(tracerLiens));
-
   rendreFiltres();
   construireNoeuds();
 })();

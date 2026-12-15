@@ -1,11 +1,4 @@
 "use strict";
-/* ==========================================================================
-   L'ARDOISE DE SORA · Données des 3 premiers gestes (6 pôles, 12 paires, 8 trios)
-   Matière tirée du « Néant » de Profil gestuel, réécrite avec la voix de Sora :
-   - vocabulaire strict : « terriens » uniquement
-   - aucun jargon cérébral ni diagnostic médical
-   - les 4 facettes conservées : ce que je vois, où ça tourne bien, là où ça déraille, ce que je lui dirais
-   ========================================================================== */
 window.ARDOISE_SORA = {
   gestes: [
     {
@@ -78,7 +71,6 @@ window.ARDOISE_SORA = {
       }
     }
   ],
-
   poles: {
     off: {
       id: "off",
@@ -159,7 +151,6 @@ window.ARDOISE_SORA = {
       piegeVideo: "Ne pas confondre un croisement rapide pour poser les mains sur une table avec le vrai verrouillage détendu des doigts."
     }
   },
-
   combis: {
     "allo+off": {
       nom: "Le Conquérant Social",
@@ -273,7 +264,6 @@ window.ARDOISE_SORA = {
       opt: "Ta sensibilité a besoin de frontières claires. Sépare ce qui t'appartient de la météo des autres, et accorde-toi le droit de te préserver sans tout réparer.",
       noteSora: "Celui qui entend tous les murmures et oublie souvent de se protéger. Son oreille dira ce qu'il fait quand la pièce chauffe : aller au milieu pour réparer, ou s'éloigner du bruit pour respirer."
     },
-
     "allo+cog+off": {
       nom: "Le Challenger",
       categorie: "3 gestes · Famille primaire",
@@ -347,7 +337,6 @@ window.ARDOISE_SORA = {
       noteSora: "Sur mes enregistrements, ils parlent peu en groupe. C'est dans les apartés que tout se lit."
     }
   },
-
   sources: {
     "bras-blouses-duo": {
       titre: "Doctor team and face with arms crossed in confide",

@@ -1,11 +1,16 @@
-/* Cahier I de Sora (V2) : une table sombre, un livre, rien d'autre */
-* { box-sizing: border-box; }
-html, body {
+* {
+  box-sizing: border-box;
+}
+html,
+body {
   margin: 0;
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 60% 55% at 46% 46%, rgba(120, 84, 50, .30), transparent 75%),
+    radial-gradient(
+      ellipse 60% 55% at 46% 46%,
+      rgba(120, 84, 50, .30),
+      transparent 75%),
     linear-gradient(#15100c, #090706);
   -webkit-tap-highlight-color: transparent;
 }
@@ -20,8 +25,9 @@ html, body {
   opacity: 0;
   transition: opacity .6s ease;
 }
-#livre.pret { opacity: 1; }
-/* La main et son crayon : la pointe est l'origine (11,1 % ; 62 %) */
+#livre.pret {
+  opacity: 1;
+}
 #main {
   position: fixed;
   left: 0;
@@ -41,9 +47,12 @@ html, body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Navigateur sans WebGL 2 : le texte seul */
-.sans-webgl #livre { display: none; }
-.sans-webgl { overflow: auto; }
+.sans-webgl #livre {
+  display: none;
+}
+.sans-webgl {
+  overflow: auto;
+}
 .sans-webgl #lecture {
   position: static;
   width: min(640px, 92vw);

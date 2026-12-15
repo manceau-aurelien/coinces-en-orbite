@@ -1,33 +1,26 @@
 "use strict";
-/* Le livre : chaque feuille est une vraie surface souple (WebGL 2) qui se cintre, porte une ombre et suit le doigt.
-   Aucun verrou : on peut attraper, relâcher ou relancer des pages pendant que d'autres tournent encore. */
-(function () {
+(function() {
   const { L, H, Plume, parchemin } = window.Ecriture;
   const P = window.PagesSora;
-  const N = Math.ceil(P.TOTAL / 2);             // feuilles de papier ; la feuille 0 est la couverture
-  const PMAX = N;                               // p = nombre de feuilles tournées
-  const DISTANCE = 3600;                        // recul de la caméra (unités de page)
+  const N = Math.ceil(P.TOTAL / 2);
+  const PMAX = N;
+  const DISTANCE = 3600;
   const toile = document.querySelector("#livre");
   const lecture = document.querySelector("#lecture");
   const sobre = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   const gl = toile.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
   let S = 1, VL = 1, VH = 1, dpr = 1, simple = false, pret = false;
-  let p = 0, cote = 1;                          // cote : page montrée sur téléphone (1 = droite, -1 = gauche)
+  let p = 0, cote = 1;
   let camera = { x: L / 2, anim: null };
   let budgetVivant = sobre ? Infinity : 0, ecrit = sobre, tEcrit = 0;
-
   const feuilles = [];
   for (let k = 0; k <= N; k++) feuilles.push({ k, t: 0, v: 0, anim: null, m: 0, mCible: 0, v0: 1, l: k ? L : L + 10, h: k ? H : H + 22 });
-
-  /* ---------- Géométrie d'une feuille : arc de courbure b autour de l'angle moyen ---------- */
   function point(u, t, b, l) {
     const th = Math.PI * t;
     if (Math.abs(b) < 1e-3) return [u * Math.cos(th) * l, u * Math.sin(th) * l];
     const a = th - b, c = a + 2 * b * u;
-    return [((Math.sin(c) - Math.sin(a)) / (2 * b)) * l, (-(Math.cos(c) - Math.cos(a)) / (2 * b)) * l];
+    return [(Math.sin(c) - Math.sin(a)) / (2 * b) * l, -(Math.cos(c) - Math.cos(a)) / (2 * b) * l];
   }
-  /* Libre : le bord part d'abord puis traîne dans l'air. Tenue au doigt : le bord mène. */
   function courbure(f, t) {
     if (f.k === 0) return 0;
     const libre = 0.48 * Math.sin(2 * Math.PI * t), tenue = 0.86 * Math.sin(Math.PI * t);
@@ -37,8 +30,6 @@
     const [x, z] = point(u, t, courbure(f, t), f.l);
     return { x, k: DISTANCE / (DISTANCE - z) };
   }
-
-  /* ---------- WebGL ---------- */
   let prog, progPlat, maille, nbIndices, aniso, texRuban;
   const VS = `#version 300 es
   in vec2 a; uniform vec2 uT; uniform float uTour, uB, uV0, uSkew, uBiais, uOmbre; uniform vec4 uCam;
@@ -99,12 +90,12 @@
       float r=length(max(d,0.)); al*=1.-smoothstep(0.,uFlou*2.,r); al*=al; }
     o=vec4(uCol.rgb,1.)*al;
   }`;
-
   function programme(vs, fs, noms) {
     const pr = gl.createProgram();
     [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([ty, src]) => {
       const s = gl.createShader(ty);
-      gl.shaderSource(s, src); gl.compileShader(s);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       gl.attachShader(pr, s);
     });
@@ -112,10 +103,9 @@
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     const u = {};
-    noms.forEach((n) => (u[n] = gl.getUniformLocation(pr, n)));
+    noms.forEach((n) => u[n] = gl.getUniformLocation(pr, n));
     return { pr, u };
   }
-
   function initGL() {
     prog = programme(VS, FS, ["uT", "uTour", "uB", "uV0", "uSkew", "uBiais", "uOmbre", "uCam", "uR", "uVe", "uPapier"]);
     progPlat = programme(VP, FP, ["uRect", "uCam", "uCol", "uBoite", "uFlou", "uTexe", "uR"]);
@@ -141,46 +131,54 @@
     texRuban = null;
     textures.clear();
   }
-
-  /* ---------- Pages dessinées puis envoyées à la carte graphique ---------- */
-  const textures = new Map();                   // id -> {hi, lo}
-  const infos = new Map();                      // page -> {liens, texte}
-
-  const recto = (k) => (k === 0 ? "couv" : 2 * k - 1);
-  const verso = (k) => (k === 0 ? 0 : 2 * k <= P.TOTAL ? 2 * k : "vide");
+  const textures = /* @__PURE__ */ new Map();
+  const infos = /* @__PURE__ */ new Map();
+  const recto = (k) => k === 0 ? "couv" : 2 * k - 1;
+  const verso = (k) => k === 0 ? 0 : 2 * k <= P.TOTAL ? 2 * k : "vide";
   const finesse = () => Math.min(2.2, Math.max(1, S * dpr));
-
   function dessiner(id, ech, c, brute) {
     const couv = id === "couv" || id === 0, l = couv ? L + 10 : L, h = couv ? H + 22 : H;
     c = c || document.createElement("canvas");
-    c.width = Math.round(l * ech); c.height = Math.round(h * ech);
+    c.width = Math.round(l * ech);
+    c.height = Math.round(h * ech);
     const x = c.getContext("2d");
     x.setTransform(c.width / l, 0, 0, c.height / h, 0, 0);
-    if (id === "couv") { P.couverture(x, l, h); return c; }
-    if (id === 0) {                             // contreplat : cuir rabattu tout autour du papier
-      x.fillStyle = "#2c2017"; x.fillRect(0, 0, l, h);
+    if (id === "couv") {
+      P.couverture(x, l, h);
+      return c;
+    }
+    if (id === 0) {
+      x.fillStyle = "#2c2017";
+      x.fillRect(0, 0, l, h);
       x.translate(10, 11);
-      x.beginPath(); x.rect(0, 0, L, H); x.clip();
+      x.beginPath();
+      x.rect(0, 0, L, H);
+      x.clip();
     }
     const n = id === "vide" ? 18 : id;
     parchemin(x, n + 3, n % 2 === 0);
     if (id !== "vide") {
-      const g = new Plume(x, n, n === P.VIVANTE ? budgetVivant : undefined);
+      const g = new Plume(x, n, n === P.VIVANTE ? budgetVivant : void 0);
       P.PAGES[n](g);
-      if (n > 0) { const b = g.budget; g.budget = Infinity; g.folio(); g.budget = b; }
+      if (n > 0) {
+        const b = g.budget;
+        g.budget = Infinity;
+        g.folio();
+        g.budget = b;
+      }
       infos.set(n, { liens: g.liens, texte: g.texte, total: g.depense, bas: g.y });
       if (n === P.VIVANTE && !brute) window.CrayonLecteur.poser(x);
     }
     return c;
   }
-
   function texture(c, tex) {
     const neuve = !tex;
     tex = tex || gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     if (neuve || tex.l !== c.width || tex.h !== c.height) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-      tex.l = c.width; tex.h = c.height;
+      tex.l = c.width;
+      tex.h = c.height;
     } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, c);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -189,7 +187,6 @@
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     return tex;
   }
-
   function fabriquer(id, niveau) {
     const t = textures.get(id) || {};
     if (t[niveau]) return t[niveau];
@@ -199,26 +196,26 @@
   }
   function donner(id) {
     const t = textures.get(id);
-    return (t && (t.hi || t.lo)) || fabriquer(id, "lo");
+    return t && (t.hi || t.lo) || fabriquer(id, "lo");
   }
-
-  /* Une page préparée par image, seulement quand rien ne bouge */
   function suivantAPreparer() {
     const voulus = [];
-    for (const d of [0, -1, 1, -2]) {           // les feuilles voisines, nettes
+    for (const d of [0, -1, 1, -2]) {
       const k = p + d;
       if (k < 0 || k > N) continue;
       voulus.push(recto(k), verso(k));
     }
     for (const id of voulus) if (!(textures.get(id) || {}).hi) return [id, "hi"];
     for (let k = 0; k <= N; k++) for (const id of [recto(k), verso(k)]) if (!(textures.get(id) || {}).lo) return [id, "lo"];
-    for (const [id, t] of textures) if (t.hi && !voulus.includes(id) && id !== "couv") { gl.deleteTexture(t.hi); delete t.hi; }
+    for (const [id, t] of textures) if (t.hi && !voulus.includes(id) && id !== "couv") {
+      gl.deleteTexture(t.hi);
+      delete t.hi;
+    }
     return null;
   }
-
-  /* ---------- Rendu ---------- */
-  function cam(u) { gl.uniform4f(u, camera.x, (2 * S) / VL, (2 * S) / VH, DISTANCE); }
-
+  function cam(u) {
+    gl.uniform4f(u, camera.x, 2 * S / VL, 2 * S / VH, DISTANCE);
+  }
   function plat(x0, y0, x1, y1, col, flou) {
     const u = progPlat.u, f = flou || 0;
     gl.uniform4f(u.uRect, x0 - f, y0 - f, x1 + f, y1 + f);
@@ -228,7 +225,6 @@
     gl.uniform1f(u.uTexe, 0);
     gl.drawElements(gl.TRIANGLES, nbIndices, gl.UNSIGNED_SHORT, 0);
   }
-
   function feuille(f, ombre) {
     const u = prog.u, t = f.t;
     gl.uniform2f(u.uT, f.l, f.h);
@@ -240,57 +236,66 @@
     gl.uniform1f(u.uOmbre, ombre ? 1 : 0);
     gl.uniform1f(u.uPapier, f.k ? 1 : 0);
     if (!ombre) {
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, donner(recto(f.k)));
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, donner(verso(f.k)));
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, donner(recto(f.k)));
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, donner(verso(f.k)));
       gl.activeTexture(gl.TEXTURE0);
     }
     gl.drawElements(gl.TRIANGLES, nbIndices, gl.UNSIGNED_SHORT, 0);
   }
-
   function ruban() {
     if (texRuban) return texRuban;
     const c = document.createElement("canvas");
-    c.width = 60; c.height = 240;
+    c.width = 60;
+    c.height = 240;
     const x = c.getContext("2d"), d = x.createLinearGradient(0, 0, 60, 0);
-    d.addColorStop(0, "#8f1636"); d.addColorStop(0.45, "#d5315f"); d.addColorStop(1, "#98193b");
-    x.beginPath(); x.moveTo(3, 0); x.lineTo(57, 0); x.lineTo(57, 238); x.lineTo(30, 204); x.lineTo(3, 238); x.closePath();
-    x.fillStyle = d; x.fill();
+    d.addColorStop(0, "#8f1636");
+    d.addColorStop(0.45, "#d5315f");
+    d.addColorStop(1, "#98193b");
+    x.beginPath();
+    x.moveTo(3, 0);
+    x.lineTo(57, 0);
+    x.lineTo(57, 238);
+    x.lineTo(30, 204);
+    x.lineTo(3, 238);
+    x.closePath();
+    x.fillStyle = d;
+    x.fill();
     const o = x.createLinearGradient(0, 0, 0, 80);
-    o.addColorStop(0, "rgba(30,0,10,.65)"); o.addColorStop(1, "rgba(30,0,10,0)");
-    x.fillStyle = o; x.fill();
-    return (texRuban = texture(c));
+    o.addColorStop(0, "rgba(30,0,10,.65)");
+    o.addColorStop(1, "rgba(30,0,10,0)");
+    x.fillStyle = o;
+    x.fill();
+    return texRuban = texture(c);
   }
-  const xRuban = () => { const t = feuilles[(P.RUBAN + 1) / 2].t; return 27 * (1 - 2 * t) - (t > 0.5 ? 6 : 0); };
+  const xRuban = () => {
+    const t = feuilles[(P.RUBAN + 1) / 2].t;
+    return 27 * (1 - 2 * t) - (t > 0.5 ? 6 : 0);
+  };
   const Y_RUBAN = H / 2 + 8;
-
   function dessinerScene() {
     gl.viewport(0, 0, toile.width, toile.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bindVertexArray(maille);
     gl.disable(gl.DEPTH_TEST);
-
     const tc = feuilles[0].t;
     const tournees = feuilles.slice(1).reduce((s, f) => s + f.t, 0);
     const restantes = N - tournees;
     const haut = H / 2, G = (H + 22) / 2, CW = L + 10;
-
     gl.useProgram(progPlat.pr);
     cam(progPlat.u.uCam);
     gl.uniform1i(progPlat.u.uR, 0);
     const ouvert = tc > 0.5 ? (tc - 0.5) * 2 : 0;
-    plat(-CW * ouvert + 18, -G + 34, CW + 26, G + 44, [0.01, 0.005, 0, 0.7], 46);
-    plat(-CW * ouvert + 4, -G + 10, CW + 8, G + 14, [0.01, 0.005, 0, 0.75], 14);
-
-    /* ruban : il dépasse sous le livre */
+    plat(-CW * ouvert + 18, -G + 34, CW + 26, G + 44, [0.01, 5e-3, 0, 0.7], 46);
+    plat(-CW * ouvert + 4, -G + 10, CW + 8, G + 14, [0.01, 5e-3, 0, 0.75], 14);
     gl.bindTexture(gl.TEXTURE_2D, ruban());
     const rx = xRuban();
     gl.uniform4f(progPlat.u.uRect, rx - 11, Y_RUBAN - 10, rx + 11, Y_RUBAN + 64);
     gl.uniform4f(progPlat.u.uCol, 1, 1, 1, 1);
     gl.uniform1f(progPlat.u.uTexe, 1);
     gl.drawElements(gl.TRIANGLES, nbIndices, gl.UNSIGNED_SHORT, 0);
-
-    /* plats de la couverture, dos, tranches */
     plat(-7, -G, CW, G, [0.135, 0.095, 0.065, 1]);
     plat(-7, -G, 7, G, [0.085, 0.058, 0.04, 1]);
     const tranche = (sens, n) => {
@@ -302,35 +307,37 @@
       }
     };
     tranche(1, restantes - 1);
-
-    /* feuilles posées : seules les deux du dessus se voient */
     gl.useProgram(prog.pr);
     cam(prog.u.uCam);
     gl.uniform1i(prog.u.uR, 0);
     gl.uniform1i(prog.u.uVe, 1);
-    const mobiles = feuilles.filter((f) => f.t > 0.0005 && f.t < 0.9995);
+    const mobiles = feuilles.filter((f) => f.t > 5e-4 && f.t < 0.9995);
     const poseeG = feuilles.filter((f) => f.t >= 0.9995).pop();
-    const poseeD = feuilles.find((f) => f.t <= 0.0005);
+    const poseeD = feuilles.find((f) => f.t <= 5e-4);
     if (tc >= 0.9995) {
       feuille(feuilles[0]);
       gl.useProgram(progPlat.pr);
-      tranche(-1, feuilles.slice(1).filter((f) => f.t >= 0.9995).length);   // seulement les feuilles posées : une feuille en vol ne masque pas la page de gauche
+      tranche(-1, feuilles.slice(1).filter((f) => f.t >= 0.9995).length);
       gl.useProgram(prog.pr);
     }
     if (poseeD) feuille(poseeD);
     if (poseeG && poseeG.k > 0) feuille(poseeG);
-
     for (const f of mobiles) feuille(f, true);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     for (const f of mobiles) feuille(f);
     gl.disable(gl.DEPTH_TEST);
   }
-
-  /* ---------- Mouvement ---------- */
   function lancer(f, cible, duree, retard) {
-    if (Math.abs(f.t - cible) < 1e-5 && !f.anim) { f.t = cible; return; }
-    if (sobre) { f.t = cible; f.anim = null; return; }
+    if (Math.abs(f.t - cible) < 1e-5 && !f.anim) {
+      f.t = cible;
+      return;
+    }
+    if (sobre) {
+      f.t = cible;
+      f.anim = null;
+      return;
+    }
     f.anim = { t0: f.t, v0: f.v, t1: cible, debut: performance.now() + (retard || 0), duree: Math.max(240, duree * Math.sqrt(Math.abs(f.t - cible))) };
     reveiller();
   }
@@ -342,50 +349,65 @@
     const v = ((6 * r2 - 6 * r) * a.t0 + (3 * r2 - 4 * r + 1) * d + (-6 * r2 + 6 * r) * a.t1) / a.duree;
     return { val, v, fini: r >= 1 };
   }
-
-  function cibleCamera() { return simple ? (cote * L) / 2 : p === 0 ? L / 2 : 0; }
+  function cibleCamera() {
+    return simple ? cote * L / 2 : p === 0 ? L / 2 : 0;
+  }
   function bougerCamera(duree) {
     const c = cibleCamera();
-    if (sobre) { camera.x = c; camera.anim = null; reveiller(); return; }
+    if (sobre) {
+      camera.x = c;
+      camera.anim = null;
+      reveiller();
+      return;
+    }
     camera.anim = { t0: camera.x, v0: 0, t1: c, debut: performance.now(), duree };
     reveiller();
   }
-
-  /* p = nombre de feuilles tournées ; les feuilles en trop partent l'une derrière l'autre */
   function tournerVers(np, ncote, duree) {
     np = Math.max(0, Math.min(PMAX, np));
     insistance = 0;
     rangerCrayon();
     const pas = Math.abs(np - p), avance = np > p;
     const D = duree || (pas > 1 ? 900 : 980), ecart = pas > 5 ? 85 : 105;
-    const elan = pas > 2 ? 70 : 0;              // les pages d'arrivée sont envoyées à la carte avant le départ
-    if (pas > 2) for (const id of [verso(np - 1), recto(np)]) if (id !== undefined && np >= 1) fabriquer(id, "hi");
+    const elan = pas > 2 ? 70 : 0;
+    if (pas > 2) {
+      for (const id of [verso(np - 1), recto(np)]) if (id !== void 0 && np >= 1) fabriquer(id, "hi");
+    }
     const liste = [];
     if (avance) for (let k = p; k < np; k++) liste.push(k);
     else for (let k = p - 1; k >= np; k--) liste.push(k);
     liste.forEach((k, i) => {
       const f = feuilles[k];
-      if (!f.anim && (f.t === 0 || f.t === 1)) { f.m = 0; f.v0 = 0.75; }
+      if (!f.anim && (f.t === 0 || f.t === 1)) {
+        f.m = 0;
+        f.v0 = 0.75;
+      }
       f.mCible = 0;
       lancer(f, avance ? 1 : 0, k === 0 ? 1050 : D, elan + i * ecart);
     });
     p = np;
-    cote = ncote === undefined ? cote : ncote;
+    cote = ncote === void 0 ? cote : ncote;
     if (pas || simple) bougerCamera(pas ? Math.max(D * 0.95, D * 0.7 + (pas - 1) * ecart) : 520);
     survol = null;
     signaler();
   }
-
   function allerPage(n, instant) {
     n = Math.max(0, Math.min(P.TOTAL, n));
     const np = n % 2 ? (n + 1) / 2 : n / 2 + 1, c = n % 2 ? 1 : -1;
     if (!instant) return tournerVers(np, c);
     insistance = 0;
     rangerCrayon();
-    feuilles.forEach((f) => { f.anim = null; f.v = 0; f.t = f.k < np ? 1 : 0; });
-    p = np; cote = c;
-    camera.anim = null; camera.x = cibleCamera();
-    signaler(); reveiller();
+    feuilles.forEach((f) => {
+      f.anim = null;
+      f.v = 0;
+      f.t = f.k < np ? 1 : 0;
+    });
+    p = np;
+    cote = c;
+    camera.anim = null;
+    camera.x = cibleCamera();
+    signaler();
+    reveiller();
   }
   function suivante() {
     if (simple) {
@@ -402,31 +424,49 @@
     }
     if (p > 0) tournerVers(p - 1);
   }
-  /* ---------- Au bout du cahier : insister trois fois, et une main vient ---------- */
   const imgMain = document.querySelector("#main");
   const main = { active: false, x: 0, y: 0, vx: 0, vy: 0, a: 0, trait: null, repos: 0, boucle: 0, sale: false };
   let insistance = 0, base17 = null, comp17 = null;
-
   function insister() {
     if (main.active) return;
     insistance++;
-    if (insistance >= 3) { insistance = 0; return prendreCrayon(); }
+    if (insistance >= 3) {
+      insistance = 0;
+      return prendreCrayon();
+    }
     fremir(feuilles[PMAX], 0.035 + 0.03 * insistance);
   }
-  function versEcran(x, y) { return [(x - camera.x) * S + VL / 2, (y - H / 2) * S + VH / 2]; }
-
+  function versEcran(x, y) {
+    return [(x - camera.x) * S + VL / 2, (y - H / 2) * S + VH / 2];
+  }
   function prendreCrayon() {
-    if (!ecrit) { ecrit = true; budgetVivant = Infinity; toileVivante = null; }
+    if (!ecrit) {
+      ecrit = true;
+      budgetVivant = Infinity;
+      toileVivante = null;
+    }
     const t = textures.get(P.VIVANTE);
-    if (t) for (const n of ["hi", "lo"]) if (t[n]) { gl.deleteTexture(t[n]); delete t[n]; }
+    if (t) {
+      for (const n of ["hi", "lo"]) if (t[n]) {
+        gl.deleteTexture(t[n]);
+        delete t[n];
+      }
+    }
     fabriquer(P.VIVANTE, "hi");
     base17 = dessiner(P.VIVANTE, finesse(), null, true);
     comp17 = document.createElement("canvas");
-    comp17.width = base17.width; comp17.height = base17.height;
+    comp17.width = base17.width;
+    comp17.height = base17.height;
     main.l = Math.max(250, Math.min(460, 430 * S));
     main.h = main.l * 10 / 9;
     imgMain.style.width = main.l + "px";
-    if (!main.active) { main.x = L + 260; main.y = H + 320; main.a = 0.5; main.vx = L * 0.56; main.vy = H * 0.72; }
+    if (!main.active) {
+      main.x = L + 260;
+      main.y = H + 320;
+      main.a = 0.5;
+      main.vx = L * 0.56;
+      main.vy = H * 0.72;
+    }
     main.active = true;
     main.repos = performance.now();
     reveiller();
@@ -436,7 +476,8 @@
     if (!main.active) return;
     main.active = false;
     main.trait = null;
-    main.vx = L + 420; main.vy = H + 420;
+    main.vx = L + 420;
+    main.vy = H + 420;
   }
   function bougerMain() {
     main.boucle = 0;
@@ -447,8 +488,7 @@
     const [ex, ey] = versEcran(main.x, main.y), leve = main.trait ? 0 : 5;
     imgMain.style.transform = `translate(${ex - main.l * 0.1111 + leve}px, ${ey - main.h * 0.62 - leve}px) rotate(${main.a}rad)`;
     if (main.sale) composer17();
-    /* au téléphone, la main s'en va si l'on n'écrit plus : le doigt redevient libre de tourner les pages */
-    if (main.active && simple && !main.trait && performance.now() - main.repos > 9000) rangerCrayon();
+    if (main.active && simple && !main.trait && performance.now() - main.repos > 9e3) rangerCrayon();
     const vue = main.active || main.y < H + 300;
     imgMain.style.opacity = vue ? 1 : 0;
     if (vue) main.boucle = requestAnimationFrame(bougerMain);
@@ -463,67 +503,88 @@
     const t = textures.get(P.VIVANTE) || {};
     t.hi = texture(comp17, t.hi);
     textures.set(P.VIVANTE, t);
-    if (t.lo) { gl.deleteTexture(t.lo); delete t.lo; }
+    if (t.lo) {
+      gl.deleteTexture(t.lo);
+      delete t.lo;
+    }
     reveiller();
   }
   const surPage17 = (q) => main.active && q.x > 0 && q.x < L && Math.abs(q.y) < H / 2;
   function ecrireLa(ev, q) {
     const x = q.x, y = q.y + H / 2, d = main.trait, pr = ev.pointerType === "pen" ? ev.pressure : 0.6;
     if (!d) window.CrayonLecteur.tracer(x, y, x + 0.4, y + 0.4, pr);
-    else if (Math.hypot(x - d[0], y - d[1]) < 2.2) { main.vx = x; main.vy = y; return; }   // pas d'amas de points serrés
-    else window.CrayonLecteur.tracer(d[0], d[1], x, y, pr);
+    else if (Math.hypot(x - d[0], y - d[1]) < 2.2) {
+      main.vx = x;
+      main.vy = y;
+      return;
+    } else window.CrayonLecteur.tracer(d[0], d[1], x, y, pr);
     main.trait = [x, y];
-    main.vx = x; main.vy = y;
+    main.vx = x;
+    main.vy = y;
     main.repos = performance.now();
     main.sale = true;
   }
-
-  /* Le coin se soulève un instant : seule invitation à tourner */
   function fremir(f, hauteur) {
     if (sobre || !f || f.anim || f.t !== 0) return;
-    f.m = f.mCible = 1; f.v0 = 0.9;
+    f.m = f.mCible = 1;
+    f.v0 = 0.9;
     lancer(f, hauteur || 0.05, 1400);
-    setTimeout(() => { if (f.t < 0.12 && p <= f.k && !prise) lancer(f, 0, 1600); }, hauteur ? 420 : 620);
+    setTimeout(() => {
+      if (f.t < 0.12 && p <= f.k && !prise) lancer(f, 0, 1600);
+    }, hauteur ? 420 : 620);
   }
-
   let boucle = 0, dernier = 0;
-  function reveiller() { if (!boucle && pret) { dernier = performance.now(); boucle = requestAnimationFrame(image); } }
-
+  function reveiller() {
+    if (!boucle && pret) {
+      dernier = performance.now();
+      boucle = requestAnimationFrame(image);
+    }
+  }
   function image(t) {
     boucle = 0;
     t = performance.now();
     const dt = Math.min(64, t - dernier);
     dernier = t;
     let actif = false;
-    if (main.active && (p !== PMAX || (simple && cote !== 1))) rangerCrayon();   // on quitte la dernière page : la main s'en va
+    if (main.active && (p !== PMAX || simple && cote !== 1)) rangerCrayon();
     for (const f of feuilles) {
       if (f.anim) {
         const r = avancer(f.anim, t);
         f.t = Math.max(0, Math.min(1, r.val));
         f.v = r.v;
-        if (r.fini) { f.t = f.anim.t1; f.v = 0; f.anim = null; }
+        if (r.fini) {
+          f.t = f.anim.t1;
+          f.v = 0;
+          f.anim = null;
+        }
         actif = true;
       }
-      if (Math.abs(f.m - f.mCible) > 0.002) { f.m += (f.mCible - f.m) * (1 - Math.exp(-dt / 110)); actif = true; } else f.m = f.mCible;
+      if (Math.abs(f.m - f.mCible) > 2e-3) {
+        f.m += (f.mCible - f.m) * (1 - Math.exp(-dt / 110));
+        actif = true;
+      } else f.m = f.mCible;
     }
-    /* jamais une feuille ne traverse sa voisine */
     for (let k = 1; k <= N; k++) if (feuilles[k].t > feuilles[k - 1].t) feuilles[k].t = feuilles[k - 1].t;
     if (camera.anim) {
       const r = avancer(camera.anim, t);
       camera.x = r.val;
-      if (r.fini) { camera.x = camera.anim.t1; camera.anim = null; }
+      if (r.fini) {
+        camera.x = camera.anim.t1;
+        camera.anim = null;
+      }
       actif = true;
     }
     if (ecrireVivante(t, actif)) actif = true;
     else if (!actif && !prise) {
       const s = suivantAPreparer();
-      if (s) { fabriquer(s[0], s[1]); actif = true; }
+      if (s) {
+        fabriquer(s[0], s[1]);
+        actif = true;
+      }
     }
     dessinerScene();
     if (actif || prise) boucle = requestAnimationFrame(image);
   }
-
-  /* La dernière note s'écrit sous les yeux de l'indiscret, une seule fois */
   let toileVivante = null;
   function ecrireVivante(t, bouge) {
     if (ecrit || prise) return false;
@@ -539,12 +600,17 @@
     toileVivante = dessiner(P.VIVANTE, finesse(), toileVivante);
     const e = textures.get(P.VIVANTE);
     e.hi = texture(toileVivante, e.hi);
-    if (e.lo) { gl.deleteTexture(e.lo); delete e.lo; }
-    if (budgetVivant > infos.get(P.VIVANTE).total + 4) { ecrit = true; budgetVivant = Infinity; toileVivante = null; }
+    if (e.lo) {
+      gl.deleteTexture(e.lo);
+      delete e.lo;
+    }
+    if (budgetVivant > infos.get(P.VIVANTE).total + 4) {
+      ecrit = true;
+      budgetVivant = Infinity;
+      toileVivante = null;
+    }
     return !ecrit;
   }
-
-  /* ---------- Doigt et souris ---------- */
   let prise = null, survol = null;
   function lieu(ev) {
     const r = toile.getBoundingClientRect();
@@ -555,27 +621,31 @@
   const surRuban = (q) => Math.abs(q.x - xRuban()) < 26 && q.y > H / 2 + 2 && q.y < Y_RUBAN + 76;
   function lienSous(q) {
     if (feuilles.some((f) => f.t > 0.06 && f.t < 0.94)) return null;
-    const n = q.x >= 0 ? (p === 0 ? null : 2 * p - 1) : p > 0 ? 2 * (p - 1) : null;
+    const n = q.x >= 0 ? p === 0 ? null : 2 * p - 1 : p > 0 ? 2 * (p - 1) : null;
     if (n === null || !infos.has(n)) return null;
     const x = q.x >= 0 ? q.x : q.x + L, y = q.y + H / 2;
     return infos.get(n).liens.find((l) => x > l.x && x < l.x + l.l && y > l.y && y < l.y + l.h) || null;
   }
-
   toile.addEventListener("pointerdown", (ev) => {
-    if (!pret || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    if (!pret || ev.pointerType === "mouse" && ev.button !== 0) return;
     const q = lieu(ev);
-    if (surPage17(q) && !surRuban(q)) {         // le crayon touche le papier
+    if (surPage17(q) && !surRuban(q)) {
       main.doigt = ev.pointerId;
       main.trait = null;
       ecrireLa(ev, q);
-      try { toile.setPointerCapture(ev.pointerId); } catch (e) { /* pointeur simulé */ }
+      try {
+        toile.setPointerCapture(ev.pointerId);
+      } catch (e) {
+      }
       return;
     }
     prise = { id: ev.pointerId, q0: q, x0: ev.clientX, y0: ev.clientY, f: null, pan: false, trace: [[ev.clientX, performance.now()]], bouge: false };
-    try { toile.setPointerCapture(ev.pointerId); } catch (e) { /* pointeur simulé */ }
+    try {
+      toile.setPointerCapture(ev.pointerId);
+    } catch (e) {
+    }
     reveiller();
   });
-
   toile.addEventListener("pointermove", (ev) => {
     const q = lieu(ev);
     if (main.trait && ev.pointerId === main.doigt) {
@@ -592,63 +662,86 @@
       if (Math.abs(dx) < 7) return;
       prise.bouge = true;
       const avant = dx < 0;
-      if (simple && ((avant && cote < 0) || (!avant && cote > 0 && p > 0))) { prise.pan = true; prise.cam0 = camera.x; camera.anim = null; return; }
+      if (simple && (avant && cote < 0 || !avant && cote > 0 && p > 0)) {
+        prise.pan = true;
+        prise.cam0 = camera.x;
+        camera.anim = null;
+        return;
+      }
       const k = avant ? p : p - 1;
-      if (avant && k === PMAX && (simple || dansLivre(prise.q0))) { prise.bout = feuilles[PMAX]; prise.bout.anim = null; prise.bout.mCible = 1; prise.bout.v0 = 0.85; return; }
-      if ((!simple && !dansLivre(prise.q0)) || k < 0 || k >= PMAX) { prise.vide = true; return; }
-      const f = feuilles[k];
-      prise.f = f;
+      if (avant && k === PMAX && (simple || dansLivre(prise.q0))) {
+        prise.bout = feuilles[PMAX];
+        prise.bout.anim = null;
+        prise.bout.mCible = 1;
+        prise.bout.v0 = 0.85;
+        return;
+      }
+      if (!simple && !dansLivre(prise.q0) || k < 0 || k >= PMAX) {
+        prise.vide = true;
+        return;
+      }
+      const f2 = feuilles[k];
+      prise.f = f2;
       rangerCrayon();
       prise.avant = avant;
-      if (f.anim) { f.anim = null; f.v = 0; }
-      f.mCible = 1;
-      f.v0 = Math.max(0, Math.min(1, (prise.q0.y + H / 2) / H)) > 0.5 ? 0.85 : 0.5;
-      /* point de papier pris entre les doigts */
-      const bord = Math.abs(prise.q0.x) / f.l;
+      if (f2.anim) {
+        f2.anim = null;
+        f2.v = 0;
+      }
+      f2.mCible = 1;
+      f2.v0 = Math.max(0, Math.min(1, (prise.q0.y + H / 2) / H)) > 0.5 ? 0.85 : 0.5;
+      const bord = Math.abs(prise.q0.x) / f2.l;
       prise.u = Math.max(0.55, Math.min(1, bord));
-      prise.decal = xEcran(f, prise.u, f.t).x - (avant ? 1 : -1) * bord * f.l;
+      prise.decal = xEcran(f2, prise.u, f2.t).x - (avant ? 1 : -1) * bord * f2.l;
       if (simple) prise.decal = 0;
     }
     if (prise.pan) {
       camera.x = Math.max(-L / 2, Math.min(L / 2, prise.cam0 - dx / S));
       return reveiller();
     }
-    if (prise.bout) { prise.bout.t = 0.11 * (1 - Math.exp(Math.min(0, dx) / 260)); return reveiller(); }   // la dernière feuille résiste
+    if (prise.bout) {
+      prise.bout.t = 0.11 * (1 - Math.exp(Math.min(0, dx) / 260));
+      return reveiller();
+    }
     if (!prise.f) return;
     const f = prise.f, veux = lieu(ev).ex;
-    /* on cherche l'angle qui place ce point de la feuille exactement sous le doigt */
     let a = 0, b = 1;
     for (let i = 0; i < 22; i++) {
       const t = (a + b) / 2;
-      const cx = simple ? (L / 2) * (1 - 2 * t) : f.k === 0 ? (L / 2) * (1 - t) : camera.x;
+      const cx = simple ? L / 2 * (1 - 2 * t) : f.k === 0 ? L / 2 * (1 - t) : camera.x;
       const e = xEcran(f, prise.u, t);
-      if ((e.x - cx) * e.k > veux + (simple ? 0 : prise.decal)) a = t; else b = t;
+      if ((e.x - cx) * e.k > veux + (simple ? 0 : prise.decal)) a = t;
+      else b = t;
     }
     const voulu = simple ? Math.max(0, Math.min(1, (prise.avant ? -dx : VL * 0.8 + -dx) / (VL * 0.8))) : (a + b) / 2;
     prise.but = voulu;
-    if (!prise.suivi) { prise.suivi = true; suivreDoigt(); }
+    if (!prise.suivi) {
+      prise.suivi = true;
+      suivreDoigt();
+    }
   });
-
-  /* La feuille rattrape le doigt avec un peu de souplesse au lieu de sauter */
   function suivreDoigt() {
     if (!prise || !prise.f) return;
     const f = prise.f, t = performance.now(), dt = Math.min(50, t - (prise.ts || t - 16));
     prise.ts = t;
     f.t += (prise.but - f.t) * (1 - Math.exp(-dt / 38));
-    if (simple) camera.x = (L / 2) * (1 - 2 * f.t);
-    else if (f.k === 0) camera.x = (L / 2) * (1 - f.t);
+    if (simple) camera.x = L / 2 * (1 - 2 * f.t);
+    else if (f.k === 0) camera.x = L / 2 * (1 - f.t);
     camera.anim = null;
     reveiller();
     requestAnimationFrame(suivreDoigt);
   }
-
   function lacher(ev) {
-    if (main.trait && ev.pointerId === main.doigt) { main.trait = null; main.repos = performance.now(); return; }
+    if (main.trait && ev.pointerId === main.doigt) {
+      main.trait = null;
+      main.repos = performance.now();
+      return;
+    }
     if (!prise || ev.pointerId !== prise.id) return;
     const pr = prise;
     prise = null;
     const a = pr.trace[0], b = pr.trace[pr.trace.length - 1];
-    const vit = b[1] > a[1] && performance.now() - b[1] < 90 ? (b[0] - a[0]) / (b[1] - a[1]) : 0;   // px/ms
+    const vit = b[1] > a[1] && performance.now() - b[1] < 90 ? (b[0] - a[0]) / (b[1] - a[1]) : 0;
     if (!pr.bouge) return cliquer(pr.q0, ev);
     if (pr.pan) {
       const d = camera.x - pr.cam0;
@@ -656,11 +749,16 @@
       bougerCamera(380);
       return signaler();
     }
-    if (pr.bout) { pr.bout.mCible = 0; insister(); pr.bout.anim = null; return lancer(pr.bout, 0, 1500); }
+    if (pr.bout) {
+      pr.bout.mCible = 0;
+      insister();
+      pr.bout.anim = null;
+      return lancer(pr.bout, 0, 1500);
+    }
     if (!pr.f) return;
     const f = pr.f;
-    f.v = Math.max(-0.004, Math.min(0.004, (-vit / (S * L)) * 0.45));
-    const fin = Math.abs(vit) > 0.3 ? (vit < 0 ? 1 : 0) : f.t > 0.5 ? 1 : 0;
+    f.v = Math.max(-4e-3, Math.min(4e-3, -vit / (S * L) * 0.45));
+    const fin = Math.abs(vit) > 0.3 ? vit < 0 ? 1 : 0 : f.t > 0.5 ? 1 : 0;
     f.mCible = 0;
     const np = fin ? f.k + 1 : f.k;
     p = np;
@@ -671,40 +769,65 @@
   }
   toile.addEventListener("pointerup", lacher);
   toile.addEventListener("pointercancel", lacher);
-
   function cliquer(q) {
     if (main.active && simple && Math.abs(q.y) > H / 2 && !surRuban(q)) return rangerCrayon();
     if (surRuban(q)) return allerPage(P.RUBAN);
-    if (p > 0) { const l = lienSous(q); if (l) return allerPage(l.page); }
+    if (p > 0) {
+      const l = lienSous(q);
+      if (l) return allerPage(l.page);
+    }
     if (simple) return q.ex > 0 || p === 0 ? suivante() : precedente();
     if (!dansLivre(q)) return;
-    if (q.x >= 0) suivante(); else precedente();
+    if (q.x >= 0) suivante();
+    else precedente();
   }
-
   function surSouris(ev, q) {
     if (ev.pointerType === "touch" || simple) return;
     const l = p > 0 ? lienSous(q) : null;
-    if (surPage17(q)) { toile.style.cursor = "none"; main.vx = q.x; main.vy = q.y + H / 2; return; }
+    if (surPage17(q)) {
+      toile.style.cursor = "none";
+      main.vx = q.x;
+      main.vy = q.y + H / 2;
+      return;
+    }
     toile.style.cursor = l || surRuban(q) ? "pointer" : dansLivre(q) ? "grab" : "default";
-    /* le bord de la page se soulève sous la souris */
     let f = null, vers = 0;
     if (!l && p > 0 && Math.abs(q.y) < H / 2) {
-      if (q.x > L * 0.8 && q.x < L + 12 && p < PMAX) { f = feuilles[p]; vers = 0.042; }
-      else if (q.x < -L * 0.8 && q.x > -L - 12 && p > 1) { f = feuilles[p - 1]; vers = 0.958; }
+      if (q.x > L * 0.8 && q.x < L + 12 && p < PMAX) {
+        f = feuilles[p];
+        vers = 0.042;
+      } else if (q.x < -L * 0.8 && q.x > -L - 12 && p > 1) {
+        f = feuilles[p - 1];
+        vers = 0.958;
+      }
     }
-    if (survol && survol !== f) { if (!survol.anim || Math.abs(survol.anim.t1 - Math.round(survol.t)) < 0.1) lancer(survol, survol.t < 0.5 ? 0 : 1, 1500); survol = null; }
-    if (f && f !== survol && !f.anim && (f.t === 0 || f.t === 1)) { survol = f; f.m = f.mCible = 1; f.v0 = q.y > 0 ? 0.9 : 0.4; lancer(f, vers, 1700); }
+    if (survol && survol !== f) {
+      if (!survol.anim || Math.abs(survol.anim.t1 - Math.round(survol.t)) < 0.1) lancer(survol, survol.t < 0.5 ? 0 : 1, 1500);
+      survol = null;
+    }
+    if (f && f !== survol && !f.anim && (f.t === 0 || f.t === 1)) {
+      survol = f;
+      f.m = f.mCible = 1;
+      f.v0 = q.y > 0 ? 0.9 : 0.4;
+      lancer(f, vers, 1700);
+    }
   }
-  toile.addEventListener("pointerleave", () => { if (survol && !prise) { lancer(survol, survol.t < 0.5 ? 0 : 1, 1500); survol = null; } });
-
+  toile.addEventListener("pointerleave", () => {
+    if (survol && !prise) {
+      lancer(survol, survol.t < 0.5 ? 0 : 1, 1500);
+      survol = null;
+    }
+  });
   addEventListener("keydown", (ev) => {
-    if (["ArrowRight", "PageDown", " "].includes(ev.key)) { ev.preventDefault(); suivante(); }
-    else if (["ArrowLeft", "PageUp"].includes(ev.key)) { ev.preventDefault(); precedente(); }
-    else if (ev.key === "Escape") rangerCrayon();
+    if (["ArrowRight", "PageDown", " "].includes(ev.key)) {
+      ev.preventDefault();
+      suivante();
+    } else if (["ArrowLeft", "PageUp"].includes(ev.key)) {
+      ev.preventDefault();
+      precedente();
+    } else if (ev.key === "Escape") rangerCrayon();
     else if (ev.key === "Home") tournerVers(0, 1);
   });
-
-  /* ---------- Texte pour lecteurs d'écran ---------- */
   function signaler() {
     const pages = p === 0 ? [] : [2 * (p - 1), 2 * p - 1].filter((n) => n >= 0 && n <= P.TOTAL);
     lecture.textContent = "";
@@ -720,7 +843,10 @@
           const l = m.match(/^\[(.+)>(\d+)\]$/);
           if (l) {
             const a = Object.assign(document.createElement("a"), { href: "#p" + l[2], textContent: l[1] });
-            a.addEventListener("click", (ev) => { ev.preventDefault(); allerPage(+l[2]); });
+            a.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              allerPage(+l[2]);
+            });
             e.append(a);
           } else e.append(m.replace(/~[^~]+~\s?/g, "").replace(/[_*]/g, ""));
         });
@@ -729,25 +855,36 @@
       lecture.append(art);
     }
   }
-
-  /* ---------- Mise en place ---------- */
   function mesurer() {
-    VL = innerWidth; VH = innerHeight;
+    VL = innerWidth;
+    VH = innerHeight;
     dpr = Math.min(3, devicePixelRatio || 1);
     simple = VL / VH < 1.05;
     const avant = S;
-    S = simple ? Math.min((VL * 0.965) / (L + 12), (VH * 0.9) / (H + 40)) : Math.min((VL * 0.95) / (2 * L + 40), (VH * 0.885) / (H + 40));
+    S = simple ? Math.min(VL * 0.965 / (L + 12), VH * 0.9 / (H + 40)) : Math.min(VL * 0.95 / (2 * L + 40), VH * 0.885 / (H + 40));
     toile.width = Math.round(VL * dpr);
     toile.height = Math.round(VH * dpr);
-    if (pret && Math.abs(avant - S) > 0.02) for (const t of textures.values()) if (t.hi) { gl.deleteTexture(t.hi); delete t.hi; }
+    if (pret && Math.abs(avant - S) > 0.02) {
+      for (const t of textures.values()) if (t.hi) {
+        gl.deleteTexture(t.hi);
+        delete t.hi;
+      }
+    }
     camera.anim = null;
     camera.x = cibleCamera();
     if (main.active) prendreCrayon();
     reveiller();
   }
-
   async function demarrer() {
-    if (!gl) { document.body.classList.add("sans-webgl"); for (const n of Object.keys(P.PAGES)) { dessiner(+n, 0.5); } p = 1; signaler(); return; }
+    if (!gl) {
+      document.body.classList.add("sans-webgl");
+      for (const n of Object.keys(P.PAGES)) {
+        dessiner(+n, 0.5);
+      }
+      p = 1;
+      signaler();
+      return;
+    }
     const police = new FontFace("Caveat", `url(${window.RESSOURCES.police})`, { weight: "400 700" });
     document.fonts.add(await police.load());
     await Promise.all(Object.entries(window.RESSOURCES.images).map(async ([nom, src]) => {
@@ -764,27 +901,46 @@
     signaler();
     reveiller();
     toile.classList.add("pret");
-    setTimeout(() => { if (p === 0) fremirCouverture(); }, 1600);
+    setTimeout(() => {
+      if (p === 0) fremirCouverture();
+    }, 1600);
   }
   function fremirCouverture() {
     const f = feuilles[0];
     if (sobre || f.anim || f.t !== 0 || prise) return;
     lancer(f, 0.06, 2600);
-    setTimeout(() => { if (p === 0 && !prise && f.t <= 0.07) lancer(f, 0, 2600); }, 900);
+    setTimeout(() => {
+      if (p === 0 && !prise && f.t <= 0.07) lancer(f, 0, 2600);
+    }, 900);
   }
-
   addEventListener("resize", mesurer);
-  toile.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); pret = false; });
-  toile.addEventListener("webglcontextrestored", () => { initGL(); pret = true; reveiller(); });
-
+  toile.addEventListener("webglcontextlost", (ev) => {
+    ev.preventDefault();
+    pret = false;
+  });
+  toile.addEventListener("webglcontextrestored", () => {
+    initGL();
+    pret = true;
+    reveiller();
+  });
   window.CarnetSora = {
-    allerPage, suivante, precedente,
+    allerPage,
+    suivante,
+    precedente,
     fermer: () => tournerVers(0, 1),
-    etat: () => ({ p, cote, simple, page: p === 0 ? -1 : simple ? (cote > 0 ? 2 * p - 1 : 2 * p - 2) : 2 * p - 1, ecrit, crayon: main.active, insistance, enMouvement: feuilles.some((f) => f.anim) || !!camera.anim, t: feuilles.map((f) => +f.t.toFixed(3)), pret }),
-    infos: (n) => { if (!infos.has(n)) dessiner(n, 0.5); return infos.get(n); },
-    poser: (k, t, tenue) => { const f = feuilles[k]; f.anim = null; f.t = t; f.m = f.mCible = tenue ? 1 : 0; reveiller(); },
-    ecran: (n, x, y) => ({ x: ((n % 2 ? x : x - L) - camera.x) * S + VL / 2, y: (y - H / 2) * S + VH / 2 }),
+    etat: () => ({ p, cote, simple, page: p === 0 ? -1 : simple ? cote > 0 ? 2 * p - 1 : 2 * p - 2 : 2 * p - 1, ecrit, crayon: main.active, insistance, enMouvement: feuilles.some((f) => f.anim) || !!camera.anim, t: feuilles.map((f) => +f.t.toFixed(3)), pret }),
+    infos: (n) => {
+      if (!infos.has(n)) dessiner(n, 0.5);
+      return infos.get(n);
+    },
+    poser: (k, t, tenue) => {
+      const f = feuilles[k];
+      f.anim = null;
+      f.t = t;
+      f.m = f.mCible = tenue ? 1 : 0;
+      reveiller();
+    },
+    ecran: (n, x, y) => ({ x: ((n % 2 ? x : x - L) - camera.x) * S + VL / 2, y: (y - H / 2) * S + VH / 2 })
   };
-
   demarrer();
 })();

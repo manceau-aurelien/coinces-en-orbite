@@ -1,18 +1,10 @@
 "use strict";
-/* ==========================================================================
-   JOURNAL DE BORD DE SORA · Données datées, objectifs et stratégie vidéo
-   Cohérent avec la chronologie du vaisseau :
-   - Épisode 4 (30/11/2026, 00:00) : ouverture de l'atelier CA-6 (25 %)
-   - Note vocale de Léa (09/12/2026) : BRICKS sorti, Sora vit dans sa planque
-   - Aucun terme interdit : toujours « terrien / terriens »
-   ========================================================================== */
 window.JOURNAL_SORA = {
   meta: {
     titre: "Journal de bord · Sora",
     sousTitre: "Niche technique interne · cœur du vaisseau (sans hublot)",
     lieu: "Planque · derrière la cloison du salon CA-4"
   },
-
   entrees: [
     {
       id: "2026-11-30",
@@ -47,57 +39,70 @@ window.JOURNAL_SORA = {
       date: "5 décembre 2026",
       heure: "19:05",
       etiquette: "3e geste",
-      titre: "Les doigts tiennent. J'écarte mes premiers essais.",
-      resume: "L'index dessus sépare les 4 groupes en 8 familles. J'accroche mon ardoise à hauteur de réflexion et je mets mes premiers essais vidéo de côté.",
+      titre: "Les doigts tiennent. Quatre groupes, huit familles.",
+      resume: "L'index dessus sépare les 4 groupes en 8 familles. J'accroche mon ardoise à hauteur de réflexion, et je publie mes quatre premiers profils.",
       corps: [
         "Le troisième geste est solide : quand un terrien croise les doigts, l'index qui passe dessus trahit ce que son filtre laisse entrer en premier — les faits vérifiables (Cognitif) ou les ambiances et le non-dit (Affectif). Avec le bras et l'oreille, les quatre groupes se dédoublent proprement en huit familles.",
         "J'ai accroché ma grande ardoise au mur nord, bien à hauteur des yeux pour manipuler les trois gestes ensemble sans me casser le dos. Quand je rapproche deux ou trois cartes, je vérifie que chaque lecture à deux gestes reste juste pour les deux familles qui en découlent. Chez ceux qui écrivent de la main gauche, tout reste strictement en miroir.",
-        "En revanche, j'ai revu mes tout premiers essais de vidéos sur les groupes : ils sont trop secs, trop rapides. Plaquer une simple étiquette sur un terrien ne montre pas comment sa mécanique fonctionne pour de vrai. Je les écarte : je dois trouver une mise en scène plus incarnée."
+        "En attendant, j'ai envoyé mes premiers messages aux terriens. Mon tout premier durait plus de deux minutes : à la corbeille. Désormais, un profil par vidéo, moins d'une minute, et mes pages font le reste. Les quatre groupes sont en ligne. Je leur demande leur case, en commentaire. C'est bref, c'est exact : ils vont se reconnaître."
       ],
-      noteMarge: "Une étiquette seule flatte ou enferme. Ce qu'il faut montrer, c'est le ressort."
+      noteMarge: "Je coche une case de l'ardoise à chaque vidéo. Je recharge la page. Rien pour l'instant."
     },
     {
       id: "2026-12-07",
       date: "7 décembre 2026",
       heure: "23:20",
-      etiquette: "Stratégie vidéo",
-      titre: "Nouvelle stratégie vidéo : incarner au lieu d'étiqueter",
-      resume: "Nouvelle ligne : 4 stéréotypes parlants pour les groupes, complexifiés en 8 familles, en gardant mes 4 repères. Tournage d'avance en non répertorié.",
+      etiquette: "Publication",
+      titre: "Troisième geste en ligne. J'attends leurs témoignages.",
+      resume: "Je publie « Croise les doigts », puis le premier des huit profils : le Challenger. Il ne me reste qu'à attendre les réponses.",
       corps: [
-        "J'ai posé les règles de ma nouvelle série au-dessus du bureau. Au lieu d'aligner des résumés froids, je veux incarner les quatre grands groupes dans quatre stéréotypes tout de suite lisibles — une situation concrète où l'on reconnaît immédiatement leur réflexe.",
-        "Ensuite, quand je passe aux huit familles, je ne jette pas la scène : je garde le stéréotype de départ et je le complexifie avec le troisième geste. On voit comment deux terriens qui semblaient proches au premier coup d'œil réagissent en fait très différemment quand la pression monte.",
-        "Pour chaque vidéo, je garde la même ossature en quatre temps : ce que je vois, où ça tourne bien, là où ça déraille, et ce que je lui dirais. Et pour ne plus dépendre des humeurs du bord, je tourne les épisodes d'avance en non répertorié : une fois la série lancée, j'en publierai une tous les deux jours."
+        "Ce soir, deux vidéos. « Croise les doigts », pour présenter le troisième geste, puis le premier des huit profils : le Challenger. Index droit dessus, des faits qui tiennent, et l'envie de montrer la voie.",
+        "Je garde la même ossature pour chacun des huit : ce que je vois, où ça tourne bien, là où ça déraille, et ce que je lui dirais. Les sept suivants se tournent d'avance. Ainsi, je ne dépends plus des humeurs du bord.",
+        "Reste la partie qui ne dépend pas de moi. J'ai posé la question, les terriens ont la réponse au bout de leurs bras. Je n'ai plus qu'à attendre. J'ai préparé de quoi noter."
       ],
-      noteMarge: "Cadence choisie : 1 vidéo tous les 2 jours. Rien en ligne avant que le stock soit prêt."
+      noteMarge: "Tasses de café : trois. Témoignages : zéro. La première colonne avance mieux que l'autre."
     },
     {
       id: "2026-12-09",
       date: "9 décembre 2026",
       heure: "21:30",
       etiquette: "État des lieux",
-      titre: "Premières vidéos en boîte, et la suite en 32",
-      resume: "Les premières vidéos sont prêtes en non répertorié. Sur le mur est, l'arbre des 32 profils est tracé de gauche à droite. Léa vient de sortir BRICKS.",
+      titre: "Sept vidéos prêtes. Et l'arbre des 32.",
+      resume: "Sept vidéos sont prêtes et je ne les publie pas : personne ne regarde. Sur le mur est, l'arbre des 32 profils est tracé de gauche à droite. Léa vient de sortir BRICKS.",
       corps: [
-        "Mes premières vidéos sont déjà tournées et rangées en non répertorié sur la tablette. Dès que je lancerai la diffusion, le rythme tiendra tout seul à raison d'un épisode tous les deux jours. Les anciens essais ne sortiront pas.",
+        "J'ai recopié les vrais chiffres à la craie, sous mes quatre cases. Plus j'en dis, moins ils regardent. Les sept vidéos suivantes sont prêtes sur la tablette, et elles y restent. Pas un commentaire. Le fond est juste, je l'ai vérifié trois fois. Alors qu'est-ce qui cloche ?",
         "À côté de l'atelier, Léa ne lève plus la tête : après son jeu du Dernier Rempart, elle vient de sortir une application d'anglais nommée BRICKS, reliée à l'accès du vaisseau. Je l'entends parfois travailler tard derrière la cloison. Tant mieux si ça la tient debout, même si elle force trop.",
         "De mon côté, j'ai tracé tout le mur est de gauche à droite : les quatre groupes, les huit familles déjà posées sur l'ardoise, puis les seize branches du quatrième geste (la main) et les trente-deux profils complets avec le poignet. Les seize dernières colonnes sont encore pleines de points d'interrogation : c'est mon chantier des prochains jours."
       ],
       noteMarge: "Les 8 premières familles sont solides. Restent 24 cases à prouver par les vidéos."
+    },
+    {
+      id: "2026-12-12",
+      date: "12 décembre 2026",
+      heure: "01:30",
+      etiquette: "Projection RPG",
+      titre: "J'allume le projecteur : les terriens en classes de jeu vidéo",
+      resume: "Je sépare la stratégie vidéo de ce journal. Pour expliquer les profils sans endormir les terriens, je les incarne en 4 classes RPG puis 8 spécialisations.",
+      corps: [
+        "Mes fiches d'ardoise sont prêtes, mais les lire à froid devant la caméra ne suffit pas. J'ai décidé de séparer ce carnet de bord de ma stratégie de tournage : le panneau au-dessus du bureau ouvre maintenant une vraie projection dédiée à la mise en scène.",
+        "L'idée est simple et frappante : partir d'un terrien ordinaire, le couper en deux avec les bras (Offensif ou Défensif), puis en quatre avec l'oreille. Chaque groupe devient aussitôt une silhouette stéréotypée de jeu vidéo : le Guerrier qui prend le front, le Soigneur qui veille sur le groupe, l'Archer qui tire seul depuis sa hauteur, et le Mage en retrait dans son sanctuaire.",
+        "Une fois la classe posée, le troisième geste (les doigts) fait évoluer le personnage sans casser son allure de base : voie de l'acier et des faits côté Cognitif (Commandant, Protecteur, Tireur d'élite, Scribe), ou voie de l'aura et du ressenti côté Affectif (Chef de clan, Clerc, Archer arcanique, Oracle). Quand j'allume le projecteur, on quitte le métal du vaisseau pour plonger directement dans la scène."
+      ],
+      noteMarge: "Carnet = mémoire et preuves. Panneau du mur ouest = projection RPG pour les prochaines vidéos."
     }
   ],
-
   aFaire: [
     {
       statut: "pret",
-      etiquette: "Prêt · en non répertorié",
+      etiquette: "Prêt",
       titre: "Lancer la nouvelle série vidéo (1 vidéo tous les 2 jours)",
-      detail: "Les premières vidéos incarnées sont déjà tournées en non répertorié sur la tablette. Ouvrir la cadence tous les deux jours dès que la planque se dévoile, puis observer les retours des terriens."
+      detail: "La première vidéo en costumes est montée, elle attend sur la tablette. Ouvrir la cadence, puis observer ce que les terriens en font."
     },
     {
       statut: "en_cours",
-      etiquette: "En cours · mise en scène",
-      titre: "Affiner les 4 stéréotypes de départ et leur passage en 8",
-      detail: "Vérifier que chaque scène des 4 groupes reste juste quand on y ajoute le 3e geste (Cognitif ou Affectif), tout en gardant les 4 repères : ce que je vois, où ça tourne bien, là où ça déraille, ce que je lui dirais."
+      etiquette: "En cours · projection RPG",
+      titre: "Déployer les 4 classes RPG et leurs 8 évolutions au mur ouest",
+      detail: "Utiliser la projection dédiée (séparée de ce journal) pour vérifier la séquence 1 → 2 → 4 → 8 et la bascule Cognitif / Affectif avant les prochains Shorts."
     },
     {
       statut: "a_venir",
@@ -117,37 +122,5 @@ window.JOURNAL_SORA = {
       titre: "Rester à l'abri de Byte et garder un œil discret sur Léa",
       detail: "Ne rien montrer au salon tant que la charpente des 32 profils n'est pas irréprochable. Et surveiller de loin si Léa décroche parfois de son établi."
     }
-  ],
-
-  strategie: {
-    titre: "Nouvelle stratégie vidéo",
-    accroche: "Pourquoi j'ai mis de côté les anciens essais pour repartir sur du concret.",
-    points: [
-      {
-        cle: "Cadence de sortie",
-        valeur: "1 vidéo tous les 2 jours",
-        detail: "Un rythme régulier pour laisser aux terriens le temps de se reconnaître, d'observer leurs propres gestes et de réagir entre deux sorties."
-      },
-      {
-        cle: "Préparation en secret",
-        valeur: "Déjà tournées d'avance en non répertorié",
-        detail: "Avant même que cette pièce soit ouverte au reste du vaisseau, le premier bloc d'épisodes est prêt dans la tablette. Zéro improvisation de dernière minute."
-      },
-      {
-        cle: "Mise en scène évolutive",
-        valeur: "4 stéréotypes → scène complexifiée en 8",
-        detail: "Pour les 4 groupes, partir de 4 stéréotypes nets et parlants. Quand on ajoute les doigts (8 familles), reprendre la même scène de départ et la complexifier pour montrer où les deux profils divergent."
-      },
-      {
-        cle: "Structure constante",
-        valeur: "Ce que je vois · Où ça tourne bien · Là où ça déraille · Ce que je lui dirais",
-        detail: "Les 4 repères des fiches de l'ardoise restent l'ossature de chaque épisode, du premier coup d'œil jusqu'au conseil final."
-      },
-      {
-        cle: "Anciens essais",
-        valeur: "Écartés",
-        detail: "Trop brefs, trop secs : ils donnaient un nom de case sans montrer ce que le terrien vit de l'intérieur."
-      }
-    ]
-  }
+  ]
 };

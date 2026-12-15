@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-11-1",
+  "maj": "2026-12-15-2",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -286,15 +286,6 @@
     {
       "type": "short",
       "date": "2026-12-03",
-      "titre": "Ne croyez pas ce qu'ils disent, regardez leurs bras",
-      "resume": "Six jours de recherche, et Sora classe les terriens en quatre groupes, d'après leurs gestes.",
-      "lien": "https://youtube.com/shorts/YeB_ccQuJ14",
-      "image": "img/miniature-short-quatre-groupes.jpg",
-      "vertical": true
-    },
-    {
-      "type": "short",
-      "date": "2026-12-03",
       "titre": "Il me faut des données. Montez à bord",
       "resume": "Sora monte à bord du vaisseau, montre son mur et prend son cahier sur l'étagère.",
       "lien": "https://youtube.com/shorts/myyYPGRlW_M",
@@ -312,56 +303,11 @@
     },
     {
       "type": "short",
-      "date": "2026-12-04",
-      "titre": "Bras droit dessus, oreille droite : tu es un meneur",
-      "resume": "Sora commence ses quatre profils de terriens : les meneurs. Ils existent par ce qu'ils savent faire, et le groupe avance avec eux.",
-      "lien": "https://youtube.com/shorts/sjfyexXteCE",
-      "image": "img/miniature-short-sora-meneurs.jpg",
-      "vertical": true
-    },
-    {
-      "type": "short",
-      "date": "2026-12-04",
-      "titre": "Bras gauche dessus, oreille droite : tu es un consensuel",
-      "resume": "Deuxième profil de Sora : les consensuels. Ils existent par l'estime qu'on leur donne, et le groupe tient grâce à eux.",
-      "lien": "https://youtube.com/shorts/o8_yas82xSc",
-      "image": "img/miniature-short-sora-consensuels.jpg",
-      "vertical": true
-    },
-    {
-      "type": "short",
-      "date": "2026-12-05",
-      "titre": "Bras droit dessus, oreille gauche : tu es un électron libre",
-      "resume": "Troisième profil de Sora : les électrons libres. Ils existent par ce qu'ils savent faire, pensent depuis leur propre monde, et ne font jamais semblant.",
-      "lien": "https://youtube.com/shorts/dWMI6XiONJE",
-      "image": "img/miniature-short-sora-electrons-libres.jpg",
-      "vertical": true
-    },
-    {
-      "type": "short",
-      "date": "2026-12-05",
-      "titre": "Bras gauche dessus, oreille gauche : il faut te ménager",
-      "resume": "Quatrième profil de Sora : ceux qu'il faut ménager. Un monde bien gardé, peu de gens bien choisis, et la confiance pour clé.",
-      "lien": "https://youtube.com/shorts/nnVqyjq0cek",
-      "image": "img/miniature-short-sora-a-menager.jpg",
-      "vertical": true
-    },
-    {
-      "type": "short",
-      "date": "2026-12-07",
-      "titre": "Croise les doigts : quel index passe dessus ?",
-      "resume": "Troisième geste de Sora : croise les doigts. Index droit, tu ne gardes que ce qui sert le but ; index gauche, tu prends tout le reste. Chaque groupe se coupe en deux : huit profils.",
-      "lien": "https://youtube.com/shorts/i_kyI0Lu9Zw",
-      "image": "img/miniature-short-sora-doigts.jpg",
-      "vertical": true
-    },
-    {
-      "type": "short",
-      "date": "2026-12-07",
-      "titre": "Le Challenger : index droit dessus",
-      "resume": "Premier des huit profils de Sora : le Challenger (bras droit, oreille droite, index droit). Des faits qui tiennent, et montrer la voie sans embrigader.",
-      "lien": "https://youtube.com/shorts/lxKECUQKp0k",
-      "image": "img/miniature-short-sora-challenger.jpg",
+      "date": "2026-12-11",
+      "titre": "Sora quitte le salon et ouvre sa planque secrète",
+      "resume": "Derrière la cloison du jour 6, au cœur du vaisseau : une ardoise, un arbre de trente-deux profils, et enfin la paix.",
+      "lien": "https://youtube.com/shorts/kUsLrTc1OqE",
+      "image": "img/miniature-short-planque.jpg",
       "vertical": true
     }
   ],
@@ -413,75 +359,6 @@
           "texte": "L'établi est libre. Sora n'est pas sortie de sa salle de la journée."
         }
       ]
-    }
-  },
-  "profilage": {
-    "ensemble": [
-      {
-        "titre": "Ne croyez pas ce qu'ils disent, regardez leurs bras",
-        "youtube": "YeB_ccQuJ14",
-        "image": "img/miniature-short-quatre-groupes.jpg",
-        "date": "2026-12-03"
-      },
-      {
-        "titre": "Croise les doigts : quel index passe dessus ?",
-        "youtube": "i_kyI0Lu9Zw",
-        "image": "img/miniature-short-sora-doigts.jpg",
-        "date": "2026-12-07"
-      }
-    ],
-    "noeuds": {
-      "bd-od": {
-        "shorts": [
-          {
-            "titre": "Bras droit dessus, oreille droite : tu es un meneur",
-            "youtube": "sjfyexXteCE",
-            "image": "img/miniature-short-sora-meneurs.jpg",
-            "date": "2026-12-04"
-          }
-        ]
-      },
-      "bg-od": {
-        "shorts": [
-          {
-            "titre": "Bras gauche dessus, oreille droite : tu es un consensuel",
-            "youtube": "o8_yas82xSc",
-            "image": "img/miniature-short-sora-consensuels.jpg",
-            "date": "2026-12-04"
-          }
-        ]
-      },
-      "bd-og": {
-        "shorts": [
-          {
-            "titre": "Bras droit dessus, oreille gauche : tu es un électron libre",
-            "youtube": "dWMI6XiONJE",
-            "image": "img/miniature-short-sora-electrons-libres.jpg",
-            "date": "2026-12-05"
-          }
-        ]
-      },
-      "bg-og": {
-        "shorts": [
-          {
-            "titre": "Bras gauche dessus, oreille gauche : il faut te ménager",
-            "youtube": "nnVqyjq0cek",
-            "image": "img/miniature-short-sora-a-menager.jpg",
-            "date": "2026-12-05"
-          }
-        ]
-      },
-      "bd-od/i-d": {
-        "nom": "le Challenger",
-        "shorts": [
-          {
-            "titre": "Le Challenger : index droit dessus",
-            "youtube": "lxKECUQKp0k",
-            "image": "img/miniature-short-sora-challenger.jpg",
-            "date": "2026-12-07"
-          }
-        ]
-      }
     }
   }
 }

@@ -14,22 +14,24 @@
   <meta property="og:image" content="https://manceau-aurelien.github.io/coinces-en-orbite/img/vaisseau-exterieur.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/avatar-chaine.png">
-  <link rel="stylesheet" href="css/vaisseau.css?v=17">
-  <link rel="stylesheet" href="css/mur-sora.css?v=2">
+  <link rel="stylesheet" href="css/vaisseau.css?v=23">
+  <link rel="stylesheet" href="css/mur-sora.css?v=7">
+  <link rel="stylesheet" href="css/visite3d.css?v=9">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/compte.js?v=14" defer></script>
-  <script src="js/journaux.js?v=13" defer></script>
-  <script src="js/ecriture-sora.js?v=1" defer></script>
-  <script src="js/mur-sora.js?v=4" defer></script>
-  <script src="js/inventaire.js?v=4" defer></script>
+  <script src="js/journaux.js?v=14" defer></script>
+  <script src="js/ecriture-sora.js" defer></script>
+  <script src="js/mur-sora.js?v=17" defer></script>
+  <script src="js/inventaire.js?v=8" defer></script>
   <script src="js/questions.js?v=2" defer></script>
-  <script src="js/profilage.js?v=1" defer></script>
-  <script src="js/app.js?v=18" defer></script>
+  <script src="planque/tel.js?v=1"></script>
+  <script src="js/carte-vaisseau.js?v=2" defer></script>
+  <script src="js/visite3d.js?v=49" defer></script>
+  <script src="js/app.js?v=30" defer></script>
 </head>
 <body>
-  <!-- Barre du haut : toujours visible -->
   <header id="barre">
-    <button class="marque" data-aller="plan" title="Plan du vaisseau">
+    <button class="marque" data-aller="accueil" title="Quitter le vaisseau">
       <img src="img/avatar-chaine.png" alt="">
       <span>Coincés en orbite</span>
     </button>
@@ -44,7 +46,6 @@
   </header>
 
   <main>
-    <!-- 1. Arrivée : liaison avec la Terre -->
     <section class="vue" id="vue-arrivee">
       <div class="arrivee-fond"><img src="img/vaisseau-exterieur.jpg" alt="Le vaisseau en orbite au-dessus de la Terre"></div>
       <div class="arrivee-carte">
@@ -52,80 +53,69 @@
         <h1>Coincés en orbite</h1>
         <p class="accroche">Un vaisseau tourne autour de votre planète. À bord, trois IA sont réveillées, six dorment encore,
           et il ne reste que <b id="arrivee-energie">5 %</b> d'énergie.</p>
-        <p>Le réseau du bord accepte les connexions depuis la Terre. Vous pouvez parcourir les salles ouvertes,
-          vous heurter aux portes fermées comme l'équipage, et consulter le terminal.</p>
+        <p>Le réseau du bord accepte les connexions depuis la Terre. Vous apparaîtrez sur le socle de la baie de réveil.
+          Ensuite, vous marchez : les salles ouvertes, les portes fermées, et le terminal tout au bout.</p>
         <div class="actions">
-          <button class="btn principal" data-aller="plan">Se connecter au vaisseau</button>
-          <button class="btn" data-aller="salle/CA-1">Commencer par la baie de réveil</button>
+          <button class="btn principal" id="btn-connexion">Se connecter au vaisseau</button>
         </div>
+        <div class="message erreur" id="sans-3d" hidden>Ce navigateur n'arrive pas à afficher le vaisseau : il lui faut la 3D (WebGL 2). Essayez avec Chrome, Edge ou Firefox à jour.
+          <br>Le terminal, lui, reste ouvert : <button class="btn petit" data-aller="terminal/vaisseau">Ouvrir le terminal</button></div>
       </div>
     </section>
 
-    <!-- 2. Plan du vaisseau (déplaçable comme une carte) -->
-    <section class="vue" id="vue-plan" hidden>
-      <div class="plan-entete">
-        <h2>Plan du vaisseau</h2>
-        <p>Touchez une salle pour vous y rendre. Les salles en rouge attendent plus d'énergie.</p>
+    <section class="vue" id="vue-3d" hidden>
+      <div class="v3d-barre-salle">
+        <div class="salle-titre"><span id="v3d-salle-code">CA-1</span><h2 id="v3d-salle-nom">Baie de réveil</h2></div>
+        <span class="cam"><span class="point-rouge"></span> <span id="v3d-cam">3D</span></span>
       </div>
-      <div class="plan-cadre" id="plan-cadre">
-        <div class="plan-contenu" id="plan-contenu"></div>
-        <div class="plan-zoom">
-          <button data-zoom="1" title="Zoomer">+</button>
-          <button data-zoom="-1" title="Dézoomer">−</button>
-          <button data-zoom="0" title="Recentrer">⌖</button>
+      <div id="v3d-stage" class="v3d-stage">
+        <canvas id="v3d-canvas" aria-label="Visite 3D du vaisseau : cliquer au sol pour marcher, glisser pour regarder autour, molette ou deux doigts pour zoomer"></canvas>
+        <div id="v3d-label" class="v3d-label" hidden></div>
+        <div class="v3d-aide" id="v3d-aide">
+          <div class="v3d-aide-tete">
+            <b>Navigation 3D</b>
+            <button type="button" id="v3d-aide-bouton" class="v3d-aide-bouton" aria-expanded="true" aria-controls="v3d-aide-liste" title="Réduire le guide">−</button>
+          </div>
+          <div class="v3d-aide-liste" id="v3d-aide-liste">
+          <span class="v3d-aide-f11">🖥️ Appuyez sur F11 : plein écran, plus immersif</span>
+          <span>👣 Clic au sol : y aller</span>
+          <span>🖱️ Molette : zoomer vers la souris</span>
+          <span>✋ Glisser : regarder à 360°</span>
+          <span>👆 Clic sur un objet : interagir</span>
+          <span>⌨️ ZQSD ou flèches : marcher</span>
+          </div>
         </div>
-      </div>
-      <ul class="plan-legende">
-        <li><span class="carre ouvert"></span> ouverte</li>
-        <li><span class="carre ici"></span> vous êtes ici</li>
-        <li><span class="carre ferme"></span> énergie insuffisante</li>
-      </ul>
-    </section>
-
-    <!-- 3. Une salle -->
-    <section class="vue" id="vue-salle" hidden>
-      <div class="salle-entete">
-        <button class="btn petit" data-aller="plan">◱ Plan</button>
-        <div class="salle-titre"><span id="salle-code"></span><h2 id="salle-nom"></h2></div>
-        <span class="cam"><span class="point-rouge"></span> <span id="salle-cam">CAM</span></span>
-      </div>
-      <div class="salle-vitre" id="salle-vitre">
-        <div class="salle-scene" id="salle-scene">
-          <img id="salle-img" alt="">
-          <svg id="salle-zones" viewBox="0 0 1920 1080" preserveAspectRatio="none"></svg>
+        <svg id="v3d-minimap" class="v3d-minimap" viewBox="0 0 180 78" aria-label="Position dans les salles CA-1, CA-2, CA-4, CA-3, CA-6"></svg>
+        <div id="v3d-pad" class="v3d-pad" aria-label="Déplacement tactile">
+          <button type="button" data-dir="1" aria-label="Avancer">▲</button>
+          <button type="button" data-dir="-1" aria-label="Reculer">▼</button>
         </div>
-      </div>
-      <nav class="salle-objets" id="salle-objets" hidden></nav>
-    </section>
-
-    <!-- 4. Le mur de Sora (salon CA-4, vu en se retournant) -->
-    <section class="vue" id="vue-mur" hidden>
-      <div class="salle-entete">
-        <button class="btn petit" data-aller="salle/CA-4">↩ Vers le hublot</button>
-        <div class="salle-titre"><span>CA-4</span><h2>Le mur de Sora</h2></div>
-        <span class="cam"><span class="point-rouge"></span> CAM CA-4 · arrière</span>
-      </div>
-      <nav class="mur-jours" id="mur-jours" aria-label="Jours de recherche">
-        <button data-jour="1">jour 1</button><button data-jour="2">jour 2</button><button data-jour="3">jour 3</button>
-        <button data-jour="4">jour 4</button><button data-jour="5">jour 5</button><button data-jour="6">jour 6</button>
-      </nav>
-      <div class="mur-scene" id="mur-scene">
-        <canvas id="mur-toile" aria-label="Le mur de recherche de Sora : captures de terriens, feuilles et notes au feutre"></canvas>
-        <div class="mur-zoom" id="mur-zoom"><button data-z="1" title="Zoomer">+</button><button data-z="-1" title="Dézoomer">−</button><button data-z="0" title="Tout le mur">⌖</button></div>
-        <div class="mur-chargement" id="mur-chargement" hidden>Sora range ses feuilles…</div>
-      </div>
-      <div class="mur-loupe" id="mur-loupe" hidden>
-        <div class="carte" role="dialog" aria-modal="true" aria-label="Capture du mur">
-          <button class="fermer" data-fermer-loupe aria-label="Fermer">×</button>
-          <img id="mur-loupe-img" alt="Capture d'une vidéo terrienne, visages floutés">
-          <p class="mur-loupe-note" id="mur-loupe-note"></p>
-          <div class="mur-loupe-source" id="mur-loupe-source"></div>
+        <div id="v3d-focus-bar" class="v3d-focus-bar" hidden>
+          <span id="v3d-focus-txt"></span>
+          <button type="button" class="btn petit" id="v3d-focus-zoom" hidden title="Réinitialiser le zoom">×1,0</button>
+          <button type="button" class="btn petit" id="v3d-carte-prec" hidden aria-label="Salle précédente">◀</button>
+          <button type="button" class="btn petit" id="v3d-carte-suiv" hidden aria-label="Salle suivante">▶</button>
+          <button type="button" class="btn petit" id="v3d-focus-taboff" hidden title="Éteindre la tablette de Léa">⏻ Éteindre la tablette</button>
+          <button type="button" class="btn petit principal" id="v3d-focus-exit">↩ Repartir</button>
         </div>
+        <div id="v3d-fallback" class="v3d-fallback" hidden>
+          <p>La liaison avec le vaisseau s'est coupée (la carte graphique a lâché la 3D).</p>
+          <button class="btn principal" onclick="location.reload()">Rétablir la liaison</button>
+        </div>
+        <div id="v3d-arrivee" class="v3d-arrivee" hidden aria-hidden="true"><div><b>LIAISON TERRE ÉTABLIE</b><span>Matérialisation du terrien…</span></div></div>
       </div>
     </section>
   </main>
 
-  <!-- Panneau d'information (objet touché, porte fermée…) -->
+  <div class="mur-loupe" id="mur-loupe" hidden>
+    <div class="carte" role="dialog" aria-modal="true" aria-label="Capture du mur">
+      <button class="fermer" data-fermer-loupe aria-label="Fermer">×</button>
+      <img id="mur-loupe-img" alt="Capture d'une vidéo terrienne, visages floutés">
+      <p class="mur-loupe-note" id="mur-loupe-note"></p>
+      <div class="mur-loupe-source" id="mur-loupe-source"></div>
+    </div>
+  </div>
+
   <aside id="panneau" class="panneau" hidden>
     <button class="fermer" data-fermer="panneau" aria-label="Fermer">×</button>
     <p class="panneau-sur" id="panneau-sur"></p>
@@ -134,7 +124,6 @@
     <div class="actions" id="panneau-actions"></div>
   </aside>
 
-  <!-- Terminal CA-3 -->
   <div id="terminal" class="terminal" hidden>
     <div class="terminal-ecran" role="dialog" aria-modal="true" aria-label="Terminal CA-3">
       <div class="terminal-haut">

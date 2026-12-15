@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Corbeille · Sora</title>
+<script src="tel.js?v=1"></script>
+<style>
+@font-face {
+  font-family: "Caveat";
+  src: url(../mur/Caveat.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  --fond: #10161d;
+  --surf: #1b2632;
+  --bord: #2c3c4f;
+  --txt: #e8edf3;
+  --doux: #9fb0c3;
+  --rose: #ff8aa0;
+  --jaune: #ffd38a;
+  --main:
+    "Caveat",
+    "Segoe Print",
+    "Comic Sans MS",
+    cursive;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--fond);
+  color: var(--txt);
+  font-family:
+    system-ui,
+    "Segoe UI",
+    sans-serif;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(16, 22, 29, .96);
+  border-bottom: 1px solid var(--bord);
+}
+.barre button {
+  border: 1px solid var(--bord);
+  background: var(--surf);
+  color: var(--txt);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 13.5px;
+}
+.barre button:hover {
+  border-color: #557395;
+  background: #223142;
+}
+.barre b {
+  font-size: 14.5px;
+}
+.barre b span {
+  color: var(--doux);
+  font-weight: 500;
+}
+#vider {
+  margin-left: auto;
+}
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 22px 40px;
+}
+h1 {
+  margin: 0;
+  font: 700 34px/1.05 var(--main);
+  color: #edeae1;
+}
+.mot {
+  max-width: 640px;
+  margin: 6px 0 0;
+  color: var(--doux);
+  font-size: 15px;
+  line-height: 1.5;
+}
+h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 26px 0 12px;
+  font: 700 25px/1 var(--main);
+  color: var(--jaune);
+}
+h2 small {
+  font: 500 13px/1.2 system-ui, sans-serif;
+  color: var(--doux);
+}
+.tas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 18px 16px;
+}
+.v {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.v .im {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #34475b;
+  box-shadow: 0 8px 18px #0008;
+  transition: transform .18s;
+}
+.v:nth-child(3n+1) .im {
+  transform: rotate(-1.3deg);
+}
+.v:nth-child(3n+2) .im {
+  transform: rotate(.9deg);
+}
+.v:nth-child(4n) .im {
+  transform: rotate(1.6deg);
+}
+.v img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(.85) brightness(.72);
+  transition: filter .2s;
+}
+.v .im::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      118deg,
+      #fff0 41%,
+      #ffffff1f 42%,
+      #0003 44%,
+      #fff0 46%),
+    linear-gradient(
+      64deg,
+      #fff0 57%,
+      #ffffff1a 58%,
+      #0003 60%,
+      #fff0 62%);
+  pointer-events: none;
+}
+.v:hover .im,
+.v:focus-visible .im {
+  transform: none;
+}
+.v:hover img,
+.v:focus-visible img {
+  filter: none;
+}
+.v i {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #000c;
+  color: #fff;
+  font: 700 11.5px/1.2 system-ui, sans-serif;
+}
+.v b {
+  font: 700 20px/1.05 var(--main);
+}
+.v small {
+  color: var(--doux);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+#lecture {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: auto minmax(220px, 340px);
+  justify-content: center;
+  align-content: center;
+  gap: 28px;
+  padding: 18px;
+  background: #080c11f5;
+}
+#scene {
+  position: relative;
+  height: calc(100vh - 36px);
+  max-height: 760px;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 14px 44px #000a;
+}
+#scene > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#infos {
+  align-self: center;
+  min-width: 0;
+}
+#infos .etat {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid #ff8aa077;
+  border-radius: 999px;
+  color: var(--rose);
+  font-size: 12px;
+  font-weight: 700;
+}
+#infos h3 {
+  margin: 10px 0 4px;
+  font: 700 34px/1.05 var(--main);
+}
+#infos p {
+  margin: 0 0 10px;
+  color: var(--doux);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+#infos .sora {
+  color: #edeae1;
+  font: 600 22px/1.2 var(--main);
+}
+.cmd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.cmd button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  background: var(--surf);
+  color: var(--txt);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cmd button:hover {
+  background: #2a3b4e;
+}
+.cmd button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+#refus {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: #060a0fcc;
+}
+#refus div {
+  max-width: 420px;
+  padding: 22px 24px;
+  border-radius: 6px;
+  background: #f5f0e4;
+  color: #2a2a2a;
+  transform: rotate(-.8deg);
+  box-shadow: 0 18px 50px #000b;
+  font: 600 25px/1.18 var(--main);
+}
+#refus button {
+  display: block;
+  margin: 16px 0 0 auto;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #2a2540;
+  color: #fff;
+  font: 700 14.5px/1 system-ui, sans-serif;
+}
+</style>
+<link rel="stylesheet" href="tel.css?v=3">
+</head>
+<body>
+<header class="barre">
+  <button type="button" id="btn-bureau" title="Revenir au bureau de l'ordinateur">⌂ Bureau</button>
+  <b>🗑 Corbeille <span id="nb"></span></b>
+  <button type="button" id="vider">Vider</button>
+</header>
+<main>
+  <h1>Ce que je n'assume plus</h1>
+  <p class="mot">J'ai filmé mon cahier tel quel. Les terriens sont passés sans s'arrêter. Je n'efface rien : un échec bien rangé reste une donnée. — Sora</p>
+  <h2>Retirées de YouTube <small>le 11 décembre, sans un seul commentaire</small></h2><div class="tas" id="retires"></div>
+  <h2>Jamais montrées <small>terminées, puis jetées</small></h2><div class="tas" id="jamais"></div>
+</main>
+<section id="lecture" role="dialog" aria-modal="true" aria-label="Vidéo de la corbeille" hidden>
+  <div id="scene"></div>
+  <div id="infos"><span class="etat"></span><h3></h3><p class="g"></p><p class="sora"></p>
+    <div class="cmd"><button type="button" id="prec">← Avant</button><button type="button" id="suiv">Après →</button><button type="button" id="fermer">✕ Rejeter</button></div></div>
+</section>
+<div id="refus" hidden><div>Non. Byte a déjà essayé. Ces vidéos restent là, pour que je me souvienne de ce que les terriens ne regardent pas.<button type="button">D'accord</button></div></div>
+<script src="corbeille-donnees.js?v=2"></script>
+<script>
+"use strict";
+(() => {
+  const C = window.CORBEILLE, L = C.elements, TEL = window.TEL, $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let ici = -1, volume = 100;
+  $("#nb").textContent = `· ${L.length} vidéos`;
+  const vignette = (v) => `<button type="button" class="v" data-i="${L.indexOf(v)}"><span class="im"><img src="${esc(v.img)}" alt="" loading="lazy"><i>${v.duree}</i></span><b>${esc(v.titre)}</b><small>${v.inedite ? esc(v.gestes) : `${v.date} · ${v.vues} vues`}</small></button>`;
+  $("#retires").innerHTML = L.filter((v) => !v.inedite).map(vignette).join("");
+  $("#jamais").innerHTML = L.filter((v) => v.inedite).map(vignette).join("");
+  const ordre = (f, a) => {
+    const y = $("#scene iframe");
+    if (y) y.contentWindow.postMessage(JSON.stringify({ event: "command", func: f, args: a || [] }), "*");
+  };
+  function appliquerVolume() {
+    ordre(volume ? "unMute" : "mute");
+    ordre("setVolume", [volume]);
+  }
+  window.Corbeille = {
+    volume(v) {
+      volume = Math.max(0, Math.min(100, v));
+      appliquerVolume();
+    },
+    pause() {
+      ordre("pauseVideo");
+    }
+  };
+  function ouvrir(i) {
+    const v = L[i], scene = $("#scene"), neuve = ici < 0;
+    ici = i;
+    $("#lecture").hidden = false;
+    if (neuve && TEL.actif) {
+      const p = TEL.retour();
+      if (p) p.pousser("corbeille", () => fermer(true));
+    }
+    $("#infos .etat").textContent = v.inedite ? "Jamais montrée" : "Retirée de YouTube";
+    $("#infos h3").textContent = v.titre;
+    $("#infos .g").textContent = v.gestes;
+    $("#infos .sora").textContent = v.inedite ? "Aucun terrien n'était censé la voir." : `${v.vues} vues au ${C.vuesLe}, aucun commentaire.`;
+    $("#prec").disabled = i === 0;
+    $("#suiv").disabled = i === L.length - 1;
+    const q = new URLSearchParams({ rel: "0", playsinline: "1", enablejsapi: "1", origin: location.origin });
+    scene.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}?${q}" title="${esc(v.titre)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    scene.firstChild.addEventListener("load", () => setTimeout(appliquerVolume, 500));
+  }
+  function fermer(parRetour) {
+    if (ici < 0) return;
+    ici = -1;
+    $("#scene").innerHTML = "";
+    $("#lecture").hidden = true;
+    if (TEL.actif && !parRetour) {
+      const p = TEL.retour();
+      if (p) p.retirer("corbeille");
+    }
+  }
+  const bureau = () => {
+    fermer();
+    try {
+      parent.postMessage({ type: "sora-bureau" }, "*");
+    } catch (e) {
+    }
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".v");
+    if (b) ouvrir(+b.dataset.i);
+  });
+  $("#prec").onclick = () => ouvrir(ici - 1);
+  $("#suiv").onclick = () => ouvrir(ici + 1);
+  $("#fermer").onclick = () => fermer();
+  $("#lecture").onclick = (e) => {
+    if (e.target.id === "lecture") fermer();
+  };
+  $("#btn-bureau").onclick = bureau;
+  $("#vider").onclick = () => {
+    $("#refus").hidden = false;
+  };
+  $("#refus").onclick = (e) => {
+    if (e.target.id === "refus" || e.target.tagName === "BUTTON") $("#refus").hidden = true;
+  };
+  addEventListener("keydown", (e) => {
+    if (/^Key[WASDZQ]$/.test(e.code)) {
+      try {
+        parent.parent.postMessage({ type: "tablette-poser" }, "*");
+      } catch (er) {
+      }
+      return;
+    }
+    if (ici >= 0 && e.key === "ArrowRight" && ici < L.length - 1) return ouvrir(ici + 1);
+    if (ici >= 0 && e.key === "ArrowLeft" && ici > 0) return ouvrir(ici - 1);
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    if (!$("#refus").hidden) $("#refus").hidden = true;
+    else if (ici >= 0) fermer();
+    else bureau();
+  });
+})();
+</script>
+</body>
+</html>

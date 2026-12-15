@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Nouvelle série · Projection RPG · Sora</title>
+<link rel="icon" href="../portraits/sora.svg">
+<script src="tel.js?v=1"></script>
+<style>
+@font-face {
+  font-family: "Caveat";
+  src: url(../mur/Caveat.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  --bg: #050a14;
+  --panneau: rgba(11, 18, 32, 0.88);
+  --bord: #243854;
+  --craie: #edeae1;
+  --doux: #9db2ca;
+  --cyan: #38bdf8;
+  --rose: #f43f5e;
+  --or: #ffd38a;
+  --vert: #34d399;
+  --lavande: #b69cff;
+  --main:
+    "Caveat",
+    "Segoe Print",
+    "Comic Sans MS",
+    cursive;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--craie);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.app {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      ellipse 90% 55% at 50% -10%,
+      rgba(56, 189, 248, 0.16),
+      transparent 65%),
+    radial-gradient(
+      ellipse 75% 50% at 50% 105%,
+      rgba(182, 156, 255, 0.12),
+      transparent 65%),
+    linear-gradient(
+      180deg,
+      #060b16 0%,
+      #091324 52%,
+      #050912 100%);
+  overflow: hidden;
+}
+.grille-holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(56, 189, 248, 0.045) 1px,
+      transparent 1px),
+    linear-gradient(
+      to bottom,
+      rgba(56, 189, 248, 0.045) 1px,
+      transparent 1px);
+  background-size: 48px 48px;
+  mask-image:
+    radial-gradient(
+      ellipse 85% 75% at 50% 52%,
+      #000 40%,
+      transparent 98%);
+}
+.faisceau-top {
+  position: absolute;
+  left: 50%;
+  top: -120px;
+  width: 920px;
+  height: 440px;
+  transform: translateX(-50%);
+  background:
+    conic-gradient(
+      from 165deg at 50% 0%,
+      transparent 0deg,
+      rgba(56, 189, 248, 0.09) 14deg,
+      rgba(182, 156, 255, 0.06) 24deg,
+      transparent 36deg);
+  pointer-events: none;
+}
+.barre {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  background: rgba(6, 11, 22, 0.88);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+body.dans-lecteur .barre {
+  padding-left: 230px;
+}
+.barre-g {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.barre h1 {
+  margin: 0;
+  font: 700 31px/1 var(--main);
+  color: #fff;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+}
+.barre .sous {
+  font: 600 19px/1 var(--main);
+  color: var(--doux);
+}
+.barre-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  border: 1px solid var(--bord);
+  background: rgba(16, 28, 48, 0.9);
+  color: var(--craie);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background .16s,
+    border-color .16s,
+    box-shadow .16s,
+    transform .12s;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: rgba(28, 48, 78, 0.95);
+  border-color: #5b84b4;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn.actif {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.8);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+}
+.btn.miroir {
+  border-color: rgba(255, 211, 138, 0.45);
+  color: var(--or);
+}
+.btn.miroir.gaucher {
+  background: rgba(255, 211, 138, 0.2);
+  border-color: var(--or);
+  box-shadow: 0 0 12px rgba(255, 211, 138, 0.25);
+}
+.badge-cadence {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  color: #6ee7b7;
+  white-space: nowrap;
+}
+.scene-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.vue-seq {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 10px;
+  gap: 10px;
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+}
+.seq-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.seq-etapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.etape-btn {
+  border: 1px solid #2b4263;
+  background: rgba(13, 22, 39, 0.9);
+  color: var(--doux);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all .18s;
+}
+.etape-btn:hover {
+  border-color: #6894cc;
+  color: #fff;
+}
+.etape-btn.actif {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(56, 189, 248, 0.24),
+      rgba(182, 156, 255, 0.2));
+  border-color: var(--cyan);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+}
+.btn-play {
+  border: 1px solid rgba(255, 211, 138, 0.6);
+  background: rgba(255, 211, 138, 0.14);
+  color: var(--or);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.btn-play.en-cours {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: var(--rose);
+  color: #fda4af;
+}
+.seq-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+.seq-entete h2 {
+  margin: 0;
+  font: 700 30px/1.05 var(--main);
+  color: var(--or);
+}
+.seq-entete p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--doux);
+  max-width: 760px;
+}
+.stage-3d-wrap {
+  flex: 1;
+  min-height: 0;
+  perspective: 1400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 4px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #2b4263 transparent;
+}
+.stage-3d {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform .18s ease-out;
+}
+.lambda-hero {
+  display: grid;
+  grid-template-columns: 270px minmax(260px, 440px);
+  gap: 24px;
+  align-items: center;
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: rgba(11, 19, 34, 0.86);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(56, 189, 248, 0.12);
+  transform: translateZ(18px);
+}
+.carte-img {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #0c1422;
+  border: 2px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+.carte-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lambda-txt h3 {
+  margin: 0 0 8px;
+  font: 700 36px/1 var(--main);
+  color: #fff;
+}
+.lambda-txt .sous-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--or);
+  margin-bottom: 12px;
+}
+.lambda-txt p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #dbe6f2;
+}
+.btn-action {
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  background: rgba(56, 189, 248, 0.16);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.btn-action:hover {
+  background: rgba(56, 189, 248, 0.28);
+}
+.split-2 {
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+.camp-col {
+  background: rgba(11, 19, 34, 0.88);
+  border-radius: 16px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--bord);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+}
+.camp-col.off {
+  border-color: rgba(244, 63, 94, 0.55);
+  box-shadow: 0 18px 42px rgba(244, 63, 94, 0.08);
+}
+.camp-col.def {
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 18px 42px rgba(52, 211, 153, 0.08);
+}
+.camp-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.camp-tete h3 {
+  margin: 0;
+  font: 700 32px/1 var(--main);
+  color: #fff;
+}
+.geste-pilule {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--or);
+  white-space: nowrap;
+}
+.camp-col p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #dbe6f2;
+}
+.mini-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+}
+.mini-carte {
+  text-align: left;
+  border-radius: 12px;
+  background: rgba(18, 30, 52, 0.9);
+  border: 1px solid #304769;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform .16s, border-color .16s;
+}
+.mini-carte:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+}
+.mini-carte img {
+  width: 54px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.mini-carte b {
+  display: block;
+  font-size: 14px;
+  color: #fff;
+}
+.mini-carte small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--doux);
+}
+.split-centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 700 22px/1 var(--main);
+  color: var(--or);
+}
+.split-centre span {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 211, 138, 0.12);
+  border: 1.5px solid rgba(255, 211, 138, 0.5);
+}
+.grille-4 {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(195px, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.carte-rpg {
+  position: relative;
+  text-align: left;
+  border-radius: 16px;
+  background: rgba(11, 19, 34, 0.92);
+  border: 1.5px solid #2b4263;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition:
+    transform .2s,
+    border-color .2s,
+    box-shadow .2s;
+  transform-style: preserve-3d;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+}
+.carte-rpg:hover {
+  transform: translateY(-6px) rotateX(3deg);
+  border-color: var(--accent, var(--cyan));
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7), 0 0 24px color-mix(in srgb, var(--accent, var(--cyan)) 28%, transparent);
+}
+.carte-rpg .visuel {
+  position: relative;
+  border-radius: 11px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #0c1422;
+}
+.carte-rpg .visuel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.carte-rpg .tag-geste {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: rgba(6, 11, 22, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.carte-rpg h3 {
+  margin: 2px 0 0;
+  font: 700 28px/1 var(--main);
+  color: #fff;
+}
+.carte-rpg .nom-theo {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--or);
+}
+.carte-rpg p {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.carte-rpg .pied {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+.grille-8 {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.famille-col {
+  background: rgba(11, 19, 34, 0.85);
+  border: 1px solid #263c5a;
+  border-radius: 15px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.famille-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #243854;
+}
+.famille-tete b {
+  font: 700 23px/1 var(--main);
+  color: var(--or);
+}
+.famille-tete span {
+  font-size: 11px;
+  color: var(--doux);
+}
+.spec-card {
+  width: 100%;
+  text-align: left;
+  border-radius: 11px;
+  background: rgba(16, 28, 48, 0.92);
+  border: 1.5px solid #2e4566;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 10px;
+  align-items: center;
+  transition:
+    transform .16s,
+    border-color .16s,
+    box-shadow .16s;
+}
+.spec-card.cog:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+  transform: translateY(-2px);
+}
+.spec-card.aff:hover {
+  border-color: var(--rose);
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.25);
+  transform: translateY(-2px);
+}
+.spec-card img {
+  width: 74px;
+  height: 99px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+}
+.spec-card .voie {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+.spec-card.cog .voie {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+.spec-card.aff .voie {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+}
+.spec-card b {
+  display: block;
+  font: 700 22px/1 var(--main);
+  color: #fff;
+}
+.spec-card .nom-v {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--or);
+  margin: 2px 0;
+}
+.spec-card small {
+  display: block;
+  font-size: 11px;
+  color: var(--doux);
+}
+.chantier-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: rgba(11, 18, 32, 0.85);
+  border: 1px dashed #334d70;
+  font-size: 12.5px;
+  color: var(--doux);
+}
+.chantier-bas b {
+  color: var(--or);
+}
+.vue-fiches {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px 12px;
+  gap: 10px;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+}
+.selecteur-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  flex-shrink: 0;
+}
+.sel-btn {
+  text-align: left;
+  border-radius: 12px;
+  background: rgba(12, 20, 36, 0.9);
+  border: 1.5px solid #263c5a;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all .16s;
+}
+.sel-btn:hover {
+  border-color: #5b84b4;
+}
+.sel-btn.actif {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+}
+.sel-btn img {
+  width: 40px;
+  height: 53px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.sel-btn b {
+  display: block;
+  font: 700 22px/1 var(--main);
+  color: #fff;
+}
+.sel-btn span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--doux);
+}
+.fiche-corps {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+}
+.col-heros {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.hero-stage {
+  perspective: 900px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-card-3d {
+  position: relative;
+  width: 100%;
+  max-width: 315px;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--hero-accent, var(--cyan));
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72), 0 0 32px color-mix(in srgb, var(--hero-accent, var(--cyan)) 35%, transparent);
+  transform-style: preserve-3d;
+  transition:
+    transform .12s ease-out,
+    border-color .25s,
+    box-shadow .25s;
+  background: #0c1422;
+}
+.hero-card-3d img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hero-reflet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at var(--mx, 50%) var(--my, 30%),
+      rgba(255, 255, 255, 0.22),
+      transparent 55%);
+  mix-blend-mode: overlay;
+}
+.hero-overlay-bas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px 14px 12px;
+  background:
+    linear-gradient(
+      180deg,
+      transparent,
+      rgba(5, 9, 18, 0.94) 68%);
+}
+.hero-overlay-bas .voie-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  margin-bottom: 4px;
+}
+.hero-overlay-bas h3 {
+  margin: 0;
+  font: 700 32px/1 var(--main);
+  color: #fff;
+}
+.hero-overlay-bas small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--or);
+  font-weight: 600;
+}
+.evo-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+.evo-btn {
+  border: 1px solid #2b4263;
+  background: rgba(12, 20, 36, 0.92);
+  border-radius: 10px;
+  padding: 7px 6px;
+  text-align: center;
+  transition: all .16s;
+}
+.evo-btn b {
+  display: block;
+  font-size: 12px;
+  color: #fff;
+}
+.evo-btn span {
+  display: block;
+  font-size: 11px;
+  color: var(--doux);
+  margin-top: 2px;
+}
+.evo-btn.actif.base {
+  border-color: var(--or);
+  background: rgba(255, 211, 138, 0.16);
+}
+.evo-btn.actif.cog {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.18);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+.evo-btn.actif.aff {
+  border-color: var(--rose);
+  background: rgba(244, 63, 94, 0.18);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.25);
+}
+.col-details {
+  background: var(--panneau);
+  border: 1.5px solid #263c5a;
+  border-radius: 16px;
+  padding: 18px 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #345075 transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.det-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.det-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.badge-g {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+.badge-g.theo {
+  border-color: rgba(255, 211, 138, 0.5);
+  color: var(--or);
+  background: rgba(255, 211, 138, 0.1);
+}
+.badge-g.cog {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+}
+.badge-g.aff {
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.12);
+}
+.det-titre {
+  margin: 0;
+  font: 700 36px/1.04 var(--main);
+  color: #fff;
+}
+.det-scene {
+  background: rgba(56, 189, 248, 0.07);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.det-scene h4 {
+  margin: 0 0 5px;
+  font: 700 22px/1 var(--main);
+  color: var(--cyan);
+}
+.det-scene p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+.det-scene p:last-child {
+  margin-bottom: 0;
+}
+.attr-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.attr-liste span {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.reperes-grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rep-bloc {
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 3px solid var(--bord);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.rep-bloc.r-voir {
+  border-left-color: var(--or);
+}
+.rep-bloc.r-bien {
+  border-left-color: var(--vert);
+}
+.rep-bloc.r-deraille {
+  border-left-color: var(--rose);
+}
+.rep-bloc.r-conseil {
+  border-left-color: var(--lavande);
+}
+.rep-bloc h4 {
+  margin: 0 0 4px;
+  font: 700 21px/1 var(--main);
+  color: var(--or);
+}
+.rep-bloc.r-bien h4 {
+  color: #6ee7b7;
+}
+.rep-bloc.r-deraille h4 {
+  color: #fda4af;
+}
+.rep-bloc.r-conseil h4 {
+  color: #ddd6fe;
+}
+.rep-bloc p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.5;
+  color: #e6e2d8;
+}
+.note-sora {
+  padding: 9px 13px;
+  border: 1px dashed rgba(255, 211, 138, 0.4);
+  border-radius: 9px;
+  background: rgba(255, 211, 138, 0.06);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #f6e7c7;
+}
+.note-sora b {
+  font-family: var(--main);
+  font-size: 21px;
+  color: var(--or);
+  margin-right: 6px;
+}
+@media (max-width: 1040px) {
+  .grille-4,
+  .grille-8 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .fiche-corps {
+    grid-template-columns: 280px 1fr;
+  }
+  .reperes-grille {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 859px) {
+  body.dans-lecteur .barre {
+    padding-left: 12px;
+    padding-top: 46px;
+  }
+  .vue-seq,
+  .vue-fiches {
+    padding: 8px 10px;
+  }
+  .lambda-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 14px;
+  }
+  .lambda-hero .carte-img {
+    max-width: 210px;
+    margin: 0 auto;
+  }
+  .split-2 {
+    grid-template-columns: 1fr;
+  }
+  .split-centre {
+    flex-direction: row;
+  }
+  .grille-4,
+  .grille-8 {
+    grid-template-columns: 1fr;
+  }
+  .selecteur-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fiche-corps {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    gap: 12px;
+  }
+  .col-heros {
+    flex-shrink: 0;
+    height: auto;
+  }
+  .hero-stage {
+    flex: none;
+    height: auto;
+  }
+  .hero-card-3d {
+    max-width: 230px;
+  }
+  .col-details {
+    overflow-y: visible;
+    flex-shrink: 0;
+  }
+}
+</style>
+<link rel="stylesheet" href="tel.css?v=3">
+</head>
+<body>
+<div class="app">
+  <div class="grille-holo" aria-hidden="true"></div>
+  <div class="faisceau-top" aria-hidden="true"></div>
+
+  <header class="barre">
+    <div class="barre-g">
+      <h1 id="s-titre">Nouvelle série · Projection RPG</h1>
+      <span class="sous" id="s-sous"></span>
+    </div>
+    <div class="barre-ctrl">
+      <button type="button" class="btn actif" id="tab-seq">🌌 Séquence 1 → 2 → 4 → 8</button>
+      <button type="button" class="btn" id="tab-fiches">🃏 Fiches RPG · 4 → 8</button>
+      <button type="button" class="btn miroir" id="btn-miroir">✍️ Droitier</button>
+      <span class="badge-cadence" id="s-cadence"></span>
+    </div>
+  </header>
+
+  <main class="scene-wrap">
+    <section class="vue-seq" id="vue-seq">
+      <div class="seq-barre">
+        <div class="seq-etapes" id="seq-etapes">
+          <button type="button" class="etape-btn actif" data-etape="1">1 · Terrien lambda</button>
+          <button type="button" class="etape-btn" data-etape="2">2 · Les bras (÷ 2)</button>
+          <button type="button" class="etape-btn" data-etape="3">3 · L'oreille (4 classes)</button>
+          <button type="button" class="etape-btn" data-etape="4">4 · Les doigts (8 spécialisations)</button>
+        </div>
+        <button type="button" class="btn-play" id="btn-play">▶ Jouer la séquence</button>
+      </div>
+
+      <div class="seq-entete">
+        <h2 id="seq-titre"></h2>
+        <p id="seq-desc"></p>
+      </div>
+
+      <div class="stage-3d-wrap" id="stage-wrap">
+        <div class="stage-3d" id="stage-3d"></div>
+      </div>
+
+      <div class="chantier-bas">
+        <span><b>Suite prévue :</b> 🔒 Geste 4 (La main · 16 branches) → 🔒 Geste 5 (Le poignet · 32 profils)</span>
+        <span id="seq-note"></span>
+      </div>
+    </section>
+
+    <section class="vue-fiches" id="vue-fiches" hidden>
+      <div class="selecteur-4" id="selecteur-4"></div>
+      <div class="fiche-corps">
+        <div class="col-heros">
+          <div class="hero-stage" id="hero-stage">
+            <div class="hero-card-3d" id="hero-card">
+              <img id="hero-img" src="img/persona-terrien-lambda.webp" alt="">
+              <div class="hero-reflet" aria-hidden="true"></div>
+              <div class="hero-overlay-bas">
+                <span class="voie-tag" id="hero-voie"></span>
+                <h3 id="hero-nom"></h3>
+                <small id="hero-theo"></small>
+              </div>
+            </div>
+          </div>
+          <div class="evo-switch" id="evo-switch"></div>
+        </div>
+        <div class="col-details" id="col-details"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="ardoise-donnees.js"></script>
+<script src="serie-donnees.js?v=3"></script>
+<script>
+"use strict";
+(() => {
+  if (window.top !== window) document.body.classList.add("dans-lecteur");
+  const S = window.SERIE_RPG_SORA;
+  const A = window.ARDOISE_SORA;
+  if (!S || !A) return;
+  const $ = (q2) => document.querySelector(q2);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  $("#s-titre").textContent = S.meta.titre;
+  $("#s-sous").textContent = S.meta.sousTitre;
+  $("#s-cadence").textContent = `${S.meta.diffusion} · ${S.meta.cadence}`;
+  $("#seq-note").textContent = S.meta.noteProjection;
+  let vue = "seq";
+  let etape = 1;
+  let gaucher = false;
+  let classeIdx = 0;
+  let evo = "base";
+  let timerPlay = null;
+  function libGestes(c, filtre) {
+    const inv = gaucher;
+    const bras = c.bras === "off" ? inv ? "Bras gauche dessus" : "Bras droit dessus" : inv ? "Bras droit dessus" : "Bras gauche dessus";
+    const oreille = c.oreille === "allo" ? inv ? "Oreille gauche" : "Oreille droite" : inv ? "Oreille droite" : "Oreille gauche";
+    const out = [bras, oreille];
+    if (filtre === "cog") out.push(inv ? "Index gauche dessus" : "Index droit dessus");
+    if (filtre === "aff") out.push(inv ? "Index droit dessus" : "Index gauche dessus");
+    return out;
+  }
+  function arreterPlay() {
+    if (timerPlay) {
+      clearInterval(timerPlay);
+      timerPlay = null;
+    }
+    const b = $("#btn-play");
+    b.classList.remove("en-cours");
+    b.textContent = "▶ Jouer la séquence";
+  }
+  function passerVue(nouvelle) {
+    vue = nouvelle;
+    $("#vue-seq").hidden = vue !== "seq";
+    $("#vue-fiches").hidden = vue !== "fiches";
+    $("#tab-seq").classList.toggle("actif", vue === "seq");
+    $("#tab-fiches").classList.toggle("actif", vue === "fiches");
+    if (vue === "fiches") {
+      arreterPlay();
+      rendreFiches();
+    } else rendreSequence();
+  }
+  function ouvrirFiche(idx, modeEvo) {
+    classeIdx = idx;
+    evo = modeEvo || "base";
+    passerVue("fiches");
+  }
+  function rendreSequence() {
+    document.querySelectorAll("#seq-etapes .etape-btn").forEach((b) => {
+      b.classList.toggle("actif", +b.dataset.etape === etape);
+    });
+    const stage = $("#stage-3d");
+    const h = $("#seq-titre");
+    const p = $("#seq-desc");
+    if (etape === 1) {
+      h.textContent = "Étape 1 · Partir d'un terrien lambda";
+      p.textContent = "Avant d'ouvrir l'ardoise ou de nommer une case, tout le monde part du même point : trois réflexes invisibles vont découper ce personnage en vraies classes.";
+      stage.innerHTML = `
+        <div class="lambda-hero">
+          <div class="carte-img"><img src="${esc(S.terrienLambda.img)}" alt="${esc(S.terrienLambda.titre)}"></div>
+          <div class="lambda-txt">
+            <span class="sous-tag">${esc(S.terrienLambda.sousTitre)}</span>
+            <h3>${esc(S.terrienLambda.titre)}</h3>
+            <p>${esc(S.terrienLambda.accroche)}</p>
+            <button type="button" class="btn-action" id="btn-suite-seq">Séparer avec les bras →</button>
+          </div>
+        </div>`;
+      $("#btn-suite-seq").onclick = () => {
+        arreterPlay();
+        etape = 2;
+        rendreSequence();
+      };
+      return;
+    }
+    if (etape === 2) {
+      h.textContent = "Étape 2 · Séparer en deux par les bras";
+      p.textContent = gaucher ? "Mode miroir (main gauche) : le croisement des bras s'inverse, mais les deux grandes postures restent nettes." : "Premier réflexe : comment le terrien croise les bras. Il se sépare aussitôt entre prise de terrain et préservation du lien.";
+      const po = S.separationBras.poles.off;
+      const pd = S.separationBras.poles.def;
+      const cOff = S.classes.filter((c) => c.bras === "off");
+      const cDef = S.classes.filter((c) => c.bras === "def");
+      const carteMini = (c) => {
+        const idx = S.classes.indexOf(c);
+        return `<button type="button" class="mini-carte" data-open-class="${idx}">
+          <img src="${esc(c.img)}" alt="${esc(c.classe)}">
+          <div><b>${esc(nomComplet(c))}</b><small>${esc(c.roleCourt)}</small></div>
+        </button>`;
+      };
+      stage.innerHTML = `
+        <div class="split-2">
+          <article class="camp-col off">
+            <div class="camp-tete"><h3>${esc(po.nom)}</h3><span class="geste-pilule">${esc(gaucher ? po.gesteGaucher : po.gesteDroitier)}</span></div>
+            <p>${esc(po.resume)}</p>
+            <div class="mini-duo">${cOff.map(carteMini).join("")}</div>
+          </article>
+          <div class="split-centre"><span>÷ 2</span><small>Bras</small></div>
+          <article class="camp-col def">
+            <div class="camp-tete"><h3>${esc(pd.nom)}</h3><span class="geste-pilule">${esc(gaucher ? pd.gesteGaucher : pd.gesteDroitier)}</span></div>
+            <p>${esc(pd.resume)}</p>
+            <div class="mini-duo">${cDef.map(carteMini).join("")}</div>
+          </article>
+        </div>`;
+      stage.querySelectorAll("[data-open-class]").forEach((b) => {
+        b.onclick = () => ouvrirFiche(+b.dataset.openClass, "base");
+      });
+      return;
+    }
+    if (etape === 3) {
+      h.textContent = "Étape 3 · Ajouter l'oreille → 4 classes RPG";
+      p.textContent = "Avec l'oreille téléphonique, les 4 groupes prennent des carrures et rôles de jeu vidéo lisibles au premier coup d'œil.";
+      stage.innerHTML = `<div class="grille-4">${S.classes.map((c, idx) => {
+        const comb = A.combis[c.combi];
+        const g = libGestes(c, null).join(" · ");
+        return `<button type="button" class="carte-rpg" data-open-class="${idx}" style="--accent:${esc(c.accent)}">
+          <div class="visuel">
+            <img src="${esc(c.img)}" alt="${esc(c.classe)}">
+            <span class="tag-geste">${esc(g)}</span>
+          </div>
+          <h3>${esc(nomComplet(c))}</h3>
+          <span class="nom-theo">${esc(comb ? comb.nom : "")} · ${esc(c.roleCourt)}</span>
+          <p>${esc(c.accroche)}</p>
+          <span class="pied">Ouvrir la fiche &amp; ses évolutions →</span>
+        </button>`;
+      }).join("")}</div>`;
+      stage.querySelectorAll("[data-open-class]").forEach((b) => {
+        b.onclick = () => ouvrirFiche(+b.dataset.openClass, "base");
+      });
+      return;
+    }
+    h.textContent = "Étape 4 · Ajouter les doigts → 8 spécialisations";
+    p.textContent = "Sans changer la scène de départ, le 3e geste dédouble chaque classe : voie de l'Acier & des Faits (Cognitif) ou voie de l'Aura & du Ressenti (Affectif).";
+    stage.innerHTML = `<div class="grille-8">${S.classes.map((c, idx) => {
+      const evCog = c.evolutions.cog;
+      const evAff = c.evolutions.aff;
+      const comCog = A.combis[evCog.combi];
+      const comAff = A.combis[evAff.combi];
+      const idxD = gaucher ? "Index gauche" : "Index droit";
+      const idxG = gaucher ? "Index droit" : "Index gauche";
+      return `<div class="famille-col">
+        <div class="famille-tete"><b>${esc(nomComplet(c))}</b><span>${esc(libGestes(c, null).join(" · "))}</span></div>
+        <button type="button" class="spec-card cog" data-open-class="${idx}" data-evo="cog">
+          <img src="${esc(evCog.img)}" alt="${esc(evCog.classe)}">
+          <div>
+            <span class="voie">Acier · Cognitif</span>
+            <b>${esc(nomComplet(evCog))}</b>
+            <small>${esc(idxD)} dessus</small>
+          </div>
+        </button>
+        <button type="button" class="spec-card aff" data-open-class="${idx}" data-evo="aff">
+          <img src="${esc(evAff.img)}" alt="${esc(evAff.classe)}">
+          <div>
+            <span class="voie">Aura · Affectif</span>
+            <b>${esc(nomComplet(evAff))}</b>
+            <small>${esc(idxG)} dessus</small>
+          </div>
+        </button>
+      </div>`;
+    }).join("")}</div>`;
+    stage.querySelectorAll("[data-open-class]").forEach((b) => {
+      b.onclick = () => ouvrirFiche(+b.dataset.openClass, b.dataset.evo);
+    });
+  }
+  function nomComplet(x) {
+    const cb = A.combis[x.combi] || {};
+    const theo = cb.surnomSora || (cb.nom || "").replace(/^(Le |La |L')/, "");
+    return theo ? `${x.classe} (${theo})` : x.classe;
+  }
+  function rendreFiches() {
+    const sel = $("#selecteur-4");
+    sel.innerHTML = S.classes.map((c2, i) => {
+      const comb2 = A.combis[c2.combi];
+      return `<button type="button" class="sel-btn${i === classeIdx ? " actif" : ""}" data-sel="${i}">
+        <img src="${esc(c2.img)}" alt="${esc(c2.classe)}">
+        <div><b>${esc(nomComplet(c2))}</b><span>${esc(comb2 ? comb2.nom : c2.roleCourt)}</span></div>
+      </button>`;
+    }).join("");
+    sel.querySelectorAll("[data-sel]").forEach((b) => {
+      b.onclick = () => {
+        classeIdx = +b.dataset.sel;
+        evo = "base";
+        rendreFiches();
+      };
+    });
+    const c = S.classes[classeIdx];
+    const courant = evo === "base" ? c : c.evolutions[evo];
+    const comb = A.combis[courant.combi] || {};
+    const gestes = libGestes(c, evo === "base" ? null : evo);
+    const accent = courant.accent || c.accent;
+    const card = $("#hero-card");
+    card.style.setProperty("--hero-accent", accent);
+    $("#hero-img").src = courant.img;
+    $("#hero-img").alt = courant.classe;
+    $("#hero-voie").textContent = evo === "base" ? "Classe de base · 2 gestes" : courant.voie;
+    $("#hero-nom").textContent = nomComplet(courant);
+    $("#hero-theo").textContent = comb.nom ? `${comb.nom}${comb.surnomSora ? " · « " + comb.surnomSora + " »" : ""}` : "";
+    const idxCog = gaucher ? "Index gauche" : "Index droit";
+    const idxAff = gaucher ? "Index droit" : "Index gauche";
+    $("#evo-switch").innerHTML = `
+      <button type="button" class="evo-btn base${evo === "base" ? " actif" : ""}" data-set-evo="base">
+        <b>Base (2 gestes)</b><span>${esc(nomComplet(c))}</span>
+      </button>
+      <button type="button" class="evo-btn cog${evo === "cog" ? " actif" : ""}" data-set-evo="cog">
+        <b>${esc(idxCog)}</b><span>${esc(nomComplet(c.evolutions.cog))}</span>
+      </button>
+      <button type="button" class="evo-btn aff${evo === "aff" ? " actif" : ""}" data-set-evo="aff">
+        <b>${esc(idxAff)}</b><span>${esc(nomComplet(c.evolutions.aff))}</span>
+      </button>`;
+    document.querySelectorAll("#evo-switch [data-set-evo]").forEach((b) => {
+      b.onclick = () => {
+        evo = b.dataset.setEvo;
+        rendreFiches();
+      };
+    });
+    const badges = gestes.map((g) => `<span class="badge-g">${esc(g)}</span>`).join("");
+    const badgeVoie = evo === "base" ? `<span class="badge-g theo">${esc(comb.nom || "")}</span>` : `<span class="badge-g theo">${esc(comb.nom || "")}</span><span class="badge-g ${evo}">${esc(courant.voie)}</span>`;
+    const sceneTxt = evo === "base" ? c.sceneDepart : courant.sceneEvolution;
+    const attrs = evo === "base" ? `<div class="attr-liste"><span>${esc(c.roleCourt)}</span><span>${esc(gaucher ? "Mode miroir · main gauche" : "Lecture standard · main droite")}</span></div>` : `<div class="attr-liste">${courant.attributs.map((a) => `<span>${esc(a)}</span>`).join("")}</div>`;
+    $("#col-details").innerHTML = `
+      <div class="det-top">
+        <div class="det-badges">${badges}</div>
+        <div class="det-badges">${badgeVoie}</div>
+      </div>
+      <h2 class="det-titre">${esc(nomComplet(courant))}</h2>
+      <div class="det-scene">
+        <h4>Incarnation &amp; scène de jeu</h4>
+        <p><b>Carrure :</b> ${esc(courant.carrure)}</p>
+        <p><b>À l'écran :</b> ${esc(sceneTxt)}</p>
+        ${attrs}
+      </div>
+      <div class="reperes-grille">
+        <article class="rep-bloc r-voir"><h4>Ce que je vois</h4><p>${esc(comb.essence || "")}</p></article>
+        <article class="rep-bloc r-bien"><h4>Où ça tourne bien</h4><p>${esc(comb.env || "")}</p></article>
+        <article class="rep-bloc r-deraille"><h4>Là où ça déraille</h4><p>${esc(comb.stress || "")}</p></article>
+        <article class="rep-bloc r-conseil"><h4>Ce que je lui dirais</h4><p>${esc(comb.opt || "")}</p></article>
+      </div>
+      ${comb.noteSora ? `<div class="note-sora"><b>Note de Sora :</b>${esc(comb.noteSora)}</div>` : ""}`;
+  }
+  $("#tab-seq").onclick = () => passerVue("seq");
+  $("#tab-fiches").onclick = () => passerVue("fiches");
+  $("#btn-miroir").onclick = () => {
+    gaucher = !gaucher;
+    const b = $("#btn-miroir");
+    b.classList.toggle("gaucher", gaucher);
+    b.textContent = gaucher ? "✍️ Gaucher (miroir)" : "✍️ Droitier";
+    if (vue === "seq") rendreSequence();
+    else rendreFiches();
+  };
+  $("#seq-etapes").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-etape]");
+    if (!b) return;
+    arreterPlay();
+    etape = +b.dataset.etape;
+    rendreSequence();
+  });
+  $("#btn-play").onclick = () => {
+    if (timerPlay) return arreterPlay();
+    etape = 1;
+    rendreSequence();
+    const b = $("#btn-play");
+    b.classList.add("en-cours");
+    b.textContent = "❚❚ Pause";
+    timerPlay = setInterval(() => {
+      if (etape < 4) {
+        etape++;
+        rendreSequence();
+      } else arreterPlay();
+    }, 2600);
+  };
+  const wrap = $("#stage-wrap");
+  wrap.addEventListener("mousemove", (ev) => {
+    if (window.innerWidth < 860) return;
+    const r = wrap.getBoundingClientRect();
+    const nx = (ev.clientX - r.left) / r.width - 0.5;
+    const ny = (ev.clientY - r.top) / r.height - 0.5;
+    $("#stage-3d").style.transform = `rotateY(${(nx * 5).toFixed(2)}deg) rotateX(${(-ny * 4).toFixed(2)}deg)`;
+  });
+  wrap.addEventListener("mouseleave", () => {
+    $("#stage-3d").style.transform = "";
+  });
+  const hStage = $("#hero-stage");
+  hStage.addEventListener("mousemove", (ev) => {
+    const c = $("#hero-card");
+    const r = c.getBoundingClientRect();
+    const px = (ev.clientX - r.left) / r.width;
+    const py = (ev.clientY - r.top) / r.height;
+    const rx = (0.5 - py) * 14;
+    const ry = (px - 0.5) * 16;
+    c.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    c.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    c.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+  });
+  hStage.addEventListener("mouseleave", () => {
+    $("#hero-card").style.transform = "";
+  });
+  const q = new URLSearchParams(location.search);
+  if (q.get("etape")) etape = Math.max(1, Math.min(4, +q.get("etape") || 1));
+  if (q.get("classe")) {
+    const found = S.classes.findIndex((c) => c.id === q.get("classe"));
+    if (found >= 0) {
+      classeIdx = found;
+      vue = "fiches";
+    }
+  }
+  passerVue(vue);
+})();
+</script>
+</body>
+</html>

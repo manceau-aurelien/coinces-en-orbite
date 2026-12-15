@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mes recherches · Sora</title>
+<script src="tel.js?v=1"></script>
+<style>
+@font-face {
+  font-family: "Caveat";
+  src: url(../mur/Caveat.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  --fond: #10161d;
+  --fond2: #161f29;
+  --surf: #1b2632;
+  --bord: #2c3c4f;
+  --txt: #e8edf3;
+  --doux: #9fb0c3;
+  --craie: #edeae1;
+  --main:
+    "Caveat",
+    "Segoe Print",
+    "Comic Sans MS",
+    cursive;
+  --allo: #ffd38a;
+  --ego: #b69cff;
+  --def: #60a5fa;
+  --off: #f87171;
+  --cog: #2dd4bf;
+  --aff: #f472b6;
+  --profil: #c4b5fd;
+  --terme: #86efac;
+  --rose: #ff8aa0;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--fond);
+  color: var(--txt);
+  font-family:
+    system-ui,
+    "Segoe UI",
+    sans-serif;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(16, 22, 29, .96);
+  border-bottom: 1px solid var(--bord);
+  backdrop-filter: blur(6px);
+}
+.barre button {
+  border: 1px solid var(--bord);
+  background: var(--surf);
+  color: var(--txt);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 13.5px;
+}
+.barre button:hover {
+  border-color: #557395;
+  background: #223142;
+}
+.fil {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--doux);
+  min-width: 0;
+}
+.fil a {
+  color: var(--doux);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fil a:hover {
+  color: var(--txt);
+  text-decoration: underline;
+}
+.fil b {
+  color: var(--txt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.signe {
+  margin-left: auto;
+  font: 700 20px/1 var(--main);
+  color: var(--rose);
+  white-space: nowrap;
+}
+main {
+  padding: 18px 22px 40px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+h1 {
+  margin: 0;
+  font: 700 34px/1.05 var(--main);
+  color: var(--craie);
+}
+.chapeau {
+  margin: 6px 0 16px;
+  color: var(--doux);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.chapeau b {
+  color: var(--txt);
+}
+.tableau-cadre {
+  overflow-x: auto;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  background: var(--fond2);
+}
+table.familles {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 760px;
+  font-size: 15px;
+}
+.familles th,
+.familles td {
+  border: 1px solid #263546;
+  padding: 0;
+  text-align: left;
+  vertical-align: middle;
+}
+.familles th button,
+.familles td button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  padding: 9px 11px;
+  font: inherit;
+  line-height: 1.2;
+}
+.familles th {
+  background: #1e2a37;
+  font-weight: 700;
+  color: var(--txt);
+}
+.familles th small {
+  display: block;
+  font-weight: 500;
+  color: var(--doux);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.familles td button:hover,
+.familles th button:hover {
+  background: #2a3b4e;
+  outline: 2px solid #7aa7d6;
+  outline-offset: -2px;
+}
+.familles tr:hover td {
+  background: #1a2532;
+}
+.c-profil,
+.familles button.c-profil {
+  color: var(--profil);
+  font-weight: 700;
+}
+.c-off,
+.familles button.c-off {
+  color: var(--off);
+}
+.c-def,
+.familles button.c-def {
+  color: var(--def);
+}
+.c-cog,
+.familles button.c-cog {
+  color: var(--cog);
+}
+.c-aff,
+.familles button.c-aff {
+  color: var(--aff);
+}
+.c-allo,
+.familles button.c-allo {
+  color: var(--allo);
+}
+.c-ego,
+.familles button.c-ego {
+  color: var(--ego);
+}
+.c-terme,
+.familles button.c-terme {
+  color: var(--terme);
+}
+.legende-t {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--doux);
+}
+.note-sora {
+  margin: 18px 0 0;
+  max-width: 620px;
+  background: #f5f0e4;
+  color: #2a2a2a;
+  border-radius: 4px;
+  padding: 12px 16px;
+  transform: rotate(-.6deg);
+  box-shadow: 0 6px 16px #0007;
+  font: 600 22px/1.12 var(--main);
+}
+.note-sora b {
+  color: #c2183a;
+}
+.concept {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .concept {
+    grid-template-columns: 1fr;
+  }
+}
+.type {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--doux);
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+}
+.reglages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.gst {
+  font: 700 19px/1 var(--main);
+  padding: 2px 9px 4px;
+  border-radius: 7px;
+  border: 2px solid currentColor;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  cursor: pointer;
+}
+.gst.vide {
+  color: #5f7085;
+  border-style: dashed;
+  cursor: default;
+  background: none;
+}
+.gst:not(.vide):hover {
+  filter: brightness(1.2);
+}
+.bloc-t {
+  margin-top: 16px;
+}
+.bloc-t h2 {
+  margin: 0 0 6px;
+  font: 700 24px/1 var(--main);
+  color: var(--allo);
+}
+.bloc-t p {
+  margin: 0 0 9px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.bloc-t.pas p,
+.bloc-t.obs p,
+.bloc-t.tension p {
+  color: #d5dde7;
+}
+.bloc-t.pas h2 {
+  color: var(--rose);
+}
+.bloc-t.obs h2 {
+  color: var(--cog);
+}
+.bloc-t.tension h2 {
+  color: var(--off);
+}
+.questions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.questions li {
+  position: relative;
+  margin: 0 0 10px;
+  padding: 10px 14px 10px 38px;
+  background: #f5f0e4;
+  color: #2a2a2a;
+  border-radius: 4px;
+  font: 600 20px/1.15 var(--main);
+  box-shadow: 0 4px 10px #0006;
+}
+.questions li:nth-child(odd) {
+  transform: rotate(-.5deg);
+}
+.questions li:nth-child(even) {
+  transform: rotate(.4deg);
+}
+.questions li::before {
+  content: "?";
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  font: 700 26px/1 var(--main);
+  color: #c2183a;
+}
+.signature {
+  text-align: right;
+  font: 700 20px/1 var(--main);
+  color: var(--rose);
+  margin-top: 4px;
+}
+.droite {
+  position: sticky;
+  top: 58px;
+}
+.croquis {
+  background: #131b23;
+  border: 2px solid #2b3c4e;
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: inset 0 0 40px #0008;
+  background-image:
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 255, 255, .035),
+      transparent 60%);
+}
+.croquis h3 {
+  margin: 2px 4px 6px;
+  font: 700 22px/1 var(--main);
+  color: var(--craie);
+}
+.croquis .legende-c {
+  margin: 6px 4px 2px;
+  font-size: 13px;
+  color: var(--doux);
+  line-height: 1.4;
+}
+.croquis svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.grille-mach {
+  display: grid;
+  gap: 8px;
+}
+.grille-mach.n2 {
+  grid-template-columns: 1fr 1fr;
+}
+.grille-mach.n4 {
+  grid-template-columns: 1fr 1fr;
+}
+.grille-mach figure {
+  margin: 0;
+  background: #0f161d;
+  border: 1px solid #243344;
+  border-radius: 10px;
+  padding: 4px 4px 6px;
+  cursor: pointer;
+}
+.grille-mach figure:hover {
+  border-color: #6b8fb5;
+}
+.grille-mach figcaption {
+  text-align: center;
+  font: 700 18px/1.1 var(--main);
+}
+.ou {
+  margin-top: 14px;
+}
+.ou h3,
+.voir h3 {
+  margin: 0 0 6px;
+  font: 700 21px/1 var(--main);
+  color: var(--craie);
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  max-width: 320px;
+  cursor: pointer;
+}
+.mini i {
+  height: 12px;
+  border-radius: 2px;
+  background: #233142;
+}
+.mini i.h {
+  height: 9px;
+  background: #2c3e52;
+}
+.mini i.on {
+  background: var(--allo);
+  box-shadow: 0 0 6px #ffd38a99;
+}
+.voir {
+  margin-top: 14px;
+}
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.liens button {
+  border: 1px solid var(--bord);
+  background: var(--surf);
+  color: var(--txt);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13.5px;
+}
+.liens button:hover {
+  border-color: #6b8fb5;
+  background: #223142;
+}
+.liens button i {
+  font-style: normal;
+  color: var(--doux);
+  font-size: 12px;
+  margin-right: 4px;
+}
+.suite {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+}
+.suite button {
+  border: 1px solid var(--bord);
+  background: var(--surf);
+  color: var(--txt);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.suite button:hover {
+  background: #223142;
+}
+</style>
+<link rel="stylesheet" href="tel.css?v=3">
+</head>
+<body>
+<header class="barre">
+  <button type="button" id="btn-bureau" title="Revenir au bureau de l'ordinateur">⌂ Bureau</button>
+  <button type="button" id="btn-retour" title="Revenir au tableau" hidden>← Tableau</button>
+  <nav class="fil" id="fil"></nav>
+  <span class="signe">Sora</span>
+</header>
+<main id="vue"></main>
+
+<script src="recherches-donnees.js?v=1"></script>
+<script>
+"use strict";
+(() => {
+  const R = window.RECHERCHES, C = R.concepts;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const nb = (t) => esc(t).replace(/ ([?!:;»])/g, " $1").replace(/« /g, "« ");
+  const NOM = { allo: "Allocentrique", ego: "Égocentrique", cog: "Cognitif", aff: "Affectif", def: "Défensif", off: "Offensif" };
+  const GESTE = { o: "Oreille", d: "Doigts", b: "Bras" };
+  const POLE = { allo: "p-allo", ego: "p-ego", cog: "p-cog", aff: "p-aff", def: "p-def", off: "p-off" };
+  const GESTE_ID = { o: "g-oreille", d: "g-doigt", b: "g-bras" };
+  const TYPE = { geste: "Un geste", pole: "Un réglage", axe: "Une façon de lire le tableau", profil: "Une famille", role: "Rôle dans le groupe", adaptation: "Adaptation aux autres", intelligence: "Type d'intelligence" };
+  const AXE_ID = { role: "a-role", adaptation: "a-adaptation", intelligence: "a-intelligence" };
+  const nomAff = (c) => c.type === "intelligence" ? "Intelligence " + c.titre.toLowerCase() : c.titre;
+  function cases(id) {
+    const out = [];
+    R.entetes.forEach((e, j) => {
+      if (e[0] === id) out.push([-1, j]);
+    });
+    R.tableau.forEach((ligne, i) => ligne.forEach((x, j) => {
+      if (x === id) out.push([i, j]);
+    }));
+    if (id === "profil") R.tableau.forEach((l, i) => out.push([i, 0]));
+    const col = { "g-bras": 1, "g-doigt": 2, "g-oreille": 3, "a-role": 4, "a-adaptation": 5, "a-intelligence": 6 }[id];
+    if (col != null) R.tableau.forEach((l, i) => out.push([i, col]));
+    if (C[id] && C[id].type === "profil") {
+      const i = R.tableau.findIndex((l) => l[0] === id);
+      for (let j = 1; j < 7; j++) out.push([i, j]);
+    }
+    return out;
+  }
+  function liens(c) {
+    const L = [];
+    const add = (id, quoi) => {
+      if (C[id] && id !== c.id && !L.some((x) => x[0] === id)) L.push([id, quoi]);
+    };
+    const familles = R.tableau.map((l) => l[0]);
+    if (c.id === "profil") familles.forEach((f) => add(f, "famille"));
+    if (c.type === "geste") {
+      const g = Object.keys(GESTE_ID).find((k) => GESTE_ID[k] === c.id);
+      Object.keys(POLE).filter((p) => ({ o: ["allo", "ego"], d: ["cog", "aff"], b: ["def", "off"] })[g].includes(p)).forEach((p) => add(POLE[p], "réglage"));
+      ["a-role", "a-adaptation", "a-intelligence"].filter((a) => C[a].axe.includes(g)).forEach((a) => add(a, "lecture"));
+    }
+    if (c.type === "pole") {
+      add(GESTE_ID[c.geste], "geste");
+      const k = Object.keys(POLE).find((p) => POLE[p] === c.id);
+      familles.filter((f) => C[f].reglage[c.geste] === k).forEach((f) => add(f, "famille"));
+    }
+    if (c.type === "axe" && c.axe) {
+      c.axe.forEach((g) => add(GESTE_ID[g], "geste"));
+      const col = { "a-role": 4, "a-adaptation": 5, "a-intelligence": 6 }[c.id];
+      R.tableau.forEach((l) => add(l[col], C[l[col]].type === "intelligence" ? "intelligence" : "terme"));
+    }
+    if (c.type === "profil") {
+      ["b", "d", "o"].forEach((g) => add(POLE[c.reglage[g]], GESTE[g].toLowerCase()));
+      c.termes.forEach((t) => add(t, TYPE[C[t].type].toLowerCase()));
+    }
+    if (["role", "adaptation", "intelligence"].includes(c.type)) {
+      add(c.famille, "famille");
+      add(AXE_ID[c.type], "lecture");
+      c.axe.forEach((g) => add(POLE[c.reglage[g]], GESTE[g].toLowerCase()));
+      const autre = Object.values(C).find((x) => x.type === c.type && x.id !== c.id && c.axe.every((g) => x.reglage[g] === c.reglage[g]));
+      if (autre) add(autre.id, "son jumeau");
+    }
+    return L;
+  }
+  const COUL = { allo: "#ffd38a", ego: "#b69cff", cog: "#2dd4bf", aff: "#f472b6", def: "#60a5fa", off: "#f87171" };
+  function contenu(o, d, b) {
+    if (o === "allo") return d === "cog" ? ["Marc a coupé Julie", "Julie n'a pas fini", "Tom ne suit plus"] : d === "aff" ? ["Marc est à bout", "Julie est blessée", "Tom est mal à l'aise"] : ["Julie est vexée", "Marc s'énerve", "Tom a décroché"];
+    if (o === "ego") {
+      const t3 = d === "cog" ? b === "def" ? "Ai-je une place utile ?" : b === "off" ? "Ce débat est illogique" : "Ce qui cloche" : d === "aff" ? b === "def" ? "Le groupe ne vibre plus" : b === "off" ? "Réunion étouffante" : "L'ambiance a changé" : b === "def" ? "Ai-je ma place ici ?" : b === "off" ? "Ça tourne en rond" : "…";
+      return ["💡 Mon idée", d === "cog" ? "Ses preuves" : d === "aff" ? "Je la sens juste" : "Comment la dire", t3];
+    }
+    return ["?", "?", "?"];
+  }
+  function machine(reg, focus, uid) {
+    const { o, d, b } = reg;
+    const op = (g) => focus.includes(g) ? 1 : 0.28;
+    const cO = o ? COUL[o] : "#5f7085", cD = d ? COUL[d] : "#5f7085", cB = b ? COUL[b] : "#5f7085";
+    const cs = contenu(o, d, b);
+    const fondCase = d === "cog" ? "#dcfaf4" : d === "aff" ? "#fde7f3" : "#f7f3ea";
+    const bordCase = d === "cog" ? "#0f766e" : d === "aff" ? "#be185d" : "#5c6b7c";
+    let proj = "";
+    if (o === "allo") proj = `<polygon points="200,128 26,92 134,92" fill="${cO}" opacity=".22"/>
+      <line x1="200" y1="128" x2="26" y2="92" stroke="${cO}" stroke-width="2" stroke-dasharray="6 5"/><line x1="200" y1="128" x2="134" y2="92" stroke="${cO}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    else if (o === "ego") proj = `<ellipse cx="200" cy="150" rx="58" ry="46" fill="${cO}" opacity=".16"/>
+      <path d="M160 140 C 150 104, 236 96, 246 132 C 254 160, 230 186, 206 186" fill="none" stroke="${cO}" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#fl${uid})"/>`;
+    else proj = `<text x="150" y="112" fill="#5f7085" font-family="Caveat, cursive" font-size="18" font-weight="700">projecteur ?</text>`;
+    const fx = o === "ego" ? 178 : 98, fy = o === "ego" ? 92 : 102;
+    const filtre2 = `<rect x="${fx}" y="${fy}" width="46" height="18" rx="4" fill="#131b23" stroke="${cD}" stroke-width="2.2"/>
+      <rect x="${fx}" y="${fy}" width="46" height="18" rx="4" fill="url(#gr${uid})" opacity=".55"/>
+      <text x="${fx + 23}" y="${fy - 5}" text-anchor="middle" fill="${cD}" font-family="Caveat, cursive" font-size="17" font-weight="700">${d === "cog" ? "faits" : d === "aff" ? "ressentis" : "filtre ?"}</text>`;
+    let bras;
+    if (b === "def") bras = `<path d="M300 196 L326 186 L352 196 C352 222, 340 236, 326 242 C312 236, 300 222, 300 196 Z" fill="${cB}" opacity=".85"/>
+      <text x="362" y="214" fill="${cB}" font-family="Caveat, cursive" font-size="19" font-weight="700">protège</text><text x="362" y="232" fill="${cB}" font-family="Caveat, cursive" font-size="19" font-weight="700">le lien</text>`;
+    else if (b === "off") bras = `<path d="M298 214 L342 214 L342 202 L366 220 L342 238 L342 226 L298 226 Z" fill="${cB}" opacity=".9"/>
+      <text x="372" y="226" fill="${cB}" font-family="Caveat, cursive" font-size="20" font-weight="700">tranche</text>`;
+    else bras = `<text x="300" y="224" fill="#5f7085" font-family="Caveat, cursive" font-size="19" font-weight="700">bras ?</text>`;
+    return `<svg viewBox="0 0 440 256" role="img" aria-label="Croquis de la machine du terrien">
+      <defs><pattern id="gr${uid}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 H6 M0 0 V6" stroke="#edeae1" stroke-width="1" opacity=".8"/></pattern>
+        <marker id="fl${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${cO}"/></marker></defs>
+      <g opacity="${op("o")}">
+        <rect x="10" y="10" width="140" height="82" rx="12" fill="none" stroke="#edeae1" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="5 5"/>
+        <text x="20" y="30" fill="#edeae1" opacity=".75" font-family="Caveat, cursive" font-size="17" font-weight="700">la pièce</text>
+        <circle cx="38" cy="62" r="13" fill="none" stroke="#fb923c" stroke-width="2"/><circle cx="80" cy="62" r="13" fill="none" stroke="#ff8aa0" stroke-width="2"/><circle cx="122" cy="62" r="13" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+        <text x="38" y="67" text-anchor="middle" fill="#fb923c" font-family="Caveat, cursive" font-size="14" font-weight="700">M</text>
+        <text x="80" y="67" text-anchor="middle" fill="#ff8aa0" font-family="Caveat, cursive" font-size="14" font-weight="700">J</text>
+        <text x="122" y="67" text-anchor="middle" fill="#7dd3fc" font-family="Caveat, cursive" font-size="14" font-weight="700">T</text>
+        ${proj}
+      </g>
+      <g><circle cx="200" cy="150" r="24" fill="#1f2c3a" stroke="#edeae1" stroke-width="2"/>
+        <path d="M168 248 C 168 206, 232 206, 232 248" fill="#1f2c3a" stroke="#edeae1" stroke-width="2"/>
+        <circle cx="192" cy="148" r="2.6" fill="#edeae1"/><circle cx="208" cy="148" r="2.6" fill="#edeae1"/></g>
+      <g opacity="${op("d")}">${filtre2}</g>
+      <g>
+        <rect x="282" y="10" width="148" height="160" rx="6" fill="#f3eee2"/>
+        <text x="292" y="32" fill="#2c3e57" font-family="Caveat, cursive" font-size="18" font-weight="700">son bloc-notes</text>
+        ${cs.map((t, k) => `<rect x="290" y="${42 + k * 42}" width="132" height="36" rx="5" fill="${fondCase}" stroke="${bordCase}" stroke-width="1.6"/>
+          <text x="298" y="${65 + k * 42}" fill="#23262b" font-family="Caveat, cursive" font-size="${t.length > 20 ? 14.5 : 17}" font-weight="700">${esc(t)}</text>`).join("")}
+      </g>
+      <g opacity="${op("b")}">${bras}</g>
+    </svg>`;
+  }
+  let uidN = 0;
+  function croquis(c) {
+    const r = c.reglage, poles = { o: ["allo", "ego"], d: ["cog", "aff"], b: ["def", "off"] };
+    const vraies = (x) => x === "both";
+    const g = Object.keys(r).filter((k) => vraies(r[k]));
+    if (g.length === 0) {
+      const leg = c.type === "profil" ? "Les trois réglages de cette famille, à la seconde où Marc coupe la parole à Julie." : c.type === "pole" ? "Seul ce réglage est fixé ; les autres organes attendent leur geste." : c.id === "profil" ? "La machine nue : trois organes, aucun réglage encore." : "Les deux organes de cette lecture sont en couleur ; le troisième geste, en pâle, sépare les jumeaux.";
+      return `<div class="croquis"><h3>Dans la machine</h3>${machine(r, c.focus, ++uidN)}<p class="legende-c">${leg}</p></div>`;
+    }
+    const combos = g.length === 1 ? poles[g[0]].map((p) => ({ [g[0]]: p })) : poles[g[0]].flatMap((p) => poles[g[1]].map((q) => ({ [g[0]]: p, [g[1]]: q })));
+    const figs = combos.map((cb) => {
+      const reg = Object.assign({ o: null, d: null, b: null }, cb);
+      const nom = Object.values(cb).map((v) => `<span style="color:${COUL[v]}">${NOM[v]}</span>`).join(" + ");
+      const cible = g.length === 1 ? POLE[Object.values(cb)[0]] : null;
+      return `<figure ${cible ? `data-aller="${cible}"` : ""}>${machine(reg, c.focus, ++uidN)}<figcaption>${nom}</figcaption></figure>`;
+    }).join("");
+    return `<div class="croquis"><h3>Dans la machine</h3><div class="grille-mach n${combos.length}">${figs}</div>
+      <p class="legende-c">${g.length === 1 ? "Les deux réglages du geste, côte à côte, à la même seconde." : "Les quatre postures, à la même seconde. Le troisième geste sépare ensuite chacune en deux."}</p></div>`;
+  }
+  function cellule(id, i, j) {
+    const c = C[id];
+    let cls = "c-terme";
+    if (c.type === "profil") cls = "c-profil";
+    else if (c.type === "pole") cls = "c-" + Object.keys(POLE).find((p) => POLE[p] === id);
+    return `<td><button type="button" class="${cls}" data-aller="${id}" title="${esc(nomAff(c))} : ouvrir la page">${esc(c.titre)}</button></td>`;
+  }
+  function vueTableau() {
+    $("#fil").innerHTML = `<b>📁 Mes recherches</b><span>›</span><b>Tableau des 8 familles</b>`;
+    $("#btn-retour").hidden = true;
+    $("#vue").innerHTML = `
+      <h1>Tableau des 8 familles</h1>
+      <p class="chapeau">Trois gestes, deux réglages chacun : <b>huit familles de terriens</b>. Les trois dernières colonnes lisent chaque famille en ne gardant que deux gestes sur trois. <b>Chaque mot s'ouvre</b> : en-têtes, réglages, familles et lectures.</p>
+      <div class="tableau-cadre"><table class="familles">
+        <thead><tr>${R.entetes.map(([id, t, s]) => `<th><button type="button" data-aller="${id}">${esc(t)}${s ? `<small>(${s})</small>` : ""}</button></th>`).join("")}</tr></thead>
+        <tbody>${R.tableau.map((l, i) => `<tr>${l.map((id, j) => cellule(id, i, j)).join("")}</tr>`).join("")}</tbody>
+      </table></div>
+      <p class="legende-t">Couleurs des gestes, comme sur les planches du tiroir : oreille <span class="c-allo">allocentrique</span> / <span class="c-ego">égocentrique</span>, doigts <span class="c-cog">cognitifs</span> / <span class="c-aff">affectifs</span>, bras <span class="c-def">défensif</span> / <span class="c-off">offensif</span>.</p>
+      <div class="note-sora">Un terrien ne tient pas dans une case. Mais trois réglages expliquent déjà <b>pourquoi deux terriens dans la même pièce ne vivent pas la même réunion.</b> — Sora</div>`;
+    document.title = "Mes recherches · Tableau des 8 familles";
+  }
+  const TEL = window.TEL;
+  let filtre = null;
+  function vueTel() {
+    vueTableau();
+    const court = { "g-bras": "Bras", "g-doigt": "Doigts", "g-oreille": "Oreille" };
+    const mot = (id) => `<button type="button" data-aller="${id}">${esc(court[id] || R.entetes.find((e) => e[0] === id)[1])}</button>`;
+    const lignes = () => R.tableau.filter((l) => !filtre || l.includes(POLE[filtre])).map((l) => {
+      const pole = (j) => {
+        const k = Object.keys(POLE).find((p) => POLE[p] === l[j]);
+        return `<button type="button" class="c-${k}" data-aller="${l[j]}"><small>${court[R.entetes[j][0]] || ""}</small>${esc(C[l[j]].titre)}</button>`;
+      };
+      const lec = (j, t) => `<button type="button" class="lec" data-aller="${l[j]}"><small>${t}</small><span>${esc(C[l[j]].titre)}</span></button>`;
+      return `<section class="tel-fam"><button type="button" data-aller="${l[0]}">${esc(C[l[0]].titre)}</button><div class="trois">${pole(1)}${pole(2)}${pole(3)}</div>${lec(4, "Rôle")}${lec(5, "Adaptation")}${lec(6, "Intelligence")}</section>`;
+    }).join("");
+    $("#vue .chapeau").innerHTML = "Trois gestes, deux réglages chacun : <b>huit familles de terriens</b>. <b>Touche un mot</b>, il s'ouvre.";
+    $("#vue .legende-t").remove();
+    $("#vue .tableau-cadre").outerHTML = `<div class="tel-mots">${R.entetes.map((e) => mot(e[0])).join("")}</div>
+      <div class="tel-filtres">${["off", "def", "cog", "aff", "allo", "ego"].map((p) => `<button type="button" data-filtre="${p}" style="color:${COUL[p]}" class="${filtre === p ? "mis" : ""}">${NOM[p]}</button>`).join("")}</div>
+      <div class="tel-lecture">${lignes()}</div>`;
+    $("#vue .tel-filtres").onclick = (e) => {
+      const b = e.target.closest("[data-filtre]");
+      if (!b) return;
+      filtre = filtre === b.dataset.filtre ? null : b.dataset.filtre;
+      $("#vue").querySelectorAll("[data-filtre]").forEach((x) => x.classList.toggle("mis", x.dataset.filtre === filtre));
+      $("#vue .tel-lecture").innerHTML = lignes();
+    };
+  }
+  function ordre() {
+    return [
+      "profil",
+      ...R.entetes.slice(1).map((e) => e[0]).filter((x) => x[0] === "g"),
+      "p-off",
+      "p-def",
+      "p-cog",
+      "p-aff",
+      "p-allo",
+      "p-ego",
+      ...R.tableau.map((l) => l[0]),
+      "a-role",
+      ...R.tableau.map((l) => l[4]),
+      "a-adaptation",
+      ...R.tableau.map((l) => l[5]),
+      "a-intelligence",
+      ...R.tableau.map((l) => l[6])
+    ];
+  }
+  function vueConcept(id) {
+    const c = C[id];
+    if (!c) return vueTableau();
+    $("#btn-retour").hidden = false;
+    $("#fil").innerHTML = `<a href="#tableau">📁 Mes recherches</a><span>›</span><a href="#tableau">Tableau</a><span>›</span><b>${esc(nomAff(c))}</b>`;
+    const r = c.reglage;
+    const chips = ["b", "d", "o"].map((g) => {
+      const v = r[g];
+      if (!v) return `<span class="gst vide">${GESTE[g]} ?</span>`;
+      if (v === "both") return `<span class="gst" style="color:#c8d3df" data-aller="${GESTE_ID[g]}">${GESTE[g]}</span>`;
+      return `<span class="gst" style="color:${COUL[v]}" data-aller="${POLE[v]}">${GESTE[g]} ${g === "d" ? NOM[v].toLowerCase() + "s" : NOM[v].toLowerCase()}</span>`;
+    }).join("");
+    const famille = c.famille ? `<p class="chapeau" style="margin-top:6px">Dans la famille <a href="#c/${c.famille}" style="color:var(--profil);font-weight:700">${esc(C[c.famille].titre)}</a>, lue par la colonne <a href="#c/${AXE_ID[c.type]}" style="color:var(--terme)">${esc(C[AXE_ID[c.type]].titre.toLowerCase())}</a>.</p>` : "";
+    const termes = c.type === "profil" ? `<p class="chapeau" style="margin-top:6px">Ses trois lectures : ${c.termes.map((t) => `<a href="#c/${t}" style="color:var(--terme);font-weight:700">${esc(nomAff(C[t]))}</a>`).join(" · ")}.</p>` : "";
+    const ou = cases(id);
+    const mini = [-1, 0, 1, 2, 3, 4, 5, 6, 7].map((i) => [0, 1, 2, 3, 4, 5, 6].map((j) => `<i class="${i < 0 ? "h " : ""}${ou.some(([a, b]) => a === i && b === j) ? "on" : ""}"></i>`).join("")).join("");
+    const L = liens(c);
+    const ord = ordre(), k = ord.indexOf(id), prec = ord[k - 1], suiv = ord[k + 1];
+    $("#vue").innerHTML = `<article class="concept">
+      <div>
+        <span class="type">${TYPE[c.type] || ""}</span>
+        <h1>${esc(nomAff(c))}</h1>
+        <div class="reglages">${chips}</div>
+        ${famille}${termes}
+        <section class="bloc-t"><h2>Ma définition</h2>${c.definition.map((p) => `<p>${nb(p)}</p>`).join("")}</section>
+        ${c.pasDire ? `<section class="bloc-t pas"><h2>Ce que ça ne veut pas dire</h2><p>${nb(c.pasDire)}</p></section>` : ""}
+        ${c.tension ? `<section class="bloc-t tension"><h2>Sous tension</h2><p>${nb(c.tension)}</p></section>` : ""}
+        ${c.observer ? `<section class="bloc-t obs"><h2>Comment je l'observe</h2><p>${nb(c.observer)}</p></section>` : ""}
+        <section class="bloc-t"><h2>Mes interrogations</h2><ul class="questions">${c.questions.map((q) => `<li>${nb(q)}</li>`).join("")}</ul><div class="signature">— Sora</div></section>
+        <div class="suite">${prec ? `<button type="button" data-aller="${prec}">← ${esc(nomAff(C[prec]))}</button>` : "<span></span>"}${suiv ? `<button type="button" data-aller="${suiv}">${esc(nomAff(C[suiv]))} →</button>` : ""}</div>
+      </div>
+      <aside class="droite">
+        ${croquis(c)}
+        <div class="ou"><h3>Dans le tableau</h3><div class="mini" data-aller="tableau" title="Revenir au tableau">${mini}</div></div>
+        <div class="voir"><h3>Voir aussi</h3><div class="liens">${L.map(([x, quoi]) => `<button type="button" data-aller="${x}"><i>${esc(quoi)}</i>${esc(nomAff(C[x]))}</button>`).join("")}</div></div>
+      </aside>
+    </article>`;
+    document.title = "Mes recherches · " + nomAff(c);
+    scrollTo(0, 0);
+  }
+  function router() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("c/")) vueConcept(h.slice(2));
+    else if (TEL.actif) {
+      vueTel();
+      scrollTo(0, hautTableau);
+    } else vueTableau();
+  }
+  let hautTableau = 0;
+  const adresse = (h) => location.href.split("#")[0] + "#" + h;
+  function aller(h) {
+    if (!TEL.actif) {
+      location.hash = h;
+      return;
+    }
+    const ici = location.hash.slice(1) || "tableau", pile = TEL.retour();
+    if (h === ici) return;
+    if (ici === "tableau") hautTableau = scrollY;
+    if (pile) {
+      if (h === "tableau") pile.retirer("concept");
+      else pile.pousser("concept", () => location.replace(adresse(ici)));
+    }
+    location.replace(adresse(h));
+  }
+  document.addEventListener("click", (e) => {
+    const l = TEL.actif && e.target.closest('a[href^="#"]');
+    if (l) {
+      e.preventDefault();
+      aller(l.getAttribute("href").slice(1));
+      return;
+    }
+    const a = e.target.closest("[data-aller]");
+    if (!a) return;
+    const id = a.dataset.aller;
+    aller(id === "tableau" ? "tableau" : "c/" + id);
+  });
+  $("#btn-retour").onclick = () => aller("tableau");
+  TEL.suivre(() => {
+    if (!location.hash.startsWith("#c/")) router();
+  });
+  $("#btn-bureau").onclick = () => {
+    try {
+      parent.postMessage({ type: "sora-bureau" }, "*");
+    } catch (er) {
+    }
+  };
+  addEventListener("keydown", (e) => {
+    if (/^Key[WASDZQ]$/.test(e.code)) {
+      try {
+        parent.parent.postMessage({ type: "tablette-poser" }, "*");
+      } catch (er) {
+      }
+      return;
+    }
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    if (location.hash.startsWith("#c/")) location.hash = "tableau";
+    else try {
+      parent.postMessage({ type: "sora-bureau" }, "*");
+    } catch (er) {
+    }
+  });
+  addEventListener("hashchange", router);
+  router();
+})();
+</script>
+</body>
+</html>
