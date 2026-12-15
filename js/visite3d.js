@@ -2167,7 +2167,7 @@
         S.pq.api = null;
       }
     });
-    f.src = PQ_NEUVE ? "planque/index.html?vr&neuve&v=25" : "planque/index.html?vr&v=25";
+    f.src = PQ_NEUVE ? "planque/index.html?vr&neuve&v=26" : "planque/index.html?vr&v=26";
     el("v3d-canvas").after(f);
     S.pq.frame = f;
   }

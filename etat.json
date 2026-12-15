@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-15-2",
+  "maj": "2026-12-15-3",
   "date_bord": "Novembre 2026",
   "energie": 5,
   "journaux": true,
@@ -309,6 +309,16 @@
       "lien": "https://youtube.com/shorts/kUsLrTc1OqE",
       "image": "img/miniature-short-planque.jpg",
       "vertical": true
+    },
+    {
+      "type": "episode",
+      "numero": 5,
+      "date": "2026-12-15",
+      "titre": "Quel profil gestuel es-tu ? Guerrier, Soigneur, Archer ou Mage",
+      "resume": "Sora s'installe dans sa planque, ses quatre profils deviennent huit, et personne ne répond. Puis Byte défend un rempart, et elle trouve ce qui manquait à sa théorie : des costumes.",
+      "duree": "12:01",
+      "lien": "https://youtu.be/Hzg_vn4d2mI",
+      "image": "img/miniature-ep05.jpg"
     }
   ],
   "projets": [
