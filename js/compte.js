@@ -121,7 +121,7 @@ const Compte = {
         <label>Mot de passe (6 caractères min.)<input type="password" name="pass" minlength="6" required autocomplete="new-password"></label>
         <p class="aide" style="margin:0">Retenez bien votre e-mail et votre mot de passe : ils ouvrent le vaisseau et toutes les applis du bord, sur tous vos appareils.</p>
         <p class="rassure">🔒 Votre e-mail sert seulement à vous connecter : jamais affiché à bord, jamais transmis, aucune publicité.
-          Votre accès s'efface quand vous voulez, depuis cet écran. <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>
+          Votre accès s'efface quand vous voulez, depuis cet écran. <a href="confidentialite.html?v=37f7ffbb18" target="_blank" rel="noopener">Confidentialité</a></p>
         <button class="btn principal" ${this.occupe ? "disabled" : ""}>Créer mon accès</button>
       </form>`;
     } else if (this.mode === "oubli") {

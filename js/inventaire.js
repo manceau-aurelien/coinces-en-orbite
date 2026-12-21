@@ -2,7 +2,7 @@
 window.Inventaire = {
   CATALOGUE: {
     cahier_sora: { nom: "Le cahier de Sora", sous: "Terriens, cahier I", icone: "📓", cout: 5, ouvrir: () => Inventaire.ouvrirCahier() },
-    site_lea: { nom: "Le site de Léa", sous: "Comprendre YouTube, les terriens & la note de Léa", icone: "🖥️", cout: 1, ouvrir: () => Inventaire.ouvrirPage("recherches-lea/index.html", "Le site de Léa") }
+    site_lea: { nom: "Le site de Léa", sous: "Comprendre YouTube, les terriens & la note de Léa", icone: "🖥️", cout: 1, ouvrir: () => Inventaire.ouvrirPage("recherches-lea/index.html?v=d54562cd9c", "Le site de Léa") }
   },
   liste: null,
   confirmer: null,
@@ -118,7 +118,7 @@ window.Inventaire = {
       }
     } catch (e) {
     }
-    this.ouvrirPage("cahier/index.html" + (creux ? "#creux=" + encodeURIComponent(creux) : ""), "Le cahier de Sora");
+    this.ouvrirPage("cahier/index.html?v=5c9ccbb9f6" + (creux ? "#creux=" + encodeURIComponent(creux) : ""), "Le cahier de Sora");
   },
   /* Fiche de Léa : son site de recherche, sous son journal */
   async rendreFiche(el, id) {

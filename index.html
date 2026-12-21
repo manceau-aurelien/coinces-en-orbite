@@ -13,26 +13,27 @@
   <meta property="og:url" content="https://manceau-aurelien.github.io/coinces-en-orbite/">
   <meta property="og:image" content="https://manceau-aurelien.github.io/coinces-en-orbite/img/vaisseau-exterieur.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="img/avatar-chaine.png">
-  <link rel="stylesheet" href="css/vaisseau.css?v=23">
-  <link rel="stylesheet" href="css/mur-sora.css?v=7">
-  <link rel="stylesheet" href="css/visite3d.css?v=9">
+  <link rel="icon" href="img/avatar-chaine.png?v=8dfcdd924e">
+  <link rel="stylesheet" href="css/vaisseau.css?v=5301e5c0b8">
+  <link rel="stylesheet" href="css/mur-sora.css?v=b8a3034689">
+  <link rel="stylesheet" href="css/visite3d.css?v=e14403176f">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="js/compte.js?v=14" defer></script>
-  <script src="js/journaux.js?v=14" defer></script>
-  <script src="js/ecriture-sora.js" defer></script>
-  <script src="js/mur-sora.js?v=17" defer></script>
-  <script src="js/inventaire.js?v=8" defer></script>
-  <script src="js/questions.js?v=2" defer></script>
-  <script src="planque/tel.js?v=1"></script>
-  <script src="js/carte-vaisseau.js?v=2" defer></script>
-  <script src="js/visite3d.js?v=53" defer></script>
-  <script src="js/app.js?v=30" defer></script>
+  <script src="js/compte.js?v=6f04b4ba2b" defer></script>
+  <script src="js/journaux.js?v=303ce006a2" defer></script>
+  <script src="js/ecriture-sora.js?v=80719ca7ee" defer></script>
+  <script src="js/mur-sora.js?v=d04ee4d6a9" defer></script>
+  <script src="js/inventaire.js?v=7dadea70f9" defer></script>
+  <script src="js/questions.js?v=fa5c8b6a03" defer></script>
+  <script src="planque/tel.js?v=bb6df10360"></script>
+  <script src="js/carte-vaisseau.js?v=1567c8d8cd" defer></script>
+  <script src="js/visite3d.js?v=14c3e98179" defer></script>
+  <script src="js/app.js?v=d0a3737c17" defer></script>
+  <script>(function(){var VERSION_SITE="e254e99b34d3";var u=new URL(location.href);if(u.searchParams.has("maj")){u.searchParams.delete("maj");history.replaceState(history.state,"",u.href)}function recharger(v){var a=new URL(location.href);a.searchParams.set("maj",v);location.replace(a.href)}function bandeau(v){if(document.getElementById("maj-vaisseau"))return;var b=document.createElement("button");b.id="maj-vaisseau";b.textContent="Mise à jour du vaisseau reçue · toucher pour recharger";b.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483647;padding:10px 18px;border:1px solid #5fd4ff;border-radius:999px;background:#0b1a2acc;color:#e6f6ff;font:15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0008";b.onclick=function(){recharger(v)};document.body.appendChild(b)}function verifier(depart){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===VERSION_SITE)return;var cle="maj-vaisseau-"+j.v;if(depart&&!sessionStorage.getItem(cle)){sessionStorage.setItem(cle,"1");recharger(j.v)}else bandeau(j.v)}).catch(function(){})}verifier(true);setInterval(function(){verifier(false)},900000);document.addEventListener("visibilitychange",function(){if(!document.hidden)verifier(false)})})();</script>
 </head>
 <body>
   <header id="barre">
     <button class="marque" data-aller="accueil" title="Quitter le vaisseau">
-      <img src="img/avatar-chaine.png" alt="">
+      <img src="img/avatar-chaine.png?v=8dfcdd924e" alt="">
       <span>Coincés en orbite</span>
     </button>
     <div class="jauge-mini" title="Énergie du vaisseau">
@@ -47,7 +48,7 @@
 
   <main>
     <section class="vue" id="vue-arrivee">
-      <div class="arrivee-fond"><img src="img/vaisseau-exterieur.jpg" alt="Le vaisseau en orbite au-dessus de la Terre"></div>
+      <div class="arrivee-fond"><img src="img/vaisseau-exterieur.jpg?v=db5fdc26e3" alt="Le vaisseau en orbite au-dessus de la Terre"></div>
       <div class="arrivee-carte">
         <p class="signal"><span class="point-rouge"></span> Signal reçu · orbite terrestre</p>
         <h1>Coincés en orbite</h1>
