@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Terriens — Cahier II · Sora</title>
+<link rel="icon" href="../portraits/sora.svg">
+<script src="tel.js?v=1"></script>
+<script src="cahier2-donnees.js?v=3"></script>
+<style>
+@font-face {
+  font-family: "Caveat";
+  src: url(../mur/Caveat.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  --fond: #121b26;
+  --panneau: #162130;
+  --bord: #293a4f;
+  --texte-ui: #e8eef5;
+  --doux-ui: #99adc2;
+  --bleu-reliure: #1c3152;
+  --bleu-accent: #3b6ea5;
+  --framboise: #9b2335;
+  --papier: #fcfbf7;
+  --encre: #22252a;
+  --encre-douce: #555b66;
+  --main:
+    "Caveat",
+    "Segoe Print",
+    "Comic Sans MS",
+    cursive;
+  --serif:
+    Georgia,
+    "Cambria",
+    "Times New Roman",
+    serif;
+  --ui:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fond);
+  color: var(--texte-ui);
+  font-family: var(--ui);
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      circle at 60% 15%,
+      #1b2a3d 0%,
+      var(--fond) 68%);
+}
+.barre {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: rgba(13, 20, 29, 0.94);
+  border-bottom: 1px solid var(--bord);
+}
+.barre-g,
+.barre-d {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.btn-ranger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #3c536e;
+  background: #1d2c3f;
+  color: var(--texte-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.btn-ranger:hover {
+  background: #273b54;
+  border-color: #5b7b9f;
+}
+.titre-doc {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.titre-doc strong {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pastille {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(59, 110, 165, 0.22);
+  border: 1px solid rgba(114, 164, 219, 0.35);
+  color: #bfd9f5;
+  white-space: nowrap;
+}
+.btn-sommaire-tel {
+  display: none;
+}
+.corps {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.sommaire {
+  width: 260px;
+  flex: none;
+  background: var(--panneau);
+  border-right: 1px solid var(--bord);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #364b63 transparent;
+}
+.sommaire-tete {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--doux-ui);
+  padding: 0 10px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 10px;
+}
+.som-groupe {
+  margin-top: 14px;
+}
+.som-chap {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cbdcf0;
+  line-height: 1.35;
+}
+.som-chap:hover {
+  color: #fff;
+}
+.som-lien {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 8px 8px 0;
+  padding: 7px 10px 7px 12px;
+  margin: 2px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--doux-ui);
+  transition:
+    background .15s,
+    color .15s,
+    border-color .15s;
+}
+.som-lien:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--texte-ui);
+}
+.som-lien.actif {
+  background: rgba(59, 110, 165, 0.18);
+  border-left-color: #6ea8e5;
+  color: #ffffff;
+  font-weight: 600;
+}
+.som-lien.niv-ap {
+  font-weight: 600;
+  color: #d7e4f2;
+  padding-left: 10px;
+}
+.som-lien.niv-sec {
+  padding-left: 16px;
+  font-size: 12.5px;
+}
+.sommaire-pied {
+  margin-top: auto;
+  padding: 18px 10px 4px;
+  font-size: 12px;
+  color: #72879e;
+  font-style: italic;
+}
+.lecture {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 28px 24px 56px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #3a5068 transparent;
+}
+.feuille {
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--papier);
+  color: var(--encre);
+  border-radius: 4px;
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  padding: 56px 68px 68px;
+  font-family: var(--serif);
+  font-size: 17.5px;
+  line-height: 1.72;
+}
+.doc-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 34px;
+  border-bottom: 1.5px solid var(--bleu-reliure);
+}
+.doc-entete span {
+  font-family: var(--ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: var(--bleu-reliure);
+  text-transform: uppercase;
+}
+.doc-entete em {
+  font-family: var(--main);
+  font-style: normal;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--framboise);
+}
+.doc-titre-principal {
+  margin: 0 0 6px;
+  font-family: var(--ui);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.18;
+  color: #14243b;
+  letter-spacing: -0.3px;
+}
+.doc-sous-titre {
+  margin: 0 0 36px;
+  font-family: var(--ui);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--encre-douce);
+}
+.bloc-ancre {
+  scroll-margin-top: 24px;
+}
+.avant-propos {
+  padding-bottom: 30px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid #e2ddd0;
+}
+.etiquette-sec {
+  font-family: var(--ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--framboise);
+  margin: 0 0 6px;
+}
+.avant-propos h2,
+.chapitre > h2 {
+  margin: 0 0 20px;
+  font-family: var(--ui);
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1.28;
+  color: #162944;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dde2ea;
+}
+.chapitre > h2 {
+  font-size: 25px;
+  margin-bottom: 26px;
+  border-bottom: 2px solid var(--bleu-reliure);
+}
+.chap-num {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--bleu-accent);
+  margin-bottom: 4px;
+}
+.section {
+  margin-top: 34px;
+}
+.section:first-of-type {
+  margin-top: 0;
+}
+.section h3 {
+  margin: 0 0 12px;
+  font-family: var(--ui);
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--bleu-reliure);
+}
+.repere {
+  margin: -6px 0 14px;
+  font-style: italic;
+  font-size: 15.5px;
+  color: var(--encre-douce);
+}
+.feuille p {
+  margin: 0 0 15px;
+  text-align: left;
+}
+.feuille p:last-child {
+  margin-bottom: 0;
+}
+.feuille ul {
+  margin: 10px 0 18px;
+  padding-left: 24px;
+}
+.feuille li {
+  margin-bottom: 10px;
+}
+.feuille li:last-child {
+  margin-bottom: 0;
+}
+.encadre {
+  margin: 14px 0;
+  padding: 11px 16px;
+  border-left: 3px solid var(--bleu-accent);
+  background: #f3f6fa;
+  border-radius: 0 4px 4px 0;
+  font-size: 16.5px;
+  line-height: 1.66;
+}
+.encadre.prix {
+  border-left-color: var(--framboise);
+  background: #fbf3f4;
+}
+.encadre strong.encadre-titre {
+  font-family: var(--ui);
+  font-size: 15px;
+  color: #162944;
+}
+.encadre.prix strong.encadre-titre {
+  color: #741a27;
+}
+.doc-suite {
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1px dashed #d5cfc2;
+  font-family: var(--ui);
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--encre-douce);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.doc-suite em {
+  font-family: var(--main);
+  font-style: normal;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--framboise);
+}
+html.tel .barre {
+  height: 50px;
+  padding: 0 10px;
+  gap: 8px;
+}
+html.tel .btn-ranger {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  font-size: 0;
+}
+html.tel .btn-ranger::before {
+  content: "←";
+  font-size: 19px;
+  line-height: 1;
+}
+html.tel .pastille {
+  display: none;
+}
+html.tel .titre-doc strong {
+  font-size: 15px;
+}
+html.tel .btn-sommaire-tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #3c536e;
+  background: #1d2c3f;
+  color: var(--texte-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+html.tel .btn-sommaire-tel[aria-expanded=true] {
+  background: #2b4464;
+  border-color: #6ea8e5;
+}
+html.tel .sommaire {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  max-height: 68vh;
+  z-index: 15;
+  border-right: 0;
+  border-bottom: 1px solid #3a5068;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  padding: 12px 14px 16px;
+}
+html.tel .corps.sommaire-ouvert .sommaire {
+  display: flex;
+}
+html.tel .som-lien {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+html.tel .lecture {
+  padding: 0;
+  background: var(--papier);
+}
+html.tel .feuille {
+  max-width: none;
+  padding: 22px 18px 44px;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+html.tel .doc-entete {
+  margin-bottom: 22px;
+}
+html.tel .doc-titre-principal {
+  font-size: 24px;
+}
+html.tel .doc-sous-titre {
+  margin-bottom: 24px;
+  font-size: 13.5px;
+}
+html.tel .avant-propos h2,
+html.tel .chapitre > h2 {
+  font-size: 20px;
+}
+html.tel .section h3 {
+  font-size: 17px;
+}
+html.tel .encadre {
+  font-size: 15.5px;
+  padding: 10px 13px;
+}
+html.tel-l .feuille {
+  padding: 24px 34px 44px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+html.tel-l .lecture {
+  background: var(--fond);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="barre">
+    <div class="barre-g">
+      <button type="button" class="btn-ranger" id="btn-ranger" title="Ranger le cahier">← Ranger le cahier</button>
+      <div class="titre-doc">
+        <strong id="barre-titre">Terriens — Cahier II</strong>
+        <span class="pastille" id="barre-statut">Chapitres 1–3 · en cours</span>
+      </div>
+    </div>
+    <div class="barre-d">
+      <button type="button" class="btn-sommaire-tel" id="btn-sommaire" aria-expanded="false" aria-controls="sommaire">Sommaire</button>
+    </div>
+  </header>
+
+  <div class="corps" id="corps">
+    <nav class="sommaire" id="sommaire" aria-label="Sommaire du Cahier II"></nav>
+    <main class="lecture" id="lecture" tabindex="0">
+      <article class="feuille" id="feuille"></article>
+    </main>
+  </div>
+</div>
+
+<script>
+"use strict";
+(function() {
+  const D = window.CAHIER2;
+  if (!D) return;
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function fmt(t) {
+    return esc(t).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
+  }
+  function rendreBlocs(blocs) {
+    return blocs.map((b) => {
+      if (b.type === "p") return `<p>${fmt(b.texte)}</p>`;
+      if (b.type === "liste") return `<ul>${b.items.map((it) => `<li>${fmt(it)}</li>`).join("")}</ul>`;
+      if (b.type === "encadre") {
+        const cls = b.variante === "prix" ? "encadre prix" : "encadre";
+        return `<div class="${cls}"><strong class="encadre-titre">${esc(b.titre)} :</strong> ${fmt(b.texte)}</div>`;
+      }
+      return "";
+    }).join("");
+  }
+  $("#barre-titre").textContent = D.meta.titre;
+  $("#barre-statut").textContent = D.meta.statut;
+  const nav = [];
+  nav.push(`<div class="sommaire-tete">Sommaire</div>`);
+  nav.push(`<button type="button" class="som-lien niv-ap actif" data-cible="${esc(D.avantPropos.id)}">Avant-propos</button>`);
+  for (const ch of D.chapitres) {
+    nav.push(`<div class="som-groupe">`);
+    nav.push(`<button type="button" class="som-chap" data-cible="${esc(ch.id)}">Chapitre ${ch.numero} — ${esc(ch.titre)}</button>`);
+    for (const s of ch.sections) {
+      nav.push(`<button type="button" class="som-lien niv-sec" data-cible="${esc(s.id)}">${esc(s.titre)}</button>`);
+    }
+    nav.push(`</div>`);
+  }
+  nav.push(`<div class="sommaire-pied">Chapitres suivants · en cours d'écriture</div>`);
+  $("#sommaire").innerHTML = nav.join("");
+  const doc = [];
+  doc.push(`<div class="doc-entete"><span>${esc(D.meta.titre)}</span><em>${esc(D.meta.auteur)}</em></div>`);
+  doc.push(`<h1 class="doc-titre-principal">${esc(D.meta.titre)}</h1>`);
+  doc.push(`<p class="doc-sous-titre">${esc(D.meta.sousTitre)}</p>`);
+  const ap = D.avantPropos;
+  doc.push(`<section class="avant-propos bloc-ancre" id="${esc(ap.id)}">`);
+  doc.push(`<p class="etiquette-sec">${esc(ap.etiquette)}</p>`);
+  doc.push(`<h2>${esc(ap.titre)}</h2>`);
+  doc.push(rendreBlocs(ap.blocs));
+  doc.push(`</section>`);
+  for (const ch of D.chapitres) {
+    doc.push(`<section class="chapitre bloc-ancre" id="${esc(ch.id)}">`);
+    doc.push(`<h2><span class="chap-num">Chapitre ${ch.numero}</span>${esc(ch.titre)}</h2>`);
+    for (const s of ch.sections) {
+      doc.push(`<div class="section bloc-ancre" id="${esc(s.id)}">`);
+      doc.push(`<h3>${esc(s.titre)}</h3>`);
+      if (s.repere) doc.push(`<p class="repere">${esc(s.repere)}</p>`);
+      doc.push(rendreBlocs(s.blocs));
+      doc.push(`</div>`);
+    }
+    doc.push(`</section>`);
+  }
+  doc.push(`<div class="doc-suite"><span>— Suite en cours d'écriture dans la planque.</span><em>S.</em></div>`);
+  $("#feuille").innerHTML = doc.join("");
+  const lecture = $("#lecture");
+  const corps = $("#corps");
+  const btnSom = $("#btn-sommaire");
+  const liens = Array.from(document.querySelectorAll(".som-lien[data-cible]"));
+  const ancres = liens.map((b) => document.getElementById(b.dataset.cible)).filter(Boolean);
+  function fermerSommaireTel() {
+    corps.classList.remove("sommaire-ouvert");
+    btnSom.setAttribute("aria-expanded", "false");
+  }
+  btnSom.addEventListener("click", () => {
+    const o = !corps.classList.contains("sommaire-ouvert");
+    corps.classList.toggle("sommaire-ouvert", o);
+    btnSom.setAttribute("aria-expanded", String(o));
+  });
+  $("#sommaire").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cible]");
+    if (!b) return;
+    const el = document.getElementById(b.dataset.cible);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    fermerSommaireTel();
+  });
+  function majActif() {
+    const haut = lecture.getBoundingClientRect().top + 80;
+    let actifId = ancres[0] ? ancres[0].id : "";
+    for (const a of ancres) {
+      if (a.getBoundingClientRect().top <= haut) actifId = a.id;
+    }
+    if (lecture.scrollTop + lecture.clientHeight >= lecture.scrollHeight - 16 && ancres.length) {
+      actifId = ancres[ancres.length - 1].id;
+    }
+    for (const l of liens) l.classList.toggle("actif", l.dataset.cible === actifId);
+  }
+  lecture.addEventListener("scroll", majActif, { passive: true });
+  majActif();
+  function fermer() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "cahier2-fermer" }, "*");
+      try {
+        window.parent.focus();
+      } catch (er) {
+      }
+    } else if (history.length > 1) {
+      history.back();
+    }
+  }
+  $("#btn-ranger").addEventListener("click", fermer);
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" || /^Key[WASDZQ]$/.test(e.code)) {
+      e.preventDefault();
+      e.stopPropagation();
+      fermer();
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      e.stopPropagation();
+      lecture.scrollBy({ top: 96, behavior: "smooth" });
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      e.stopPropagation();
+      lecture.scrollBy({ top: -96, behavior: "smooth" });
+    } else if (e.key === "PageDown" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      lecture.scrollBy({ top: lecture.clientHeight * 0.82, behavior: "smooth" });
+    } else if (e.key === "PageUp") {
+      e.preventDefault();
+      e.stopPropagation();
+      lecture.scrollBy({ top: -lecture.clientHeight * 0.82, behavior: "smooth" });
+    }
+  });
+  addEventListener("message", (e) => {
+    const d = e.data;
+    if (d && d.type === "cahier2-scroll" && typeof d.dy === "number") {
+      lecture.scrollBy({ top: d.dy, behavior: "smooth" });
+    }
+  });
+})();
+</script>
+</body>
+</html>

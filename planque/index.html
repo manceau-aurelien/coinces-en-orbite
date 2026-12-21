@@ -1939,6 +1939,29 @@ html.vr #livre-vol {
 .lv-cahier.vu {
   opacity: 1;
 }
+.lv-doc {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(.97);
+  width: min(1120px, 94vw);
+  height: min(90vh, 920px);
+  border: 1px solid #2b3c4e;
+  border-radius: 12px;
+  background: #121b26;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity .28s ease, transform .28s ease;
+  z-index: 2;
+}
+.lv-doc.vu {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+#livre-vol.mode-doc .lv-ranger {
+  display: none;
+}
 .lv-ranger {
   position: absolute;
   left: 50%;
@@ -2481,7 +2504,7 @@ html.neuve #nuit {
   display: none !important;
 }
 </style>
-<link rel="stylesheet" href="tel.css?v=3">
+<link rel="stylesheet" href="tel.css?v=4">
 </head>
 <body>
 
@@ -3432,6 +3455,12 @@ html.neuve #nuit {
       poserTablette();
     } else if (d.type === "tablette-eteindre") {
       eteindreTablette();
+    } else if (d.type === "cahier2-fermer") {
+      fermerLivre();
+      try {
+        window.parent.focus();
+      } catch (er) {
+      }
     }
   });
   const LIVRES = {
@@ -3439,11 +3468,9 @@ html.neuve #nuit {
     cahier2: {
       bleu: true,
       sous: "cahier II",
-      page: `<h4>Cahier II</h4>
-        <p>Un livre ? Trop lent pour ce que je fais.</p>
-        <p>Mes terriens vivent au mur, sur l'ardoise et dans le projecteur.</p>
-        <p>Je rouvrirai un cahier le jour où un seul profil mérite qu'on raconte son histoire.</p>
-        <span class="signe">S.</span>`
+      doc: "cahier2.html?v=3",
+      titre: "Cahier II de Sora",
+      page: `<h4>Cahier II</h4><p>Terriens — carnet d'observation.</p><span class="signe">S.</span>`
     }
   };
   const livre = { id: null, etat: "", jeton: 0, el: null, cadre: null };
@@ -3487,6 +3514,7 @@ html.neuve #nuit {
     livre.id = id;
     livre.el = el;
     livre.etat = "aller";
+    boite.classList.toggle("mode-doc", !!L.doc);
     boite.hidden = false;
     $(`[data-objet="${id}"]`).classList.add("cache");
     if (window.__cacherObjet) window.__cacherObjet(id, true);
@@ -3515,6 +3543,13 @@ html.neuve #nuit {
       });
       boite.appendChild(f);
       livre.cadre = f;
+    } else if (L.doc) {
+      const f = document.createElement("iframe");
+      f.className = "lv-doc";
+      f.title = L.titre || "Cahier II de Sora";
+      f.src = L.doc;
+      boite.appendChild(f);
+      livre.cadre = f;
     }
     const vol = el.animate(
       [depuisEtagere(id, c), { transform: "translate(0,0) rotateY(-14deg) scale(1.02)", opacity: 1, offset: 0.7 }, { transform: "none", opacity: 1 }],
@@ -3526,6 +3561,31 @@ html.neuve #nuit {
     if (jeton !== livre.jeton || livre.etat !== "aller") return;
     boite.classList.add("ouvert");
     livre.etat = "ouvert";
+    if (L.doc) {
+      el.classList.add("deplie");
+      await attendre(320);
+      if (jeton !== livre.jeton || livre.etat !== "ouvert") return;
+      for (let i = 0; i < 30; i++) {
+        let pret = false;
+        try {
+          pret = livre.cadre.contentDocument && livre.cadre.contentDocument.readyState === "complete";
+        } catch (er) {
+          pret = true;
+        }
+        if (pret) break;
+        await attendre(50);
+        if (jeton !== livre.jeton || livre.etat !== "ouvert") return;
+      }
+      livre.cadre.classList.add("vu");
+      await attendre(260);
+      if (jeton !== livre.jeton || livre.etat !== "ouvert") return;
+      el.style.visibility = "hidden";
+      try {
+        livre.cadre.focus();
+      } catch (er) {
+      }
+      return;
+    }
     if (!L.vrai) {
       el.classList.add("deplie");
       return;
@@ -3560,22 +3620,34 @@ html.neuve #nuit {
     if (livre.vol && livre.vol.playState === "running") livre.vol.pause();
     if (livre.cadre) {
       const f = livre.cadre;
-      if (f.classList.contains("vu")) {
-        try {
-          f.contentWindow.CarnetSora.fermer();
-        } catch (er) {
+      if (f.classList.contains("lv-doc")) {
+        f.classList.remove("vu");
+        el.style.visibility = "";
+        boite.classList.remove("mode-doc");
+        await attendre(220);
+        if (jeton !== livre.jeton) return;
+        if (el.classList.contains("deplie")) {
+          el.classList.remove("deplie");
+          await attendre(550);
         }
-        for (let i = 0; i < 9; i++) {
-          await attendre(100);
+      } else {
+        if (f.classList.contains("vu")) {
           try {
-            if (!f.contentWindow.CarnetSora.etat().enMouvement) break;
+            f.contentWindow.CarnetSora.fermer();
           } catch (er) {
-            break;
+          }
+          for (let i = 0; i < 9; i++) {
+            await attendre(100);
+            try {
+              if (!f.contentWindow.CarnetSora.etat().enMouvement) break;
+            } catch (er) {
+              break;
+            }
           }
         }
+        el.style.visibility = "";
+        f.classList.remove("vu");
       }
-      el.style.visibility = "";
-      f.classList.remove("vu");
     } else if (el.classList.contains("deplie")) {
       el.classList.remove("deplie");
       await attendre(700);
@@ -3598,10 +3670,11 @@ html.neuve #nuit {
       livre.cadre.remove();
     }
     Object.assign(livre, { id: null, etat: "", el: null, cadre: null, vol: null });
+    boite.classList.remove("mode-doc");
     boite.hidden = true;
   }
   $("#livre-vol").addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".lv-livre, .lv-cahier")) return;
+    if (e.target.closest(".lv-livre, .lv-cahier, .lv-doc")) return;
     fermerLivre();
   });
   $("#livre-vol .lv-ranger").onclick = () => fermerLivre();
@@ -4158,11 +4231,21 @@ html.neuve #nuit {
         if (ouverte) window.PlanqueRetour.pousser("modale", () => window.PlanqueVR.fermer());
         else window.PlanqueRetour.retirer("modale");
       },
-      pleinEcran: () => !$("#lecteur").hidden,
-      // ardoise, arbre, journal… : la 3D, cachée derrière, se met en pause
+      pleinEcran: () => !$("#lecteur").hidden || !!(livre.cadre && livre.cadre.classList.contains("lv-doc") && livre.cadre.classList.contains("vu")),
+      // ardoise, arbre, journal, cahier II… : la 3D, cachée derrière, se met en pause
       modal: () => !$("#fiche").hidden || !$("#lecteur").hidden || livreOuvert() || liasseOuverte() || tabState.ouverte,
-      /* flèches, espace… : la 3D les donne d'abord ici, pour feuilleter une liasse ouverte */
+      /* flèches, espace… : la 3D les donne d'abord ici, pour feuilleter une liasse ouverte ou faire défiler le cahier II */
       touche(code) {
+        if (livreOuvert() && livre.cadre && livre.cadre.classList.contains("lv-doc")) {
+          if (code === "ArrowUp" || code === "ArrowDown") {
+            try {
+              livre.cadre.contentWindow.postMessage({ type: "cahier2-scroll", dy: code === "ArrowDown" ? 120 : -120 }, "*");
+            } catch (er) {
+            }
+            return true;
+          }
+          return false;
+        }
         if (!liasseOuverte()) return false;
         if (LIA_SUIV.includes(code)) return tournerLiasse(1);
         if (LIA_PREC.includes(code)) return tournerLiasse(-1);

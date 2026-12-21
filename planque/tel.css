@@ -1392,3 +1392,9 @@ html.tel-p main h2 {
   flex-wrap: wrap;
   gap: 3px 10px;
 }
+html.tel .lv-doc {
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+}
