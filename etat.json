@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-15-3",
-  "date_bord": "Novembre 2026",
+  "maj": "2026-12-29-1",
+  "date_bord": "Décembre 2026",
   "energie": 5,
   "journaux": true,
   "carburant": {
@@ -345,6 +345,18 @@
       "objet": "appli_bricks",
       "cout": 3,
       "apercu": "video/apercu-bricks.mp4"
+    },
+    {
+      "id": "ici-bas",
+      "nom": "Ici-Bas",
+      "etat": "Simulation de Léa · jeu · atelier CA-6",
+      "resume": "Une petite île, vide au départ, et tout ce qui pourrait arriver aux terriens. Choisissez qui l'habite, puis regardez-les bâtir, s'aimer, se quereller, inventer. Chacun a un nom, une famille, un rêve. Parlez-leur avec vos mots : ils vous répondront. Votre monde se garde dans votre navigateur.",
+      "lien": "https://manceau-aurelien.github.io/ici-bas/",
+      "image": "img/projet-ici-bas.jpg",
+      "type": "jeu",
+      "objet": "jeu_ici_bas",
+      "cout": 3,
+      "apercu": "video/apercu-ici-bas.mp4"
     }
   ],
   "atelier": {
@@ -353,7 +365,7 @@
       "par": "Léa, seule à l'établi",
       "avancement": null,
       "etape": "EN RÉFLEXION",
-      "resume": "L'établi est libre. Léa cherche son prochain programme : elle ne veut pas que Le Dernier Rempart et BRICKS soient les derniers.",
+      "resume": "Ici-Bas est sorti, la porte de l'atelier est rouverte et l'établi est libre. Léa cherche déjà la suite.",
       "fiche": "terminal/equipage/lea",
       "journal": [
         {
@@ -367,6 +379,14 @@
         {
           "date": "09/12",
           "texte": "L'établi est libre. Sora n'est pas sortie de sa salle de la journée."
+        },
+        {
+          "date": "12/12",
+          "texte": "Porte fermée. Une petite île, quelques terriens, et le temps qui file."
+        },
+        {
+          "date": "20/12",
+          "texte": "Ici-Bas sort de l'atelier. Quatre peuples, trois fins."
         }
       ]
     }
