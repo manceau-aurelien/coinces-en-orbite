@@ -1672,7 +1672,13 @@
     if (tmax < 0.15) return null;
     return tmin >= 0.15 ? tmin : tmax;
   }
+  const PASSAGE = { x: (PQ.px0 + PQ.px1) / 2, x0: PQ.px0 + 0.2, x1: PQ.px1 - 0.2, z0: 3.95, z1: PQ.z0 + PLAYER_R + 0.04 };
+  function dansPassage(x, z) {
+    return x >= PASSAGE.x0 && x <= PASSAGE.x1 && z >= PASSAGE.z0 && z <= PASSAGE.z1;
+  }
   function pointValid(x, z, doorOpen1, doorOpen2) {
+    if (S.porteP >= 0.9 && dansPassage(x, z)) return true;
+    if (x > 23.7 && x < 36.7 && z > 4.4 - PLAYER_R && z < PQ.z0 + PLAYER_R) return false;
     for (const o of OBSTACLES) {
       if (x + PLAYER_R > o.x0 && x - PLAYER_R < o.x1 && z + PLAYER_R > o.z0 && z - PLAYER_R < o.z1) return false;
     }
@@ -1900,6 +1906,7 @@
         }
       }
     }
+    const engage = b === 3 !== (a === 3) && dansPassage(S.cam.x, S.cam.z);
     const etapes = [];
     for (let v = b; v !== a && prec.has(v); v = prec.get(v)) etapes.unshift([prec.get(v), v]);
     for (const [u, v] of etapes) {
@@ -1907,6 +1914,7 @@
       if (e[0] === u) pts.push(pt(e[2]), pt(e[3]));
       else pts.push(pt(e[3]), pt(e[2]));
     }
+    if (engage) pts.shift();
     pts.push({ x, z });
     S.path = pts;
     S.arrivee = null;
@@ -3296,6 +3304,7 @@
     const tExp = soraOn && curJour === 6 ? 1 : 0;
     S.murExpand += (tExp - S.murExpand) * Math.min(1, dt * 5);
     S.murDaySlide += (curJour - S.murDaySlide) * Math.min(1, dt * 9);
+    if (S.porteCible < 0.5 && S.porteP > 0.02 && S.cam.z > 4.02 && dansPassage(S.cam.x, S.cam.z)) S.porteCible = 1;
     S.porteP += (S.porteCible - S.porteP) * Math.min(1, dt * 3);
     if (Math.abs(S.porteCible - S.porteP) < 2e-3) S.porteP = S.porteCible;
     for (let i = 0; i < PQ_TIROIRS.length; i++) {
@@ -3411,6 +3420,10 @@
     const sortie = (x, z) => dl ? Math.hypot(x - dl.x, z - dl.z) < Math.hypot(S.cam.x - dl.x, S.cam.z - dl.z) - 1e-4 : dansCouloir(x, z);
     if (pointValid(nx, S.cam.z, S.door1, S.door2) || !libreIci && sortie(nx, S.cam.z)) S.cam.x = nx;
     if (pointValid(S.cam.x, nz, S.door1, S.door2) || !libreIci && sortie(S.cam.x, nz)) S.cam.z = nz;
+    else if (S.porteP >= 0.9 && Math.abs(vz) > Math.abs(vx) && Math.abs(nz - 4.5) < Math.abs(S.cam.z - 4.5) && Math.abs(S.cam.z - 4.5) < 0.7 && S.cam.x > PQ.px0 - 0.15 && S.cam.x < PQ.px1 + 0.15) {
+      const e = PASSAGE.x - S.cam.x, gx = S.cam.x + Math.sign(e) * Math.min(Math.abs(e), Math.abs(vz) * 0.7 * dt);
+      if (pointValid(gx, S.cam.z, S.door1, S.door2)) S.cam.x = gx;
+    }
     if (S.autoTarget) {
       S.stuck.t += dt;
       if (S.stuck.t > 0.6) {
