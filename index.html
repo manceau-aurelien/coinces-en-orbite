@@ -17,18 +17,20 @@
   <link rel="stylesheet" href="css/vaisseau.css?v=5301e5c0b8">
   <link rel="stylesheet" href="css/mur-sora.css?v=b8a3034689">
   <link rel="stylesheet" href="css/visite3d.css?v=e14403176f">
+  <link rel="stylesheet" href="css/documents.css?v=103242a26c">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/compte.js?v=6f04b4ba2b" defer></script>
   <script src="js/journaux.js?v=303ce006a2" defer></script>
   <script src="js/ecriture-sora.js?v=80719ca7ee" defer></script>
   <script src="js/mur-sora.js?v=d04ee4d6a9" defer></script>
-  <script src="js/inventaire.js?v=7dadea70f9" defer></script>
+  <script src="js/inventaire.js?v=5acaa34583" defer></script>
+  <script src="js/documents.js?v=0283992bef" defer></script>
   <script src="js/questions.js?v=fa5c8b6a03" defer></script>
   <script src="planque/tel.js?v=bb6df10360"></script>
   <script src="js/carte-vaisseau.js?v=1567c8d8cd" defer></script>
   <script src="js/visite3d.js?v=14c3e98179" defer></script>
-  <script src="js/app.js?v=d0a3737c17" defer></script>
-  <script>(function(){var VERSION_SITE="231cf150f63c";var u=new URL(location.href);if(u.searchParams.has("maj")){u.searchParams.delete("maj");history.replaceState(history.state,"",u.href)}function recharger(v){var a=new URL(location.href);a.searchParams.set("maj",v);location.replace(a.href)}function bandeau(v){if(document.getElementById("maj-vaisseau"))return;var b=document.createElement("button");b.id="maj-vaisseau";b.textContent="Mise à jour du vaisseau reçue · toucher pour recharger";b.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483647;padding:10px 18px;border:1px solid #5fd4ff;border-radius:999px;background:#0b1a2acc;color:#e6f6ff;font:15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0008";b.onclick=function(){recharger(v)};document.body.appendChild(b)}function verifier(depart){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===VERSION_SITE)return;var cle="maj-vaisseau-"+j.v;if(depart&&!sessionStorage.getItem(cle)){sessionStorage.setItem(cle,"1");recharger(j.v)}else bandeau(j.v)}).catch(function(){})}verifier(true);setInterval(function(){verifier(false)},900000);document.addEventListener("visibilitychange",function(){if(!document.hidden)verifier(false)})})();</script>
+  <script src="js/app.js?v=b3cf05b2f3" defer></script>
+  <script>(function(){var VERSION_SITE="46c6fbd12289";var u=new URL(location.href);if(u.searchParams.has("maj")){u.searchParams.delete("maj");history.replaceState(history.state,"",u.href)}function recharger(v){var a=new URL(location.href);a.searchParams.set("maj",v);location.replace(a.href)}function bandeau(v){if(document.getElementById("maj-vaisseau"))return;var b=document.createElement("button");b.id="maj-vaisseau";b.textContent="Mise à jour du vaisseau reçue · toucher pour recharger";b.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483647;padding:10px 18px;border:1px solid #5fd4ff;border-radius:999px;background:#0b1a2acc;color:#e6f6ff;font:15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0008";b.onclick=function(){recharger(v)};document.body.appendChild(b)}function verifier(depart){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===VERSION_SITE)return;var cle="maj-vaisseau-"+j.v;if(depart&&!sessionStorage.getItem(cle)){sessionStorage.setItem(cle,"1");recharger(j.v)}else bandeau(j.v)}).catch(function(){})}verifier(true);setInterval(function(){verifier(false)},900000);document.addEventListener("visibilitychange",function(){if(!document.hidden)verifier(false)})})();</script>
 </head>
 <body>
   <header id="barre">

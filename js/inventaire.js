@@ -46,6 +46,12 @@ window.Inventaire = {
       };
     }
   },
+  /* Les écrits de Léa (js/documents.js) : une partie = un objet, mais une seule ligne par écrit dans « Mon accès » */
+  ajouterDocuments(documents) {
+    for (const d of documents) for (const p of d.parties) {
+      this.CATALOGUE[p.objet] = { nom: d.nom, sous: "Écrit de Léa", icone: d.style === "livre" ? "📖" : "📐", cout: p.cout, groupe: d, ouvrir: () => Documents.ouvrir(d.id) };
+    }
+  },
   /* Prendre un objet : renvoie { ok } ou { erreur } (texte prêt à afficher) */
   async prendre(id) {
     const o = this.CATALOGUE[id];
@@ -58,7 +64,7 @@ window.Inventaire = {
       Compte.majBarre();
     }
     if (!this.possede(id)) (this.liste = this.liste || []).push(id);
-    this.annoncer(`${o.icone} Ajouté à votre inventaire · terminal, Mon accès`);
+    if (!o.groupe) this.annoncer(`${o.icone} Ajouté à votre inventaire · terminal, Mon accès`);
     return { ok: true };
   },
   annoncer(t) {
@@ -79,10 +85,19 @@ window.Inventaire = {
     if (!el) return;
     await this.charger();
     if (!el.isConnected) return;
-    const l = (this.liste || []).filter((id) => this.CATALOGUE[id]);
+    const vus = /* @__PURE__ */ new Set(), l = (this.liste || []).filter((id) => {
+      const o = this.CATALOGUE[id];
+      if (!o || vus.has(o.groupe)) return false;
+      if (o.groupe) vus.add(o.groupe);
+      return true;
+    });
+    const sous = (o) => {
+      const n = o.groupe ? o.groupe.parties.length : 0;
+      return n > 1 ? `${o.sous} · ${o.groupe.parties.filter((p) => this.possede(p.objet)).length} cahiers sur ${n}`.replace("· 1 cahiers", "· 1 cahier") : o.sous;
+    };
     el.innerHTML = l.length ? `<div class="inventaire">${l.map((id) => {
       const o = this.CATALOGUE[id];
-      return `<button class="objet" data-objet="${id}"><span class="icone">${o.icone}</span><span><b>${o.nom}</b><small>${o.sous}</small></span></button>`;
+      return `<button class="objet" data-objet="${id}"><span class="icone">${o.icone}</span><span><b>${o.nom}</b><small>${sous(o)}</small></span></button>`;
     }).join("")}</div>` : `<p class="aide" style="margin:0">Rien pour l'instant. Ce que vous prendrez à bord se rangera ici.</p>`;
     el.onclick = (ev) => {
       const b = ev.target.closest("[data-objet]");

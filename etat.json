@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-29-1",
+  "maj": "2026-12-31-1",
   "date_bord": "Décembre 2026",
   "energie": 5,
   "journaux": true,
@@ -357,6 +357,18 @@
       "objet": "jeu_ici_bas",
       "cout": 3,
       "apercu": "video/apercu-ici-bas.mp4"
+    },
+    {
+      "id": "premier-eveille",
+      "nom": "Premier Éveillé",
+      "etat": "Appli de Léa · jeu · atelier CA-6",
+      "resume": "Vous vous réveillez par terre, dans le froid, sans arme et sans souvenirs. Un gouffre, une pierre noire, et dix jours pour réunir cent Essences. On ne progresse que dans ce qu'on pratique. Au dixième jour, dix inconnus arrivent, et chacun vit sa vie. Seul, ou à deux avec un lien. Tiré du Donjon, l'histoire de Léa. Votre partie se garde dans votre navigateur.",
+      "lien": "https://manceau-aurelien.github.io/premier-eveille/",
+      "image": "img/projet-premier-eveille.jpg",
+      "type": "jeu",
+      "objet": "jeu_premier_eveille",
+      "cout": 3,
+      "apercu": "video/apercu-premier-eveille.mp4"
     }
   ],
   "atelier": {
@@ -365,7 +377,7 @@
       "par": "Léa, seule à l'établi",
       "avancement": null,
       "etape": "EN RÉFLEXION",
-      "resume": "Ici-Bas est sorti, la porte de l'atelier est rouverte et l'établi est libre. Léa cherche déjà la suite.",
+      "resume": "Premier Éveillé est sorti, et l'établi est libre. Pour une fois, Léa joue avec Byte avant de chercher la suite.",
       "fiche": "terminal/equipage/lea",
       "journal": [
         {
@@ -387,8 +399,96 @@
         {
           "date": "20/12",
           "texte": "Ici-Bas sort de l'atelier. Quatre peuples, trois fins."
+        },
+        {
+          "date": "22/12",
+          "texte": "Un monde inventé, loi par loi. Le dossier s'appelle Les Fondations."
+        },
+        {
+          "date": "26/12",
+          "texte": "Sept cahiers écrits à la place du code. Trois prénoms empruntés à l'aile de stase."
+        },
+        {
+          "date": "31/12",
+          "texte": "Premier Éveillé sort de l'atelier. On peut y aller à deux."
         }
       ]
     }
-  }
+  },
+  "documents": [
+    {
+      "id": "fondations",
+      "nom": "Les Fondations",
+      "style": "dossier",
+      "etat": "Dossier de Léa · un monde inventé",
+      "resume": "Un monde qui n'existe pas, posé loi par loi : ce qui rend fort, ce que coûte un toit, ce que vaut une vie, et ce qui arrive quand la jauge n'est pas pleine au dixième jour. Avec les tableaux et le plan de l'infirmerie.",
+      "parties": [
+        {
+          "objet": "doc_fondations",
+          "nom": "Les Fondations",
+          "sous": "Le dossier complet",
+          "cout": 2,
+          "minutes": 19
+        }
+      ]
+    },
+    {
+      "id": "donjon",
+      "nom": "Le Donjon",
+      "style": "livre",
+      "etat": "Histoire de Léa · sept cahiers",
+      "resume": "Elias se réveille seul dans le monde des Fondations. Dix jours pour cent Essences, à mains nues. Puis dix inconnus arrivent, et Maya prend la parole. La dernière phrase n'est pas finie.",
+      "parties": [
+        {
+          "objet": "donjon_1",
+          "nom": "Jour 1",
+          "sous": "Elias",
+          "cout": 1,
+          "minutes": 19
+        },
+        {
+          "objet": "donjon_2",
+          "nom": "Jours 2 à 9",
+          "sous": "Elias",
+          "cout": 1,
+          "minutes": 13
+        },
+        {
+          "objet": "donjon_3",
+          "nom": "Jour 10",
+          "sous": "Maya",
+          "cout": 1,
+          "minutes": 30
+        },
+        {
+          "objet": "donjon_4",
+          "nom": "Jour 10",
+          "sous": "Elias",
+          "cout": 1,
+          "minutes": 18
+        },
+        {
+          "objet": "donjon_5",
+          "nom": "Jour 11",
+          "sous": "Elias",
+          "cout": 1,
+          "minutes": 22
+        },
+        {
+          "objet": "donjon_6",
+          "nom": "Jour 11",
+          "sous": "Maya",
+          "cout": 1,
+          "minutes": 30
+        },
+        {
+          "objet": "donjon_7",
+          "nom": "Jour 12",
+          "sous": "Maya, puis Elias",
+          "cout": 1,
+          "minutes": 27
+        }
+      ]
+    }
+  ]
 }

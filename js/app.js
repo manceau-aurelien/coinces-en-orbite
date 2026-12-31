@@ -174,7 +174,10 @@ async function demarrer() {
     document.body.insertAdjacentHTML("afterbegin", '<p class="message erreur" style="margin:5rem 1rem">Liaison perdue avec le vaisseau. Réessayez dans un instant.</p>');
     return;
   }
-  if (window.Inventaire) Inventaire.ajouterProjets(ETAT.projets || []);
+  if (window.Inventaire) {
+    Inventaire.ajouterProjets(ETAT.projets || []);
+    Inventaire.ajouterDocuments(ETAT.documents || []);
+  }
   const e = ETAT.energie;
   $("#jauge-mini-plein").style.width = `${Math.max(2, e)}%`;
   $("#jauge-mini-txt").textContent = `${pc(e)} %`;
@@ -495,10 +498,11 @@ function ongletProjets(el) {
   el.innerHTML = `<h3>Projets du bord</h3>${RAYONS.map((r) => {
     const l = ETAT.projets.filter((p) => (p.type || "appli") === r.type);
     return `<h4 class="rayon">${r.titre}</h4>${l.length ? l.map(carte).join("") : `<p class="aide rayon-vide">${r.vide}</p>`}`;
-  }).join("")}`;
+  }).join("")}${window.Documents ? Documents.rayon() : ""}`;
   el.onclick = (ev) => {
-    const b = ev.target.closest("[data-projet]");
+    const b = ev.target.closest("[data-projet]"), d = ev.target.closest("[data-document]");
     if (b) ouvrirProjet(b.dataset.projet, el);
+    else if (d) Documents.ouvrir(d.dataset.document, el);
   };
   if (window.Inventaire) Inventaire.assurer().then((neuf) => {
     if (neuf && el.isConnected) ongletProjets(el);
