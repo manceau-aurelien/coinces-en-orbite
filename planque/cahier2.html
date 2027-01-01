@@ -7,7 +7,7 @@
 <title>Terriens — Cahier II · Sora</title>
 <link rel="icon" href="../portraits/sora.svg?v=e0d76da03a">
 <script src="tel.js?v=bb6df10360"></script>
-<script src="cahier2-donnees.js?v=44668e1cc1"></script>
+<script src="cahier2-donnees.js?v=59017b4a54"></script>
 <style>
 @font-face {
   font-family: "Caveat";
@@ -162,22 +162,60 @@ button {
   margin-bottom: 10px;
 }
 .som-groupe {
-  margin-top: 14px;
+  margin-top: 8px;
 }
 .som-chap {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
   text-align: left;
   background: none;
   border: 0;
-  padding: 6px 10px;
+  border-radius: 8px;
+  padding: 7px 10px;
   font-size: 12.5px;
   font-weight: 700;
   color: #cbdcf0;
   line-height: 1.35;
+  transition: background .15s, color .15s;
 }
 .som-chap:hover {
+  background: rgba(255, 255, 255, 0.05);
   color: #fff;
+}
+.som-groupe.ouvert > .som-chap {
+  color: #ffffff;
+}
+.som-chevron {
+  flex: none;
+  font-size: 11px;
+  color: #7fa2c8;
+  transition: transform .18s ease, color .18s ease;
+  margin-top: 2px;
+}
+.som-groupe.ouvert .som-chevron {
+  transform: rotate(90deg);
+  color: #9fc7f0;
+}
+.som-secs {
+  display: none;
+  padding-top: 2px;
+}
+.som-groupe.ouvert .som-secs {
+  display: block;
+}
+.som-lien:focus:not(:focus-visible),
+.som-chap:focus:not(:focus-visible),
+.btn-ranger:focus:not(:focus-visible),
+.btn-sommaire-tel:focus:not(:focus-visible) {
+  outline: none;
+}
+.som-lien:focus-visible,
+.som-chap:focus-visible {
+  outline: 2px solid #6ea8e5;
+  outline-offset: 2px;
 }
 .som-lien {
   display: block;
@@ -462,6 +500,11 @@ html.tel .sommaire {
 html.tel .corps.sommaire-ouvert .sommaire {
   display: flex;
 }
+html.tel .som-chap {
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+}
 html.tel .som-lien {
   min-height: 42px;
   display: flex;
@@ -518,7 +561,7 @@ html.tel-l .lecture {
       <button type="button" class="btn-ranger" id="btn-ranger" title="Ranger le cahier">← Ranger le cahier</button>
       <div class="titre-doc">
         <strong id="barre-titre">Terriens — Cahier II</strong>
-        <span class="pastille" id="barre-statut">Chapitres 1–3 · en cours</span>
+        <span class="pastille" id="barre-statut">Chapitres 1–11 · les huit familles</span>
       </div>
     </div>
     <div class="barre-d">
@@ -540,7 +583,7 @@ html.tel-l .lecture {
   const D = window.CAHIER2;
   if (!D) return;
   const $ = (s) => document.querySelector(s);
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]).replace(/ ([:;?!»])/g, " $1").replace(/« /g, "« ");
   function fmt(t) {
     return esc(t).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
   }
@@ -550,7 +593,7 @@ html.tel-l .lecture {
       if (b.type === "liste") return `<ul>${b.items.map((it) => `<li>${fmt(it)}</li>`).join("")}</ul>`;
       if (b.type === "encadre") {
         const cls = b.variante === "prix" ? "encadre prix" : "encadre";
-        return `<div class="${cls}"><strong class="encadre-titre">${esc(b.titre)} :</strong> ${fmt(b.texte)}</div>`;
+        return `<div class="${cls}"><strong class="encadre-titre">${esc(b.titre)}&nbsp;:</strong> ${fmt(b.texte)}</div>`;
       }
       return "";
     }).join("");
@@ -561,12 +604,13 @@ html.tel-l .lecture {
   nav.push(`<div class="sommaire-tete">Sommaire</div>`);
   nav.push(`<button type="button" class="som-lien niv-ap actif" data-cible="${esc(D.avantPropos.id)}">Avant-propos</button>`);
   for (const ch of D.chapitres) {
-    nav.push(`<div class="som-groupe">`);
-    nav.push(`<button type="button" class="som-chap" data-cible="${esc(ch.id)}">Chapitre ${ch.numero} — ${esc(ch.titre)}</button>`);
+    nav.push(`<div class="som-groupe" data-chap="${esc(ch.id)}">`);
+    nav.push(`<button type="button" class="som-chap" data-chap-btn="${esc(ch.id)}" aria-expanded="false"><span class="som-chap-txt">Chapitre ${ch.numero} — ${esc(ch.titre)}</span><span class="som-chevron" aria-hidden="true">▸</span></button>`);
+    nav.push(`<div class="som-secs">`);
     for (const s of ch.sections) {
       nav.push(`<button type="button" class="som-lien niv-sec" data-cible="${esc(s.id)}">${esc(s.titre)}</button>`);
     }
-    nav.push(`</div>`);
+    nav.push(`</div></div>`);
   }
   nav.push(`<div class="sommaire-pied">Chapitres suivants · en cours d'écriture</div>`);
   $("#sommaire").innerHTML = nav.join("");
@@ -598,7 +642,19 @@ html.tel-l .lecture {
   const corps = $("#corps");
   const btnSom = $("#btn-sommaire");
   const liens = Array.from(document.querySelectorAll(".som-lien[data-cible]"));
+  const groupes = Array.from(document.querySelectorAll(".som-groupe[data-chap]"));
   const ancres = liens.map((b) => document.getElementById(b.dataset.cible)).filter(Boolean);
+  let dernierChapActif = "";
+  let scrollSommaireJusqua = 0;
+  function ouvrirGroupe(chapId) {
+    for (const g of groupes) {
+      const estOuvert = !!chapId && g.dataset.chap === chapId;
+      g.classList.toggle("ouvert", estOuvert);
+      const btn = g.querySelector(".som-chap");
+      if (btn) btn.setAttribute("aria-expanded", String(estOuvert));
+    }
+  }
+  if (D.chapitres.length) ouvrirGroupe(D.chapitres[0].id);
   function fermerSommaireTel() {
     corps.classList.remove("sommaire-ouvert");
     btnSom.setAttribute("aria-expanded", "false");
@@ -609,8 +665,31 @@ html.tel-l .lecture {
     btnSom.setAttribute("aria-expanded", String(o));
   });
   $("#sommaire").addEventListener("click", (e) => {
+    const bc = e.target.closest("[data-chap-btn]");
+    if (bc) {
+      const chapId = bc.dataset.chapBtn;
+      const g = bc.closest(".som-groupe");
+      const dejaOuvert = g && g.classList.contains("ouvert");
+      if (!dejaOuvert) {
+        ouvrirGroupe(chapId);
+        dernierChapActif = chapId;
+        if (window.TEL && window.TEL.actif) return;
+      }
+      const el2 = document.getElementById(chapId);
+      scrollSommaireJusqua = Date.now() + 1200;
+      dernierChapActif = chapId;
+      if (el2) el2.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.TEL && window.TEL.actif) fermerSommaireTel();
+      return;
+    }
     const b = e.target.closest("[data-cible]");
     if (!b) return;
+    const grp = b.closest(".som-groupe[data-chap]");
+    if (grp) {
+      ouvrirGroupe(grp.dataset.chap);
+      dernierChapActif = grp.dataset.chap;
+    }
+    scrollSommaireJusqua = Date.now() + 1200;
     const el = document.getElementById(b.dataset.cible);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     fermerSommaireTel();
@@ -624,7 +703,22 @@ html.tel-l .lecture {
     if (lecture.scrollTop + lecture.clientHeight >= lecture.scrollHeight - 16 && ancres.length) {
       actifId = ancres[ancres.length - 1].id;
     }
-    for (const l of liens) l.classList.toggle("actif", l.dataset.cible === actifId);
+    let chapActif = "";
+    for (const l of liens) {
+      const on = l.dataset.cible === actifId;
+      l.classList.toggle("actif", on);
+      if (on) {
+        const grp = l.closest(".som-groupe[data-chap]");
+        if (grp) chapActif = grp.dataset.chap;
+      }
+    }
+    if (Date.now() < scrollSommaireJusqua) return;
+    if (chapActif && chapActif !== dernierChapActif) {
+      dernierChapActif = chapActif;
+      ouvrirGroupe(chapActif);
+    } else if (!chapActif) {
+      dernierChapActif = "";
+    }
   }
   lecture.addEventListener("scroll", majActif, { passive: true });
   majActif();
